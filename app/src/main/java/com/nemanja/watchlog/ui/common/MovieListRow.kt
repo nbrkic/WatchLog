@@ -22,7 +22,12 @@ import com.nemanja.watchlog.domain.model.Movie
 import java.util.Locale
 
 @Composable
-fun MovieListRow(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun MovieListRow(
+    movie: Movie,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailingContent: (@Composable () -> Unit)? = null
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -37,7 +42,7 @@ fun MovieListRow(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifie
             modifier = Modifier.width(64.dp)
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.height(96.dp)) {
+        Column(modifier = Modifier.height(96.dp).weight(1f)) {
             Text(
                 text = movie.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -66,6 +71,9 @@ fun MovieListRow(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifie
                     )
                 }
             }
+        }
+        if (trailingContent != null) {
+            trailingContent()
         }
     }
 }

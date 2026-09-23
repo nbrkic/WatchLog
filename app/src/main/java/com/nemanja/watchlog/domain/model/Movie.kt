@@ -54,3 +54,27 @@ enum class TrendingTimeWindow(val apiValue: String) {
     DAY("day"),
     WEEK("week")
 }
+
+data class WatchlistItem(
+    val movie: Movie,
+    val addedAt: Long
+)
+
+data class FavoriteItem(
+    val movie: Movie,
+    val addedAt: Long
+)
+
+fun MovieDetails.toMovie(): Movie = Movie(
+    id = id,
+    title = title,
+    originalTitle = originalTitle,
+    overview = overview,
+    posterPath = posterPath,
+    backdropPath = backdropPath,
+    releaseDate = releaseDate,
+    voteAverage = voteAverage,
+    voteCount = voteCount,
+    genreIds = genres.map { it.id },
+    popularity = 0.0
+)

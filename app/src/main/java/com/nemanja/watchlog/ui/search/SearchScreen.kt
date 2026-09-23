@@ -10,7 +10,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +41,9 @@ import com.nemanja.watchlog.ui.common.MovieListRow
 @Composable
 fun SearchScreen(
     onMovieClick: (Int) -> Unit,
+    onOpenWatchlist: () -> Unit,
+    onOpenWatched: () -> Unit,
+    onOpenFavorites: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -55,7 +61,20 @@ fun SearchScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Pretraga filmova") })
+            TopAppBar(
+                title = { Text("Pretraga filmova") },
+                actions = {
+                    IconButton(onClick = onOpenFavorites) {
+                        Icon(Icons.Filled.Favorite, contentDescription = "Omiljeno")
+                    }
+                    IconButton(onClick = onOpenWatched) {
+                        Icon(Icons.Filled.History, contentDescription = "Odgledano")
+                    }
+                    IconButton(onClick = onOpenWatchlist) {
+                        Icon(Icons.Filled.Bookmark, contentDescription = "Watchlist")
+                    }
+                }
+            )
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

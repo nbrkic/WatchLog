@@ -23,6 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AssistChip
@@ -30,12 +35,19 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,49 +73,72 @@ fun MovieDetailsScreen(
     viewModel: MovieDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when {
-            uiState.isLoading -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
+    LaunchedEffect(uiState.justMarkedWatched) {
+        if (uiState.justMarkedWatched) {
+            snackbarHostState.showSnackbar("Označeno kao odgledano")
+            viewModel.consumeMarkedWatchedEvent()
+        }
+    }
 
-            uiState.error != null -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "Greška: ${uiState.error}",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        TextButton(onClick = viewModel::load) { Text("Pokušaj ponovo") }
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                uiState.isLoading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
                 }
+
+                uiState.error != null -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "Greška: ${uiState.error}",
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            TextButton(onClick = viewModel::load) { Text("Pokušaj ponovo") }
+                        }
+                    }
+                }
+
+                uiState.details != null -> {
+                    MovieDetailsContent(
+                        details = uiState.details!!,
+                        isInWatchlist = uiState.isInWatchlist,
+                        isFavorite = uiState.isFavorite,
+                        onMovieClick = onMovieClick,
+                        onToggleWatchlist = viewModel::toggleWatchlist,
+                        onToggleFavorite = viewModel::toggleFavorite,
+                        onMarkWatched = viewModel::markAsWatched
+                    )
+                }
             }
 
-            uiState.details != null -> {
-                MovieDetailsContent(
-                    details = uiState.details!!,
-                    onMovieClick = onMovieClick
-                )
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(8.dp)
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f), shape = CircleShape)
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad", tint = MaterialTheme.colorScheme.onPrimary)
             }
-        }
-
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .statusBarsPadding()
-                .padding(8.dp)
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f), shape = CircleShape)
-        ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad", tint = MaterialTheme.colorScheme.onPrimary)
         }
     }
 }
 
 @Composable
-private fun MovieDetailsContent(details: MovieDetails, onMovieClick: (Int) -> Unit) {
+private fun MovieDetailsContent(
+    details: MovieDetails,
+    isInWatchlist: Boolean,
+    isFavorite: Boolean,
+    onMovieClick: (Int) -> Unit,
+    onToggleWatchlist: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    onMarkWatched: () -> Unit
+) {
     val context = LocalContext.current
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -171,6 +206,37 @@ private fun MovieDetailsContent(details: MovieDetails, onMovieClick: (Int) -> Un
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Row {
+                if (isInWatchlist) {
+                    Button(onClick = onToggleWatchlist) {
+                        Icon(Icons.Filled.Bookmark, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("U watchlist-i")
+                    }
+                } else {
+                    OutlinedButton(onClick = onToggleWatchlist) {
+                        Icon(Icons.Filled.BookmarkBorder, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Dodaj u watchlist")
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                OutlinedButton(onClick = onMarkWatched) {
+                    Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Odgledano")
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                        contentDescription = if (isFavorite) "Ukloni iz omiljenih" else "Dodaj u omiljene",
+                        tint = if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current
+                    )
+                }
             }
 
             if (details.genres.isNotEmpty()) {

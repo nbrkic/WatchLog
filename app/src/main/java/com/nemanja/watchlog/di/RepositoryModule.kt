@@ -1,7 +1,13 @@
 package com.nemanja.watchlog.di
 
+import com.nemanja.watchlog.data.repository.FavoriteRepositoryImpl
 import com.nemanja.watchlog.data.repository.MovieRepositoryImpl
+import com.nemanja.watchlog.data.repository.WatchedRepositoryImpl
+import com.nemanja.watchlog.data.repository.WatchlistRepositoryImpl
+import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.WatchedRepository
+import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,4 +21,16 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindMovieRepository(impl: MovieRepositoryImpl): MovieRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWatchlistRepository(impl: WatchlistRepositoryImpl): WatchlistRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindWatchedRepository(impl: WatchedRepositoryImpl): WatchedRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoriteRepository(impl: FavoriteRepositoryImpl): FavoriteRepository
 }

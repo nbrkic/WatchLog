@@ -1,9 +1,15 @@
 package com.nemanja.watchlog.data.local.dao
 
-import androidx.room.Delete
 import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.Transaction
+import com.nemanja.watchlog.data.local.entity.MovieEntity
+import com.nemanja.watchlog.data.local.entity.RatingEntity
+import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -15,8 +21,12 @@ interface WatchEntryDao {
     @Delete
     suspend fun delete(entry: WatchEntryEntity)
 
+    @Query("DELETE FROM watch_entries WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Transaction
     @Query("SELECT * FROM watch_entries ORDER BY watchedAt DESC")
-    fun observeAll(): Flow<List<WatchEntryEntity>>
+    fun observeAllWithDetails(): Flow<List<WatchEntryWithDetails>>
 
     @Query("SELECT * FROM watch_entries WHERE movieId = :movieId ORDER BY watchedAt DESC")
     fun observeForMovie(movieId: Int): Flow<List<WatchEntryEntity>>
@@ -27,3 +37,10 @@ interface WatchEntryDao {
     @Query("SELECT * FROM watch_entries WHERE id = :id")
     suspend fun getById(id: Long): WatchEntryEntity?
 }
+
+data class WatchEntryWithDetails(
+    @Embedded val entry: WatchEntryEntity,
+    @Relation(parentColumn = "movieId", entityColumn = "tmdbId") val movie: MovieEntity,
+    @Relation(parentColumn = "id", entityColumn = "watchEntryId") val rating: RatingEntity?,
+    @Relation(parentColumn = "id", entityColumn = "watchEntryId") val review: ReviewEntity?
+)
