@@ -51,7 +51,9 @@ interface TmdbApiService {
         @Query("vote_average.gte") minRating: Double? = null,
         @Query("with_original_language") originalLanguage: String? = null,
         @Query("with_runtime.gte") minRuntime: Int? = null,
-        @Query("with_runtime.lte") maxRuntime: Int? = null
+        @Query("with_runtime.lte") maxRuntime: Int? = null,
+        @Query("vote_count.gte") minVotes: Int? = null,
+        @Query("primary_release_date.lte") releasedBefore: String? = null
     ): PagedResponseDto<MovieDto>
 
     @GET("genre/movie/list")

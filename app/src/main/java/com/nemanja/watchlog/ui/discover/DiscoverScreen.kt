@@ -2,19 +2,23 @@ package com.nemanja.watchlog.ui.discover
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,11 +32,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.MovieListRow
 
@@ -43,16 +50,18 @@ fun DiscoverScreen(
     viewModel: DiscoverViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val listState = rememberLazyListState()
+    var showFilterSheet by remember { mutableStateOf(false) }
 
-    val shouldLoadMore by remember {
-        derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            lastVisible >= uiState.results.size - 4
-        }
-    }
-    LaunchedEffect(shouldLoadMore, uiState.results.size) {
-        if (shouldLoadMore && uiState.results.isNotEmpty()) viewModel.loadNextPage()
+    if (showFilterSheet) {
+        DiscoverFilterSheet(
+            genres = uiState.genres,
+            current = uiState.filters,
+            onApply = { filters ->
+                viewModel.applyFilters(filters)
+                showFilterSheet = false
+            },
+            onDismiss = { showFilterSheet = false }
+        )
     }
 
     Scaffold(
@@ -62,7 +71,7 @@ fun DiscoverScreen(
             OutlinedTextField(
                 value = uiState.query,
                 onValueChange = viewModel::onQueryChanged,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
                 placeholder = { Text("Naziv filma...") },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
@@ -75,56 +84,113 @@ fun DiscoverScreen(
                 }
             )
 
-            if (uiState.isSearchActive) {
-                SearchResultsList(uiState = uiState, listState = listState, onMovieClick = onMovieClick, viewModel = viewModel)
-            } else {
-                BrowseContent(uiState = uiState, onMovieClick = onMovieClick)
+            if (!uiState.isSearchActive) {
+                FilterBar(
+                    activeCount = uiState.filters.activeCount,
+                    onOpen = { showFilterSheet = true },
+                    onClear = viewModel::clearFilters
+                )
+            }
+
+            when {
+                uiState.isSearchActive -> PagedMovieList(
+                    movies = uiState.results,
+                    isLoading = uiState.isLoading,
+                    isLoadingMore = uiState.isLoadingMore,
+                    hasLoaded = uiState.hasSearched,
+                    error = uiState.error,
+                    emptyText = "Nema rezultata za \"${uiState.query}\"",
+                    onRetry = viewModel::retry,
+                    onLoadMore = viewModel::loadNextPage,
+                    onMovieClick = onMovieClick
+                )
+
+                uiState.isFilterActive -> PagedMovieList(
+                    movies = uiState.filteredResults,
+                    isLoading = uiState.isFiltering,
+                    isLoadingMore = uiState.isFilteringMore,
+                    hasLoaded = true,
+                    error = uiState.filterError,
+                    emptyText = "Nijedan film ne odgovara ovim filterima.",
+                    onRetry = viewModel::retry,
+                    onLoadMore = viewModel::loadNextPage,
+                    onMovieClick = onMovieClick
+                )
+
+                else -> BrowseContent(uiState = uiState, onMovieClick = onMovieClick)
             }
         }
     }
 }
 
 @Composable
-private fun SearchResultsList(
-    uiState: DiscoverUiState,
-    listState: LazyListState,
-    onMovieClick: (Int) -> Unit,
-    viewModel: DiscoverViewModel
+private fun FilterBar(activeCount: Int, onOpen: () -> Unit, onClear: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        FilledTonalButton(onClick = onOpen) {
+            Icon(Icons.Filled.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(if (activeCount > 0) "Filteri ($activeCount)" else "Filteri")
+        }
+        if (activeCount > 0) {
+            TextButton(onClick = onClear, modifier = Modifier.padding(start = 8.dp)) { Text("Poništi") }
+        }
+    }
+}
+
+@Composable
+private fun PagedMovieList(
+    movies: List<Movie>,
+    isLoading: Boolean,
+    isLoadingMore: Boolean,
+    hasLoaded: Boolean,
+    error: String?,
+    emptyText: String,
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
+    onMovieClick: (Int) -> Unit
 ) {
+    val listState = rememberLazyListState()
+    val shouldLoadMore by remember {
+        derivedStateOf {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            lastVisible >= movies.size - 4
+        }
+    }
+    LaunchedEffect(shouldLoadMore, movies.size) {
+        if (shouldLoadMore && movies.isNotEmpty()) onLoadMore()
+    }
+
     when {
-        uiState.isLoading && uiState.results.isEmpty() -> {
+        isLoading && movies.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
 
-        uiState.error != null && uiState.results.isEmpty() -> {
+        error != null && movies.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "Greška: ${uiState.error}",
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    TextButton(onClick = viewModel::retry) { Text("Pokušaj ponovo") }
+                    Text(text = "Greška: $error", color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = onRetry) { Text("Pokušaj ponovo") }
                 }
             }
         }
 
-        uiState.hasSearched && uiState.results.isEmpty() && !uiState.isLoading -> {
+        hasLoaded && movies.isEmpty() && !isLoading -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = "Nema rezultata za \"${uiState.query}\"",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Text(text = emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
         else -> {
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                items(uiState.results, key = { it.id }) { movie ->
+                items(movies, key = { it.id }) { movie ->
                     MovieListRow(movie = movie, onClick = { onMovieClick(movie.id) })
                 }
-                if (uiState.isLoadingMore) {
+                if (isLoadingMore) {
                     item {
                         Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))

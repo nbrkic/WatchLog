@@ -1,5 +1,6 @@
 package com.nemanja.watchlog.domain.repository
 
+import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieDetails
@@ -15,5 +16,6 @@ interface MovieRepository {
     suspend fun getUpcomingMovies(page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getNowPlayingMovies(page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getTrendingMovies(timeWindow: TrendingTimeWindow, page: Int = 1): Result<PagedResult<Movie>>
+    suspend fun discoverMovies(filters: DiscoverFilters, page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getGenres(): Result<List<Genre>>
 }

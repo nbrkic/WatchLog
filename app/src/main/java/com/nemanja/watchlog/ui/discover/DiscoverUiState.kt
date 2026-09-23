@@ -1,5 +1,7 @@
 package com.nemanja.watchlog.ui.discover
 
+import com.nemanja.watchlog.domain.model.DiscoverFilters
+import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 
 data class DiscoverUiState(
@@ -14,7 +16,18 @@ data class DiscoverUiState(
     val trending: List<Movie> = emptyList(),
     val popular: List<Movie> = emptyList(),
     val upcoming: List<Movie> = emptyList(),
-    val isBrowseLoading: Boolean = true
+    val isBrowseLoading: Boolean = true,
+    val genres: List<Genre> = emptyList(),
+    val filters: DiscoverFilters = DiscoverFilters(),
+    val filteredResults: List<Movie> = emptyList(),
+    val isFiltering: Boolean = false,
+    val isFilteringMore: Boolean = false,
+    val filterError: String? = null,
+    val filterPage: Int = 1,
+    val filterTotalPages: Int = 1
 ) {
     val isSearchActive: Boolean get() = query.isNotBlank()
+
+    /** A text query always wins — TMDB's search endpoint can't be combined with discover filters. */
+    val isFilterActive: Boolean get() = !isSearchActive && filters.isActive
 }
