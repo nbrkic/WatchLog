@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.model.removeRepeatsAcross
 import com.nemanja.watchlog.domain.recommendation.RecommendationsResult
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.PeopleRepository
@@ -28,7 +29,6 @@ private const val RECOMMENDATION_PREVIEW_SIZE = 10
 private data class BrowseState(
     val trending: List<Movie> = emptyList(),
     val popular: List<Movie> = emptyList(),
-    val upcoming: List<Movie> = emptyList(),
     val isLoading: Boolean = true
 )
 
@@ -53,8 +53,9 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY).getOrNull()?.items.orEmpty()
             val popular = movieRepository.getPopularMovies().getOrNull()?.items.orEmpty()
-            val upcoming = movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty()
-            browseState.value = BrowseState(trending, popular, upcoming, isLoading = false)
+            // What is trending is usually popular too; a new user should not see the same row twice.
+            val (trendingOnly, popularOthers) = removeRepeatsAcross(listOf(trending, popular))
+            browseState.value = BrowseState(trendingOnly, popularOthers, isLoading = false)
         }
 
         // The use case is cached and cheap when nothing changed, so re-asking on every history/watchlist
@@ -87,7 +88,6 @@ class HomeViewModel @Inject constructor(
             recommendations = recommended,
             trending = browse.trending,
             popular = browse.popular,
-            upcoming = browse.upcoming,
             totalWatched = history.size,
             averageRating = if (ratings.isNotEmpty()) ratings.average() else null,
             isLoading = browse.isLoading

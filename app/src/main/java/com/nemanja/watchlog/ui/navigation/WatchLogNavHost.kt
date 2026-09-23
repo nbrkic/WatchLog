@@ -37,7 +37,6 @@ import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.settings.SettingsScreen
-import com.nemanja.watchlog.ui.statistics.StatisticsScreen
 import com.nemanja.watchlog.ui.watched.WatchedScreen
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
 
@@ -109,10 +108,7 @@ fun WatchLogNavHost() {
                 )
             }
             composable<ProfileRoute> {
-                ProfileScreen(
-                    onOpenStatistics = { navController.navigate(StatisticsRoute) },
-                    onOpenSettings = { navController.navigate(SettingsRoute) }
-                )
+                ProfileScreen(onOpenSettings = { navController.navigate(SettingsRoute) })
             }
             composable<RecommendationsRoute> {
                 RecommendationsScreen(
@@ -122,9 +118,6 @@ fun WatchLogNavHost() {
             }
             composable<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() })
-            }
-            composable<StatisticsRoute> {
-                StatisticsScreen(onBack = { navController.popBackStack() })
             }
             composable<WatchedRoute> {
                 WatchedScreen(

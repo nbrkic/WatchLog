@@ -10,7 +10,6 @@ data class HomeUiState(
     val recommendations: List<Movie> = emptyList(),
     val trending: List<Movie> = emptyList(),
     val popular: List<Movie> = emptyList(),
-    val upcoming: List<Movie> = emptyList(),
     val totalWatched: Int = 0,
     val averageRating: Double? = null,
     val isLoading: Boolean = true

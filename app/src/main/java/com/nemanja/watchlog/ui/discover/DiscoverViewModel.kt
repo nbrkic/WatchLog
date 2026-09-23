@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.Movie
-import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.model.removeRepeatsAcross
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,12 +55,17 @@ class DiscoverViewModel @Inject constructor(
     private fun loadBrowseSections() {
         viewModelScope.launch {
             _uiState.update { it.copy(isBrowseLoading = true) }
-            val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY)
-                .getOrNull()?.items.orEmpty()
-            val popular = movieRepository.getPopularMovies().getOrNull()?.items.orEmpty()
-            val upcoming = movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty()
+            // Home already covers "trending" and "popular"; Discover is for exploring what else is out there.
+            val sections = coroutineScope {
+                val nowPlaying = async { movieRepository.getNowPlayingMovies().getOrNull()?.items.orEmpty() }
+                val upcoming = async { movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty() }
+                val topRated = async { movieRepository.getTopRatedMovies().getOrNull()?.items.orEmpty() }
+                listOf(nowPlaying.await(), upcoming.await(), topRated.await())
+            }
+            // "Now playing" and "upcoming" overlap on TMDB; each film appears once, in the first row that has it.
+            val (nowPlaying, upcoming, topRated) = removeRepeatsAcross(sections)
             _uiState.update {
-                it.copy(trending = trending, popular = popular, upcoming = upcoming, isBrowseLoading = false)
+                it.copy(nowPlaying = nowPlaying, upcoming = upcoming, topRated = topRated, isBrowseLoading = false)
             }
         }
     }

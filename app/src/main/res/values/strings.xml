@@ -84,14 +84,12 @@
     <string name="home_recently_watched">Recently watched</string>
     <string name="home_recommended">Recommended for you</string>
     <string name="home_trending">Trending today</string>
-    <string name="home_upcoming">In theaters soon</string>
+    <string name="discover_upcoming">In theaters soon</string>
     <string name="home_your_watchlist">Your watchlist</string>
     <string name="library_title">Library</string>
     <string name="nav_discover">Discover</string>
     <string name="nav_home">Home</string>
     <string name="profile_average_rating">Average rating</string>
-    <string name="profile_detailed_stats">Detailed statistics</string>
-    <string name="profile_empty">Once you\'ve watched a few movies, your stats will show up here.</string>
     <string name="profile_favorite_genre">Favorite genre</string>
     <string name="profile_title">Profile</string>
     <string name="reason_highly_rated">Highly rated on TMDB (%1$s)</string>
@@ -152,7 +150,6 @@
     <string name="stats_empty">Once you\'ve watched a few movies, statistics will show up here.</string>
     <string name="stats_genres">Genres</string>
     <string name="stats_ratings">Ratings</string>
-    <string name="stats_title">Statistics</string>
     <string name="stats_top_rated">Highest rated: %1$s (%2$d/10)</string>
     <string name="stats_watch_time">Watch time</string>
     <string name="watch_sheet_clear_times">Clear times</string>
@@ -190,6 +187,12 @@
     <string name="stats_top_actor">Most watched actor</string>
     <string name="stats_directors">Directors</string>
     <string name="stats_actors">Actors</string>
+
+    <string name="discover_now_playing">In theaters now</string>
+    <string name="discover_top_rated">Top rated of all time</string>
+    <string name="discover_browse_genres">Browse by genre</string>
+
+    <string name="details_releases_on">Releases %1$s</string>
 
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>

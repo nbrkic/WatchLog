@@ -14,7 +14,7 @@ import com.nemanja.watchlog.domain.model.Movie
 
 /** Compact vertical poster card used in horizontal rows (similar movies, discovery carousels). */
 @Composable
-fun MoviePosterCard(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun MoviePosterCard(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modifier, subtitle: String? = null) {
     Column(modifier = modifier.width(120.dp).clickable(onClick = onClick)) {
         MoviePosterImage(
             posterPath = movie.posterPath,
@@ -24,9 +24,21 @@ fun MoviePosterCard(movie: Movie, onClick: () -> Unit, modifier: Modifier = Modi
         Text(
             text = movie.title,
             style = MaterialTheme.typography.bodyMedium,
+            // Always reserve two lines: a row is as tall as its tallest visible card, so without this the
+            // content below a carousel jumps up and down while scrolling past one-line and two-line titles.
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 4.dp)
         )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

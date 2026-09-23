@@ -29,9 +29,6 @@ object FavoritesRoute
 object CollectionsRoute
 
 @Serializable
-object StatisticsRoute
-
-@Serializable
 object RecommendationsRoute
 
 @Serializable

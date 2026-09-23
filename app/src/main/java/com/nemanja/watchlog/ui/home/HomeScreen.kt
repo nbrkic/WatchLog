@@ -75,9 +75,12 @@ fun HomeScreen(
                     )
                 }
             }
+            // Home is about you; the wider catalog (in theaters, coming soon, top rated, genres) lives in Discover.
             item { MovieCarouselSection(stringResource(R.string.home_trending), uiState.trending, onMovieClick) }
-            item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
-            item { MovieCarouselSection(stringResource(R.string.home_upcoming), uiState.upcoming, onMovieClick) }
+            // Someone with no history yet has nothing personal above, so give them a second row to start from.
+            if (uiState.isNewUser) {
+                item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
+            }
         }
     }
 }

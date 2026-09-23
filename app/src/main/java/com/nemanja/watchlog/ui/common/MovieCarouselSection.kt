@@ -19,16 +19,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.parseReleaseDate
 
 @Composable
 fun MovieCarouselSection(
     title: String,
     movies: List<Movie>,
     onMovieClick: (Int) -> Unit,
-    onSeeAll: (() -> Unit)? = null
+    onSeeAll: (() -> Unit)? = null,
+    /** Shows each film's exact release date under its title; meant for rows of films that aren't out yet. */
+    showReleaseDate: Boolean = false
 ) {
     // LazyRow keys must be unique; callers can legitimately pass repeats (e.g. TMDB overlap, rewatches).
     val uniqueMovies = remember(movies) { movies.distinctBy { it.id } }
+    val dateFormatter = rememberDateFormatter()
     if (uniqueMovies.isEmpty()) return
     Column {
         Row(
@@ -50,7 +54,8 @@ fun MovieCarouselSection(
                 MoviePosterCard(
                     movie = movie,
                     onClick = { onMovieClick(movie.id) },
-                    modifier = Modifier.padding(end = 12.dp)
+                    modifier = Modifier.padding(end = 12.dp),
+                    subtitle = if (showReleaseDate) parseReleaseDate(movie.releaseDate)?.let { dateFormatter.format(it) } else null
                 )
             }
         }

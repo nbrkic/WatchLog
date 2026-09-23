@@ -29,9 +29,6 @@ interface TmdbApiService {
     @GET("movie/top_rated")
     suspend fun getTopRatedMovies(@Query("page") page: Int = 1): PagedResponseDto<MovieDto>
 
-    @GET("movie/upcoming")
-    suspend fun getUpcomingMovies(@Query("page") page: Int = 1): PagedResponseDto<MovieDto>
-
     @GET("movie/now_playing")
     suspend fun getNowPlayingMovies(@Query("page") page: Int = 1): PagedResponseDto<MovieDto>
 
@@ -53,6 +50,7 @@ interface TmdbApiService {
         @Query("with_runtime.gte") minRuntime: Int? = null,
         @Query("with_runtime.lte") maxRuntime: Int? = null,
         @Query("vote_count.gte") minVotes: Int? = null,
+        @Query("primary_release_date.gte") releasedFrom: String? = null,
         @Query("primary_release_date.lte") releasedBefore: String? = null,
         @Query("with_crew") withCrew: Int? = null,
         @Query("with_cast") withCast: Int? = null

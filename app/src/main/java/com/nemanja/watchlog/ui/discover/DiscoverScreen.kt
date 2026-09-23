@@ -2,6 +2,7 @@ package com.nemanja.watchlog.ui.discover
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -38,9 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.DiscoverFilters
+import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.MovieListRow
@@ -119,7 +125,11 @@ fun DiscoverScreen(
                     onMovieClick = onMovieClick
                 )
 
-                else -> BrowseContent(uiState = uiState, onMovieClick = onMovieClick)
+                else -> BrowseContent(
+                    uiState = uiState,
+                    onMovieClick = onMovieClick,
+                    onGenreClick = { genre -> viewModel.applyFilters(DiscoverFilters(genreIds = setOf(genre.id))) }
+                )
             }
         }
     }
@@ -205,8 +215,8 @@ private fun PagedMovieList(
 }
 
 @Composable
-private fun BrowseContent(uiState: DiscoverUiState, onMovieClick: (Int) -> Unit) {
-    if (uiState.isBrowseLoading && uiState.trending.isEmpty() && uiState.popular.isEmpty()) {
+private fun BrowseContent(uiState: DiscoverUiState, onMovieClick: (Int) -> Unit, onGenreClick: (Genre) -> Unit) {
+    if (uiState.isBrowseLoading && uiState.nowPlaying.isEmpty() && uiState.upcoming.isEmpty() && uiState.topRated.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
@@ -214,8 +224,32 @@ private fun BrowseContent(uiState: DiscoverUiState, onMovieClick: (Int) -> Unit)
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { MovieCarouselSection(stringResource(R.string.home_trending), uiState.trending, onMovieClick) }
-        item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
-        item { MovieCarouselSection(stringResource(R.string.home_upcoming), uiState.upcoming, onMovieClick) }
+        item { GenreChips(genres = uiState.genres, onGenreClick = onGenreClick) }
+        item { MovieCarouselSection(stringResource(R.string.discover_now_playing), uiState.nowPlaying, onMovieClick) }
+        item { MovieCarouselSection(stringResource(R.string.discover_upcoming), uiState.upcoming, onMovieClick, showReleaseDate = true) }
+        item { MovieCarouselSection(stringResource(R.string.discover_top_rated), uiState.topRated, onMovieClick) }
+    }
+}
+
+/** Tapping a genre jumps straight into the filtered list for it; the filter bar then offers to reset. */
+@Composable
+private fun GenreChips(genres: List<Genre>, onGenreClick: (Genre) -> Unit) {
+    if (genres.isEmpty()) return
+    Column {
+        Text(
+            text = stringResource(R.string.discover_browse_genres),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+        )
+        LazyRow(contentPadding = PaddingValues(horizontal = 12.dp)) {
+            items(genres, key = { it.id }) { genre ->
+                AssistChip(
+                    onClick = { onGenreClick(genre) },
+                    label = { Text(genre.name) },
+                    modifier = Modifier.padding(horizontal = 4.dp)
+                )
+            }
+        }
     }
 }

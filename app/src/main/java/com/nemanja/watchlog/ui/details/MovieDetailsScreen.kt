@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
@@ -70,6 +71,8 @@ import com.nemanja.watchlog.domain.model.CastMember
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.isUnreleased
+import com.nemanja.watchlog.domain.model.parseReleaseDate
 import com.nemanja.watchlog.ui.common.MoviePosterCard
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
@@ -207,6 +210,9 @@ private fun MovieDetailsContent(
             )
         }
 
+        val releaseDate = parseReleaseDate(details.releaseDate)
+        val unreleased = isUnreleased(releaseDate)
+
         Row(modifier = Modifier.padding(horizontal = 16.dp).offset(y = (-48).dp)) {
             MoviePosterImage(
                 posterPath = details.posterPath,
@@ -215,7 +221,10 @@ private fun MovieDetailsContent(
                 modifier = Modifier.width(120.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.padding(top = 48.dp)) {
+            // The row is pulled up 48dp over the backdrop, so 48dp puts the title exactly on the backdrop's
+            // bottom edge; the extra 48dp puts it well below the image, level with the middle of the poster.
+            // A film that isn't out yet has an extra release-date line under the title, so it sits 24dp higher.
+            Column(modifier = Modifier.padding(top = if (unreleased) 72.dp else 96.dp)) {
                 Text(details.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 if (details.originalTitle.isNotBlank() && details.originalTitle != details.title) {
                     Text(
@@ -225,13 +234,32 @@ private fun MovieDetailsContent(
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
-                val year = details.releaseDate?.take(4).orEmpty()
+                val dateFormatter = rememberDateFormatter()
+                // For a film that isn't out yet the exact day matters more than the year: it gets its own line.
+                val year = if (unreleased) "" else details.releaseDate?.take(4).orEmpty()
                 val runtimeText = details.runtime?.let { "${it / 60}h ${it % 60}min" }.orEmpty()
                 Text(
                     listOf(year, runtimeText).filter { it.isNotBlank() }.joinToString("  •  "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (unreleased && releaseDate != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                        Icon(
+                            Icons.Filled.CalendarMonth,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.details_releases_on, dateFormatter.format(releaseDate)),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         }
 

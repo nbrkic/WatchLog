@@ -7,16 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,57 +30,44 @@ import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The full statistics page. Lives inside the Profile tab, which supplies the top bar. */
 @Composable
-fun StatisticsScreen(
-    onBack: () -> Unit,
+fun StatisticsContent(
+    modifier: Modifier = Modifier,
     viewModel: StatisticsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.stats_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                }
-            )
+    when {
+        uiState.isLoading -> {
+            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
         }
-    ) { padding ->
-        when {
-            uiState.isLoading -> {
-                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
 
-            uiState.totalWatched == 0 -> {
-                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    Text(
-                        text = stringResource(R.string.stats_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 32.dp)
-                    )
-                }
+        uiState.totalWatched == 0 -> {
+            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    text = stringResource(R.string.stats_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 32.dp)
+                )
             }
+        }
 
-            else -> {
-                LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-                    item { GeneralStats(uiState) }
-                    item { ChartSection(stringResource(R.string.stats_ratings)) { SimpleBarChart(uiState.ratingDistribution) } }
-                    item { ChartSection(stringResource(R.string.stats_genres)) { HorizontalBarChart(uiState.genreDistribution) } }
-                    if (uiState.directorDistribution.isNotEmpty()) {
-                        item { ChartSection(stringResource(R.string.stats_directors)) { HorizontalBarChart(uiState.directorDistribution) } }
-                    }
-                    if (uiState.actorDistribution.isNotEmpty()) {
-                        item { ChartSection(stringResource(R.string.stats_actors)) { HorizontalBarChart(uiState.actorDistribution) } }
-                    }
-                    item { ChartSection(stringResource(R.string.stats_by_decade)) { SimpleBarChart(uiState.decadeDistribution) } }
-                    item { ChartSection(stringResource(R.string.stats_activity)) { MonthlyActivityChart(uiState.monthlyActivity) } }
+        else -> {
+            LazyColumn(modifier = modifier.fillMaxSize()) {
+                item { GeneralStats(uiState) }
+                item { ChartSection(stringResource(R.string.stats_ratings)) { SimpleBarChart(uiState.ratingDistribution) } }
+                item { ChartSection(stringResource(R.string.stats_genres)) { HorizontalBarChart(uiState.genreDistribution) } }
+                if (uiState.directorDistribution.isNotEmpty()) {
+                    item { ChartSection(stringResource(R.string.stats_directors)) { HorizontalBarChart(uiState.directorDistribution) } }
                 }
+                if (uiState.actorDistribution.isNotEmpty()) {
+                    item { ChartSection(stringResource(R.string.stats_actors)) { HorizontalBarChart(uiState.actorDistribution) } }
+                }
+                item { ChartSection(stringResource(R.string.stats_by_decade)) { SimpleBarChart(uiState.decadeDistribution) } }
+                item { ChartSection(stringResource(R.string.stats_activity)) { MonthlyActivityChart(uiState.monthlyActivity) } }
             }
         }
     }
@@ -108,19 +88,20 @@ private fun GeneralStats(uiState: StatisticsUiState) {
             )
             StatTile(stringResource(R.string.profile_favorite_genre), uiState.favoriteGenre ?: "—", Modifier.weight(1f))
         }
-        if (uiState.topDirector != null || uiState.topActor != null) {
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                StatTile(
-                    stringResource(R.string.stats_top_director),
-                    uiState.topDirector?.let { "${it.person.name} (${it.movieCount})" } ?: "\u2014",
-                    Modifier.weight(1f)
-                )
-                StatTile(
-                    stringResource(R.string.stats_top_actor),
-                    uiState.topActor?.let { "${it.person.name} (${it.movieCount})" } ?: "\u2014",
-                    Modifier.weight(1f)
-                )
-            }
+        // Names are long, so each gets a full-width row of its own.
+        uiState.topDirector?.let { director ->
+            StatTile(
+                stringResource(R.string.stats_top_director),
+                "${director.person.name} (${director.movieCount})",
+                Modifier.fillMaxWidth().padding(top = 16.dp)
+            )
+        }
+        uiState.topActor?.let { actor ->
+            StatTile(
+                stringResource(R.string.stats_top_actor),
+                "${actor.person.name} (${actor.movieCount})",
+                Modifier.fillMaxWidth().padding(top = 16.dp)
+            )
         }
         if (uiState.highestRated != null) {
             Text(

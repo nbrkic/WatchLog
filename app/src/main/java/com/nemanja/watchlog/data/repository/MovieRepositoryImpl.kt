@@ -10,6 +10,7 @@ import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.PagedResult
 import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.model.upcomingRange
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import java.time.LocalDate
 import javax.inject.Inject
@@ -34,7 +35,19 @@ class MovieRepositoryImpl @Inject constructor(
         runCatching { api.getTopRatedMovies(page).toDomain { it.toDomain() } }
 
     override suspend fun getUpcomingMovies(page: Int): Result<PagedResult<Movie>> =
-        runCatching { api.getUpcomingMovies(page).toDomain { it.toDomain() } }
+        runCatching {
+            // TMDB's own /movie/upcoming filters by regional release dates, so it also returns films that
+            // already came out (re-releases, earlier premieres elsewhere). Filter on the date we display instead.
+            val range = upcomingRange(LocalDate.now())
+            val result = api.discoverMovies(
+                page = page,
+                sortBy = DiscoverSort.POPULARITY.apiValue,
+                releasedFrom = range.start.toString(),
+                releasedBefore = range.endInclusive.toString()
+            ).toDomain { it.toDomain() }
+            // The most anticipated films are fetched; they are shown soonest first.
+            result.copy(items = result.items.filter { it.posterPath != null }.sortedBy { it.releaseDate })
+        }
 
     override suspend fun getNowPlayingMovies(page: Int): Result<PagedResult<Movie>> =
         runCatching { api.getNowPlayingMovies(page).toDomain { it.toDomain() } }
