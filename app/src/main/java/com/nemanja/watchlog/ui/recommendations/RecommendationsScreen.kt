@@ -24,9 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.recommendation.Recommendation
 import com.nemanja.watchlog.ui.common.MovieListRow
 
@@ -42,15 +44,15 @@ fun RecommendationsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Preporučeno za tebe") },
+                title = { Text(stringResource(R.string.home_recommended)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.load(forceRefresh = true) }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Osveži")
+                        Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.common_refresh))
                     }
                 }
             )
@@ -61,17 +63,17 @@ fun RecommendationsScreen(
                 RecommendationsUiState.Loading -> CircularProgressIndicator()
 
                 RecommendationsUiState.NoData -> CenteredMessage(
-                    "Još nemamo dovoljno podataka o tvom ukusu.\nOceni ili dodaj u omiljene bar 3 filma pa se vrati."
+                    stringResource(R.string.recs_no_data)
                 )
 
                 is RecommendationsUiState.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CenteredMessage("Preporuke trenutno nisu dostupne.\nProveri internet vezu.", MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { viewModel.load(forceRefresh = true) }) { Text("Pokušaj ponovo") }
+                    CenteredMessage(stringResource(R.string.recs_failed), MaterialTheme.colorScheme.error)
+                    TextButton(onClick = { viewModel.load(forceRefresh = true) }) { Text(stringResource(R.string.common_retry)) }
                 }
 
                 is RecommendationsUiState.Content ->
                     if (state.items.isEmpty()) {
-                        CenteredMessage("Trenutno nemamo novih preporuka za tebe.")
+                        CenteredMessage(stringResource(R.string.recs_empty))
                     } else {
                         LazyColumn(modifier = Modifier.fillMaxSize()) {
                             items(state.items, key = { it.movie.id }) { recommendation ->

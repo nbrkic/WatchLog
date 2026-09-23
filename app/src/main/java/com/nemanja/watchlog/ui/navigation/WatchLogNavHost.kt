@@ -1,5 +1,6 @@
 package com.nemanja.watchlog.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -24,6 +26,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
 import com.nemanja.watchlog.ui.collections.CollectionsScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
@@ -33,18 +36,19 @@ import com.nemanja.watchlog.ui.home.HomeScreen
 import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
+import com.nemanja.watchlog.ui.settings.SettingsScreen
 import com.nemanja.watchlog.ui.statistics.StatisticsScreen
 import com.nemanja.watchlog.ui.watched.WatchedScreen
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
 
-private data class BottomTab(val route: Any, val label: String, val icon: ImageVector)
+private data class BottomTab(val route: Any, @StringRes val labelRes: Int, val icon: ImageVector)
 
 private val bottomTabs = listOf(
-    BottomTab(HomeRoute, "Početna", Icons.Filled.Home),
-    BottomTab(DiscoverRoute, "Otkrij", Icons.Filled.Search),
-    BottomTab(WatchlistRoute, "Watchlist", Icons.Filled.Bookmark),
-    BottomTab(LibraryRoute, "Biblioteka", Icons.Filled.VideoLibrary),
-    BottomTab(ProfileRoute, "Profil", Icons.Filled.Person)
+    BottomTab(HomeRoute, R.string.nav_home, Icons.Filled.Home),
+    BottomTab(DiscoverRoute, R.string.nav_discover, Icons.Filled.Search),
+    BottomTab(WatchlistRoute, R.string.watchlist_title, Icons.Filled.Bookmark),
+    BottomTab(LibraryRoute, R.string.library_title, Icons.Filled.VideoLibrary),
+    BottomTab(ProfileRoute, R.string.profile_title, Icons.Filled.Person)
 )
 
 @Composable
@@ -72,8 +76,8 @@ fun WatchLogNavHost() {
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) }
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) }
                         )
                     }
                 }
@@ -105,13 +109,19 @@ fun WatchLogNavHost() {
                 )
             }
             composable<ProfileRoute> {
-                ProfileScreen(onOpenStatistics = { navController.navigate(StatisticsRoute) })
+                ProfileScreen(
+                    onOpenStatistics = { navController.navigate(StatisticsRoute) },
+                    onOpenSettings = { navController.navigate(SettingsRoute) }
+                )
             }
             composable<RecommendationsRoute> {
                 RecommendationsScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
                 )
+            }
+            composable<SettingsRoute> {
+                SettingsScreen(onBack = { navController.popBackStack() })
             }
             composable<StatisticsRoute> {
                 StatisticsScreen(onBack = { navController.popBackStack() })

@@ -31,9 +31,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchlistItem
 import com.nemanja.watchlog.ui.common.MovieListRow
 
@@ -49,23 +51,23 @@ fun WatchlistScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Watchlist") },
+                title = { Text(stringResource(R.string.watchlist_title)) },
                 actions = {
                     Box {
                         IconButton(onClick = { sortMenuExpanded = true }) {
-                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sortiraj")
+                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
                         }
                         DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("Datum dodavanja") },
+                                text = { Text(stringResource(R.string.watchlist_sort_date_added)) },
                                 onClick = { viewModel.setSortOrder(WatchlistSortOrder.DATE_ADDED); sortMenuExpanded = false }
                             )
                             DropdownMenuItem(
-                                text = { Text("Datum izlaska") },
+                                text = { Text(stringResource(R.string.discover_sort_release_date)) },
                                 onClick = { viewModel.setSortOrder(WatchlistSortOrder.RELEASE_DATE); sortMenuExpanded = false }
                             )
                             DropdownMenuItem(
-                                text = { Text("Ocena") },
+                                text = { Text(stringResource(R.string.common_rating)) },
                                 onClick = { viewModel.setSortOrder(WatchlistSortOrder.RATING); sortMenuExpanded = false }
                             )
                         }
@@ -83,7 +85,7 @@ fun WatchlistScreen(
                         FilterChip(
                             selected = uiState.selectedGenreId == null,
                             onClick = { viewModel.setGenreFilter(null) },
-                            label = { Text("Sve") },
+                            label = { Text(stringResource(R.string.common_all)) },
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
@@ -108,7 +110,7 @@ fun WatchlistScreen(
                 uiState.items.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Watchlist je prazan.\nDodaj filmove sa ekrana detalja filma.",
+                            text = stringResource(R.string.watchlist_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -147,14 +149,14 @@ private fun WatchlistRow(
                 IconButton(onClick = onMarkWatched) {
                     Icon(
                         Icons.Filled.CheckCircle,
-                        contentDescription = "Označi kao odgledano",
+                        contentDescription = stringResource(R.string.watchlist_mark_watched),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onRemove) {
                     Icon(
                         Icons.Filled.Close,
-                        contentDescription = "Ukloni",
+                        contentDescription = stringResource(R.string.common_remove),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

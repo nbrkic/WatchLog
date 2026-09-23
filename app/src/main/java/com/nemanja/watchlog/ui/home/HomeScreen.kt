@@ -22,8 +22,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import java.util.Locale
 
@@ -37,7 +40,7 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("WatchLog") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
     ) { padding ->
         if (uiState.isLoading) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
@@ -51,30 +54,30 @@ fun HomeScreen(
                 item { StatsPreviewCard(totalWatched = uiState.totalWatched, averageRating = uiState.averageRating) }
                 item {
                     MovieCarouselSection(
-                        title = "Nedavno odgledano",
+                        title = stringResource(R.string.home_recently_watched),
                         movies = uiState.recentlyWatched.map { it.movie },
                         onMovieClick = onMovieClick
                     )
                 }
                 item {
                     MovieCarouselSection(
-                        title = "Tvoj watchlist",
+                        title = stringResource(R.string.home_your_watchlist),
                         movies = uiState.watchlistPreview.map { it.movie },
                         onMovieClick = onMovieClick
                     )
                 }
                 item {
                     MovieCarouselSection(
-                        title = "Preporučeno za tebe",
+                        title = stringResource(R.string.home_recommended),
                         movies = uiState.recommendations,
                         onMovieClick = onMovieClick,
                         onSeeAll = onOpenRecommendations
                     )
                 }
             }
-            item { MovieCarouselSection("Trendovi danas", uiState.trending, onMovieClick) }
-            item { MovieCarouselSection("Popularno", uiState.popular, onMovieClick) }
-            item { MovieCarouselSection("Uskoro u bioskopima", uiState.upcoming, onMovieClick) }
+            item { MovieCarouselSection(stringResource(R.string.home_trending), uiState.trending, onMovieClick) }
+            item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
+            item { MovieCarouselSection(stringResource(R.string.home_upcoming), uiState.upcoming, onMovieClick) }
         }
     }
 }
@@ -91,7 +94,7 @@ private fun StatsPreviewCard(totalWatched: Int, averageRating: Double?) {
                 style = MaterialTheme.typography.headlineSmall
             )
             Text(
-                text = if (totalWatched == 1) "odgledan film" else "odgledanih filmova",
+                text = pluralStringResource(R.plurals.home_movies_watched, totalWatched),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -111,7 +114,7 @@ private fun StatsPreviewCard(totalWatched: Int, averageRating: Double?) {
                     )
                 }
                 Text(
-                    text = "prosečna ocena",
+                    text = stringResource(R.string.home_average_rating),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

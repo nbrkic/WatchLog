@@ -15,8 +15,6 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -86,7 +84,7 @@ class StatisticsViewModel @Inject constructor(
         )
     }
 
-    private fun lastTwelveMonthsActivity(history: List<WatchedEntry>): List<Pair<String, Int>> {
+    private fun lastTwelveMonthsActivity(history: List<WatchedEntry>): List<Pair<YearMonth, Int>> {
         val zone = ZoneId.systemDefault()
         val countsByMonth = history
             .map { YearMonth.from(Instant.ofEpochMilli(it.watchedAt).atZone(zone)) }
@@ -96,8 +94,7 @@ class StatisticsViewModel @Inject constructor(
         val now = YearMonth.now()
         return (11 downTo 0).map { offset ->
             val month = now.minusMonths(offset.toLong())
-            val label = month.month.getDisplayName(TextStyle.SHORT, Locale.forLanguageTag("sr"))
-            label to (countsByMonth[month] ?: 0)
+            month to (countsByMonth[month] ?: 0)
         }
     }
 }

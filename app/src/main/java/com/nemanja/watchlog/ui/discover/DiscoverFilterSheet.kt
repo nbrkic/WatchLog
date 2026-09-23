@@ -1,5 +1,6 @@
 package com.nemanja.watchlog.ui.discover
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -26,27 +27,30 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
 import com.nemanja.watchlog.domain.model.Genre
-import com.nemanja.watchlog.ui.common.filterLanguages
+import com.nemanja.watchlog.ui.common.filterLanguageCodes
+import com.nemanja.watchlog.ui.common.languageLabel
 
-private data class RuntimeBucket(val label: String, val min: Int?, val max: Int?)
+private data class RuntimeBucket(@StringRes val labelRes: Int, val min: Int?, val max: Int?)
 
 private val runtimeBuckets = listOf(
-    RuntimeBucket("Bilo koje", null, null),
-    RuntimeBucket("Kratki (do 90 min)", null, 90),
-    RuntimeBucket("Srednji (90–120)", 90, 120),
-    RuntimeBucket("Dugi (120+)", 120, null)
+    RuntimeBucket(R.string.discover_runtime_any, null, null),
+    RuntimeBucket(R.string.discover_runtime_short, null, 90),
+    RuntimeBucket(R.string.discover_runtime_medium, 90, 120),
+    RuntimeBucket(R.string.discover_runtime_long, 120, null)
 )
 
 private val sortOptions = listOf(
-    DiscoverSort.POPULARITY to "Popularnost",
-    DiscoverSort.RATING to "Ocena",
-    DiscoverSort.RELEASE_DATE to "Datum izlaska"
+    DiscoverSort.POPULARITY to R.string.discover_sort_popularity,
+    DiscoverSort.RATING to R.string.discover_sort_rating,
+    DiscoverSort.RELEASE_DATE to R.string.discover_sort_release_date
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,18 +74,18 @@ fun DiscoverFilterSheet(
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 24.dp)
         ) {
-            SectionTitle("Sortiraj po")
+            SectionTitle(stringResource(R.string.discover_sort_by))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                sortOptions.forEach { (sort, label) ->
+                sortOptions.forEach { (sort, labelRes) ->
                     FilterChip(
                         selected = draft.sort == sort,
                         onClick = { draft = draft.copy(sort = sort) },
-                        label = { Text(label) }
+                        label = { Text(stringResource(labelRes)) }
                     )
                 }
             }
 
-            SectionTitle("Žanr")
+            SectionTitle(stringResource(R.string.discover_genre))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 genres.forEach { genre ->
                     val selected = genre.id in draft.genreIds
@@ -97,22 +101,22 @@ fun DiscoverFilterSheet(
                 }
             }
 
-            SectionTitle("Godina izlaska")
+            SectionTitle(stringResource(R.string.discover_release_year))
             OutlinedTextField(
                 value = yearText,
                 onValueChange = { text ->
                     yearText = text.filter { it.isDigit() }.take(4)
                     draft = draft.copy(year = yearText.toIntOrNull()?.takeIf { it in 1888..2100 })
                 },
-                placeholder = { Text("npr. 1999") },
+                placeholder = { Text(stringResource(R.string.discover_year_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
 
             SectionTitle(
-                if (draft.minRating == null) "Minimalna TMDB ocena: bilo koja"
-                else "Minimalna TMDB ocena: ${draft.minRating}+"
+                draft.minRating?.let { stringResource(R.string.discover_min_rating, it) }
+                    ?: stringResource(R.string.discover_min_rating_any)
             )
             Slider(
                 value = (draft.minRating ?: 0).toFloat(),
@@ -121,24 +125,24 @@ fun DiscoverFilterSheet(
                 steps = 8
             )
 
-            SectionTitle("Jezik")
+            SectionTitle(stringResource(R.string.discover_language))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                filterLanguages.forEach { (code, label) ->
+                filterLanguageCodes.forEach { code ->
                     FilterChip(
                         selected = draft.originalLanguage == code,
                         onClick = { draft = draft.copy(originalLanguage = code) },
-                        label = { Text(label) }
+                        label = { Text(languageLabel(code)) }
                     )
                 }
             }
 
-            SectionTitle("Trajanje")
+            SectionTitle(stringResource(R.string.discover_runtime))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 runtimeBuckets.forEach { bucket ->
                     FilterChip(
                         selected = draft.minRuntime == bucket.min && draft.maxRuntime == bucket.max,
                         onClick = { draft = draft.copy(minRuntime = bucket.min, maxRuntime = bucket.max) },
-                        label = { Text(bucket.label) }
+                        label = { Text(stringResource(bucket.labelRes)) }
                     )
                 }
             }
@@ -151,9 +155,9 @@ fun DiscoverFilterSheet(
                 TextButton(onClick = {
                     draft = DiscoverFilters()
                     yearText = ""
-                }) { Text("Poništi") }
+                }) { Text(stringResource(R.string.common_reset)) }
                 Button(onClick = { onApply(draft) }, modifier = Modifier.padding(start = 8.dp)) {
-                    Text("Primeni")
+                    Text(stringResource(R.string.common_apply))
                 }
             }
         }

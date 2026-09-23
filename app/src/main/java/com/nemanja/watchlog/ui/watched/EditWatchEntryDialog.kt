@@ -17,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchedEntry
 
 @Composable
@@ -35,7 +37,7 @@ fun EditWatchEntryDialog(
         title = { Text(entry.movie.title) },
         text = {
             Column {
-                Text(if (rating > 0) "Tvoja ocena: $rating/10" else "Bez ocene")
+                Text(if (rating > 0) stringResource(R.string.watched_your_rating, rating) else stringResource(R.string.watched_no_rating))
                 Slider(
                     value = rating.toFloat(),
                     onValueChange = { rating = it.toInt() },
@@ -46,7 +48,7 @@ fun EditWatchEntryDialog(
                 OutlinedTextField(
                     value = reviewText,
                     onValueChange = { reviewText = it },
-                    label = { Text("Recenzija (opciono)") },
+                    label = { Text(stringResource(R.string.watched_review_label)) },
                     minLines = 3,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -54,15 +56,15 @@ fun EditWatchEntryDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(rating.takeIf { it > 0 }, reviewText.ifBlank { null }) }) {
-                Text("Sačuvaj")
+                Text(stringResource(R.string.common_save))
             }
         },
         dismissButton = {
             Row {
                 TextButton(onClick = onDelete) {
-                    Text("Obriši unos", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.watched_delete_entry), color = MaterialTheme.colorScheme.error)
                 }
-                TextButton(onClick = onDismiss) { Text("Otkaži") }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     )

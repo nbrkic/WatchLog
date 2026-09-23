@@ -35,16 +35,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.ui.common.MovieListRow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy.")
+import java.time.format.FormatStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,24 +81,24 @@ fun WatchedScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Odgledano") },
+                title = { Text(stringResource(R.string.watched_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     Box {
                         IconButton(onClick = { sortMenuExpanded = true }) {
-                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = "Sortiraj")
+                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
                         }
                         DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("Najnovije") },
+                                text = { Text(stringResource(R.string.watched_newest)) },
                                 onClick = { viewModel.setSortOrder(WatchedSortOrder.NEWEST); sortMenuExpanded = false }
                             )
                             DropdownMenuItem(
-                                text = { Text("Najstarije") },
+                                text = { Text(stringResource(R.string.watched_oldest)) },
                                 onClick = { viewModel.setSortOrder(WatchedSortOrder.OLDEST); sortMenuExpanded = false }
                             )
                         }
@@ -110,13 +112,13 @@ fun WatchedScreen(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::onQueryChanged,
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text("Pretraži odgledano...") },
+                placeholder = { Text(stringResource(R.string.watched_search_hint)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
                         IconButton(onClick = { viewModel.onQueryChanged("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Obriši")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
                         }
                     }
                 }
@@ -125,10 +127,10 @@ fun WatchedScreen(
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
                 Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                     TextButton(onClick = { genreMenuExpanded = true }) {
-                        Text(uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second ?: "Žanr")
+                        Text(uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second ?: stringResource(R.string.discover_genre))
                     }
                     DropdownMenu(expanded = genreMenuExpanded, onDismissRequest = { genreMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Sve") }, onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false })
                         uiState.availableGenres.forEach { (id, name) ->
                             DropdownMenuItem(text = { Text(name) }, onClick = { viewModel.setGenreFilter(id); genreMenuExpanded = false })
                         }
@@ -136,10 +138,10 @@ fun WatchedScreen(
                 }
                 Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                     TextButton(onClick = { yearMenuExpanded = true }) {
-                        Text(uiState.selectedYear ?: "Godina")
+                        Text(uiState.selectedYear ?: stringResource(R.string.watched_filter_year))
                     }
                     DropdownMenu(expanded = yearMenuExpanded, onDismissRequest = { yearMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Sve") }, onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false })
                         uiState.availableYears.forEach { year ->
                             DropdownMenuItem(text = { Text(year) }, onClick = { viewModel.setYearFilter(year); yearMenuExpanded = false })
                         }
@@ -147,10 +149,10 @@ fun WatchedScreen(
                 }
                 Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                     TextButton(onClick = { ratingMenuExpanded = true }) {
-                        Text(uiState.minRating?.let { "$it+" } ?: "Ocena")
+                        Text(uiState.minRating?.let { "$it+" } ?: stringResource(R.string.common_rating))
                     }
                     DropdownMenu(expanded = ratingMenuExpanded, onDismissRequest = { ratingMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text("Sve") }, onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false })
                         listOf(9, 7, 5, 3).forEach { threshold ->
                             DropdownMenuItem(
                                 text = { Text("$threshold+") },
@@ -171,7 +173,7 @@ fun WatchedScreen(
                 uiState.items.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Još nema odgledanih filmova.",
+                            text = stringResource(R.string.watched_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -202,6 +204,8 @@ private fun WatchedRow(
     onClick: () -> Unit,
     onEdit: () -> Unit
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val dateFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     MovieListRow(
         movie = entry.movie,
         onClick = onClick,
@@ -214,7 +218,7 @@ private fun WatchedRow(
                 )
                 if (rewatchCount > 1) {
                     Text(
-                        text = "Gledano ${rewatchCount}x",
+                        text = stringResource(R.string.watched_times, rewatchCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -231,7 +235,7 @@ private fun WatchedRow(
                     }
                 }
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Uredi ocenu/recenziju")
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.watched_edit_entry))
                 }
             }
         }

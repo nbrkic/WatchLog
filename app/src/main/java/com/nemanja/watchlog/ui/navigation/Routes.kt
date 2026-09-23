@@ -35,6 +35,9 @@ object StatisticsRoute
 object RecommendationsRoute
 
 @Serializable
+object SettingsRoute
+
+@Serializable
 data class CollectionDetailRoute(val collectionId: Long)
 
 @Serializable

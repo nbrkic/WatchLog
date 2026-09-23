@@ -14,8 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.Movie
 
 @Composable
@@ -40,7 +42,7 @@ fun MovieCarouselSection(
                 modifier = Modifier.weight(1f)
             )
             if (onSeeAll != null) {
-                TextButton(onClick = onSeeAll) { Text("Vidi sve") }
+                TextButton(onClick = onSeeAll) { Text(stringResource(R.string.common_see_all)) }
             }
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp)) {

@@ -55,11 +55,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.CastMember
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.ui.common.MoviePosterCard
@@ -76,10 +79,11 @@ fun MovieDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val markedWatchedMessage = stringResource(R.string.details_marked_watched)
 
     LaunchedEffect(uiState.justMarkedWatched) {
         if (uiState.justMarkedWatched) {
-            snackbarHostState.showSnackbar("Označeno kao odgledano")
+            snackbarHostState.showSnackbar(markedWatchedMessage)
             viewModel.consumeMarkedWatchedEvent()
         }
     }
@@ -97,10 +101,10 @@ fun MovieDetailsScreen(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "Greška: ${uiState.error}",
+                                text = stringResource(R.string.common_error, uiState.error.orEmpty()),
                                 color = MaterialTheme.colorScheme.error
                             )
-                            TextButton(onClick = viewModel::load) { Text("Pokušaj ponovo") }
+                            TextButton(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
                         }
                     }
                 }
@@ -125,7 +129,7 @@ fun MovieDetailsScreen(
                     .padding(8.dp)
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f), shape = CircleShape)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad", tint = MaterialTheme.colorScheme.onPrimary)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = MaterialTheme.colorScheme.onPrimary)
             }
         }
     }
@@ -204,7 +208,7 @@ private fun MovieDetailsContent(
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
-                    text = "(${details.voteCount} glasova)",
+                    text = pluralStringResource(R.plurals.details_votes, details.voteCount, details.voteCount),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -216,26 +220,26 @@ private fun MovieDetailsContent(
                     Button(onClick = onToggleWatchlist) {
                         Icon(Icons.Filled.Bookmark, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("U watchlist-i")
+                        Text(stringResource(R.string.details_in_watchlist))
                     }
                 } else {
                     OutlinedButton(onClick = onToggleWatchlist) {
                         Icon(Icons.Filled.BookmarkBorder, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Dodaj u watchlist")
+                        Text(stringResource(R.string.details_add_watchlist))
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 OutlinedButton(onClick = onMarkWatched) {
                     Icon(Icons.Filled.CheckCircle, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Odgledano")
+                    Text(stringResource(R.string.watched_title))
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
                         if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = if (isFavorite) "Ukloni iz omiljenih" else "Dodaj u omiljene",
+                        contentDescription = stringResource(if (isFavorite) R.string.favorites_remove else R.string.details_add_favorite),
                         tint = if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current
                     )
                 }
@@ -265,27 +269,27 @@ private fun MovieDetailsContent(
                 }) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Pogledaj trailer")
+                    Text(stringResource(R.string.details_trailer))
                 }
             }
 
             if (details.overview.isNotBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Opis", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.details_overview), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(details.overview, style = MaterialTheme.typography.bodyMedium)
             }
 
             if (details.director != null) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Reditelj", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.details_director), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(details.director, style = MaterialTheme.typography.bodyMedium)
             }
 
             if (details.cast.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Glumci", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.details_cast), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow {
                     items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast) }
@@ -294,14 +298,14 @@ private fun MovieDetailsContent(
 
             if (details.productionCompanies.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("Produkcija", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.details_production), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(details.productionCompanies.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
             }
 
             if (details.similarMovies.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(20.dp))
-                Text("Slični filmovi", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.details_similar), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }

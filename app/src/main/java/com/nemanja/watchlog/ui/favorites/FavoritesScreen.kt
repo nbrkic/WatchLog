@@ -25,9 +25,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.common.MovieListRow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,10 +44,10 @@ fun FavoritesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Omiljeno") },
+                title = { Text(stringResource(R.string.favorites_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -54,7 +56,7 @@ fun FavoritesScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (uiState.topGenres.isNotEmpty()) {
                 Text(
-                    text = "Najdraži žanrovi",
+                    text = stringResource(R.string.favorites_top_genres),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
                 )
@@ -79,7 +81,7 @@ fun FavoritesScreen(
                 uiState.items.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
-                            text = "Nema omiljenih filmova.\nDodaj ih sa ekrana detalja filma.",
+                            text = stringResource(R.string.favorites_empty),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
@@ -94,7 +96,7 @@ fun FavoritesScreen(
                                 onClick = { onMovieClick(item.movie.id) },
                                 trailingContent = {
                                     IconButton(onClick = { viewModel.remove(item.movie.id) }) {
-                                        Icon(Icons.Filled.Close, contentDescription = "Ukloni iz omiljenih")
+                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.favorites_remove))
                                     }
                                 }
                             )

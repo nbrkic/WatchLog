@@ -1,6 +1,7 @@
 package com.nemanja.watchlog.ui.statistics
 
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import java.time.YearMonth
 
 data class StatisticsUiState(
     val totalWatched: Int = 0,
@@ -11,6 +12,6 @@ data class StatisticsUiState(
     val ratingDistribution: List<Pair<String, Int>> = emptyList(),
     val genreDistribution: List<Pair<String, Int>> = emptyList(),
     val decadeDistribution: List<Pair<String, Int>> = emptyList(),
-    val monthlyActivity: List<Pair<String, Int>> = emptyList(),
+    val monthlyActivity: List<Pair<YearMonth, Int>> = emptyList(),
     val isLoading: Boolean = true
 )

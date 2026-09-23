@@ -24,8 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,24 +40,24 @@ fun LibraryScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Biblioteka") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.library_title)) }) }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             LibraryRow(
                 icon = Icons.Filled.History,
-                title = "Odgledano",
+                title = stringResource(R.string.watched_title),
                 count = uiState.watchedCount,
                 onClick = onOpenWatched
             )
             LibraryRow(
                 icon = Icons.Filled.Favorite,
-                title = "Omiljeno",
+                title = stringResource(R.string.favorites_title),
                 count = uiState.favoritesCount,
                 onClick = onOpenFavorites
             )
             LibraryRow(
                 icon = Icons.Filled.Collections,
-                title = "Kolekcije",
+                title = stringResource(R.string.collections_title),
                 count = uiState.collectionsCount,
                 onClick = onOpenCollections
             )

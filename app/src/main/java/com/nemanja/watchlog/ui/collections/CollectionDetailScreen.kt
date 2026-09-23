@@ -35,9 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.ui.common.MovieListRow
 
@@ -57,7 +59,7 @@ fun CollectionDetailScreen(
 
     if (showRenameDialog && collection != null) {
         CollectionNameDialog(
-            title = "Izmeni kolekciju",
+            title = stringResource(R.string.collections_edit),
             initialName = collection.name,
             initialDescription = collection.description.orEmpty(),
             onConfirm = { name, description ->
@@ -74,22 +76,22 @@ fun CollectionDetailScreen(
                 title = { Text(collection?.name ?: "") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Opcije")
+                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_options))
                         }
                         DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { Text("Izmeni") },
+                                text = { Text(stringResource(R.string.common_edit)) },
                                 leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
                                 onClick = { menuExpanded = false; showRenameDialog = true }
                             )
                             DropdownMenuItem(
-                                text = { Text("Obriši kolekciju") },
+                                text = { Text(stringResource(R.string.collections_delete)) },
                                 leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
                                 onClick = { menuExpanded = false; viewModel.delete(onBack) }
                             )
@@ -113,13 +115,13 @@ fun CollectionDetailScreen(
                 value = uiState.searchQuery,
                 onValueChange = viewModel::onSearchQueryChanged,
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text("Pretraži filmove za dodavanje...") },
+                placeholder = { Text(stringResource(R.string.collections_search_hint)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.searchQuery.isNotEmpty()) {
                         IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = "Obriši")
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
                         }
                     }
                 }
@@ -163,7 +165,7 @@ private fun CollectionMoviesContent(
         movies.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = "Nema filmova u ovoj kolekciji.\nPretraži iznad da dodaš prvi film.",
+                    text = stringResource(R.string.collections_movies_empty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 32.dp)
@@ -179,7 +181,7 @@ private fun CollectionMoviesContent(
                         onClick = { onMovieClick(movie.id) },
                         trailingContent = {
                             IconButton(onClick = { onRemoveMovie(movie.id) }) {
-                                Icon(Icons.Filled.Close, contentDescription = "Ukloni iz kolekcije")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.collections_remove_movie))
                             }
                         }
                     )
@@ -207,13 +209,13 @@ private fun SearchResultsContent(
 
         error != null && results.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Greška: $error", color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.common_error, error), color = MaterialTheme.colorScheme.error)
             }
         }
 
         results.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Nema rezultata.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.common_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -228,12 +230,12 @@ private fun SearchResultsContent(
                             if (alreadyAdded) {
                                 Icon(
                                     Icons.Filled.CheckCircle,
-                                    contentDescription = "Već je u kolekciji",
+                                    contentDescription = stringResource(R.string.collections_already_added),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             } else {
                                 IconButton(onClick = { onAddMovie(movie) }) {
-                                    Icon(Icons.Filled.Add, contentDescription = "Dodaj u kolekciju")
+                                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.collections_add_movie))
                                 }
                             }
                         }

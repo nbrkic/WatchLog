@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.R
 
 /** Used both to create a new collection and to rename an existing one. */
 @Composable
@@ -36,7 +38,7 @@ fun CollectionNameDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Naziv") },
+                    label = { Text(stringResource(R.string.collections_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -44,7 +46,7 @@ fun CollectionNameDialog(
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Opis (opciono)") },
+                    label = { Text(stringResource(R.string.collections_description_label)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -54,10 +56,10 @@ fun CollectionNameDialog(
             TextButton(
                 onClick = { onConfirm(name, description.ifBlank { null }) },
                 enabled = name.isNotBlank()
-            ) { Text("Sačuvaj") }
+            ) { Text(stringResource(R.string.common_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Otkaži") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 }

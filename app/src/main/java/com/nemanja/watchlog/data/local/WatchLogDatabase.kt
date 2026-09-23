@@ -3,6 +3,7 @@ package com.nemanja.watchlog.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.FavoriteDao
 import com.nemanja.watchlog.data.local.dao.MovieDao
@@ -50,4 +51,5 @@ abstract class WatchLogDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
     abstract fun collectionDao(): CollectionDao
     abstract fun userPreferenceDao(): UserPreferenceDao
+    abstract fun backupDao(): BackupDao
 }

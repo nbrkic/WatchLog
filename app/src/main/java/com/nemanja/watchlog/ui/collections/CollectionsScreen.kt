@@ -28,9 +28,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.Collection
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,7 +48,7 @@ fun CollectionsScreen(
 
     if (showCreateDialog) {
         CollectionNameDialog(
-            title = "Nova kolekcija",
+            title = stringResource(R.string.collections_new),
             onConfirm = { name, description ->
                 viewModel.createCollection(name, description)
                 showCreateDialog = false
@@ -57,17 +60,17 @@ fun CollectionsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Kolekcije") },
+                title = { Text(stringResource(R.string.collections_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { showCreateDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Nova kolekcija")
+                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.collections_new))
             }
         }
     ) { padding ->
@@ -81,7 +84,7 @@ fun CollectionsScreen(
             uiState.collections.isEmpty() -> {
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Još nema kolekcija.\nNapravi svoju prvu kolekciju (npr. \"Marvel\" ili \"Za ponovno gledanje\").",
+                        text = stringResource(R.string.collections_empty),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(horizontal = 32.dp)
@@ -117,7 +120,7 @@ private fun CollectionRow(collection: Collection, onClick: () -> Unit) {
             )
         }
         Text(
-            text = "${collection.movieCount} " + if (collection.movieCount == 1) "film" else "filmova",
+            text = pluralStringResource(R.plurals.collections_movie_count, collection.movieCount, collection.movieCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

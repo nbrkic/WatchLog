@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.nemanja.watchlog.data.local.MIGRATION_2_3
 import com.nemanja.watchlog.data.local.WatchLogDatabase
+import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.FavoriteDao
 import com.nemanja.watchlog.data.local.dao.MovieDao
@@ -58,4 +59,7 @@ object DatabaseModule {
 
     @Provides
     fun provideUserPreferenceDao(db: WatchLogDatabase): UserPreferenceDao = db.userPreferenceDao()
+
+    @Provides
+    fun provideBackupDao(db: WatchLogDatabase): BackupDao = db.backupDao()
 }

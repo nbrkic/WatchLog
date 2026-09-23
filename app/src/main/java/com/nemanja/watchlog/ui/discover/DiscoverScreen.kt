@@ -37,8 +37,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.MovieListRow
@@ -65,20 +67,20 @@ fun DiscoverScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Otkrij") }) }
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_discover)) }) }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
                 value = uiState.query,
                 onValueChange = viewModel::onQueryChanged,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
-                placeholder = { Text("Naziv filma...") },
+                placeholder = { Text(stringResource(R.string.discover_search_hint)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (uiState.query.isNotEmpty()) {
                         IconButton(onClick = { viewModel.onQueryChanged("") }) {
-                            Icon(Icons.Filled.Clear, contentDescription = "Obriši")
+                            Icon(Icons.Filled.Clear, contentDescription = stringResource(R.string.common_clear))
                         }
                     }
                 }
@@ -99,7 +101,7 @@ fun DiscoverScreen(
                     isLoadingMore = uiState.isLoadingMore,
                     hasLoaded = uiState.hasSearched,
                     error = uiState.error,
-                    emptyText = "Nema rezultata za \"${uiState.query}\"",
+                    emptyText = stringResource(R.string.discover_no_results_for, uiState.query),
                     onRetry = viewModel::retry,
                     onLoadMore = viewModel::loadNextPage,
                     onMovieClick = onMovieClick
@@ -111,7 +113,7 @@ fun DiscoverScreen(
                     isLoadingMore = uiState.isFilteringMore,
                     hasLoaded = true,
                     error = uiState.filterError,
-                    emptyText = "Nijedan film ne odgovara ovim filterima.",
+                    emptyText = stringResource(R.string.discover_no_filter_results),
                     onRetry = viewModel::retry,
                     onLoadMore = viewModel::loadNextPage,
                     onMovieClick = onMovieClick
@@ -132,10 +134,10 @@ private fun FilterBar(activeCount: Int, onOpen: () -> Unit, onClear: () -> Unit)
         FilledTonalButton(onClick = onOpen) {
             Icon(Icons.Filled.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
-            Text(if (activeCount > 0) "Filteri ($activeCount)" else "Filteri")
+            Text(if (activeCount > 0) stringResource(R.string.discover_filters_count, activeCount) else stringResource(R.string.discover_filters))
         }
         if (activeCount > 0) {
-            TextButton(onClick = onClear, modifier = Modifier.padding(start = 8.dp)) { Text("Poništi") }
+            TextButton(onClick = onClear, modifier = Modifier.padding(start = 8.dp)) { Text(stringResource(R.string.common_reset)) }
         }
     }
 }
@@ -173,8 +175,8 @@ private fun PagedMovieList(
         error != null && movies.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = "Greška: $error", color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetry) { Text("Pokušaj ponovo") }
+                    Text(text = stringResource(R.string.common_error, error), color = MaterialTheme.colorScheme.error)
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
                 }
             }
         }
@@ -212,8 +214,8 @@ private fun BrowseContent(uiState: DiscoverUiState, onMovieClick: (Int) -> Unit)
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item { MovieCarouselSection("Trendovi danas", uiState.trending, onMovieClick) }
-        item { MovieCarouselSection("Popularno", uiState.popular, onMovieClick) }
-        item { MovieCarouselSection("Uskoro u bioskopima", uiState.upcoming, onMovieClick) }
+        item { MovieCarouselSection(stringResource(R.string.home_trending), uiState.trending, onMovieClick) }
+        item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
+        item { MovieCarouselSection(stringResource(R.string.home_upcoming), uiState.upcoming, onMovieClick) }
     }
 }

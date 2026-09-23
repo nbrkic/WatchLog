@@ -1,18 +1,19 @@
 package com.nemanja.watchlog.ui.common
 
-/** Languages offered in filters, as (TMDB ISO 639-1 code, Serbian label); a null code means "any". */
-val filterLanguages: List<Pair<String?, String>> = listOf(
-    null to "Bilo koji",
-    "en" to "Engleski",
-    "sr" to "Srpski",
-    "hr" to "Hrvatski",
-    "de" to "Nemački",
-    "fr" to "Francuski",
-    "es" to "Španski",
-    "it" to "Italijanski",
-    "ja" to "Japanski",
-    "ko" to "Korejski"
-)
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.nemanja.watchlog.R
+import java.util.Locale
 
-fun languageLabel(code: String): String =
-    filterLanguages.firstOrNull { it.first == code }?.second ?: code.uppercase()
+/** TMDB ISO 639-1 codes offered in filters; a null code means "any language". */
+val filterLanguageCodes: List<String?> = listOf(null, "en", "sr", "hr", "de", "fr", "es", "it", "ja", "ko")
+
+/** The language's name in the app's current language (e.g. "Serbian" / "Srpski"); null is the "any" option. */
+@Composable
+fun languageLabel(code: String?): String {
+    if (code == null) return stringResource(R.string.discover_any_language)
+    val locale = LocalConfiguration.current.locales[0]
+    val name = Locale.forLanguageTag(code).getDisplayLanguage(locale)
+    return name.replaceFirstChar { it.titlecase(locale) }.ifBlank { code.uppercase() }
+}
