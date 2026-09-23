@@ -2,8 +2,10 @@ package com.nemanja.watchlog.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.model.removeRepeatsAcross
 import com.nemanja.watchlog.domain.recommendation.RecommendationsResult
 import com.nemanja.watchlog.domain.repository.MovieRepository
@@ -29,7 +31,8 @@ private const val RECOMMENDATION_PREVIEW_SIZE = 10
 private data class BrowseState(
     val trending: List<Movie> = emptyList(),
     val popular: List<Movie> = emptyList(),
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val error: ErrorKind? = null
 )
 
 @OptIn(FlowPreview::class)
@@ -38,7 +41,7 @@ class HomeViewModel @Inject constructor(
     private val watchedRepository: WatchedRepository,
     private val watchlistRepository: WatchlistRepository,
     private val peopleRepository: PeopleRepository,
-    movieRepository: MovieRepository,
+    private val movieRepository: MovieRepository,
     getRecommendations: GetRecommendationsUseCase,
     creditsBackfill: CreditsBackfill
 ) : ViewModel() {
@@ -50,13 +53,7 @@ class HomeViewModel @Inject constructor(
         // Directors/actors of movies saved before they were tracked; feeds recommendations, favorites and statistics.
         creditsBackfill.start()
 
-        viewModelScope.launch {
-            val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY).getOrNull()?.items.orEmpty()
-            val popular = movieRepository.getPopularMovies().getOrNull()?.items.orEmpty()
-            // What is trending is usually popular too; a new user should not see the same row twice.
-            val (trendingOnly, popularOthers) = removeRepeatsAcross(listOf(trending, popular))
-            browseState.value = BrowseState(trendingOnly, popularOthers, isLoading = false)
-        }
+        loadBrowse()
 
         // The use case is cached and cheap when nothing changed, so re-asking on every history/watchlist
         // change is fine; collectLatest drops a stale in-flight computation when the data moves again.
@@ -72,6 +69,24 @@ class HomeViewModel @Inject constructor(
                     recommendations.value = ready?.items.orEmpty().take(RECOMMENDATION_PREVIEW_SIZE).map { it.movie }
                 }
         }
+    }
+
+    private fun loadBrowse() {
+        viewModelScope.launch {
+            val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY)
+            val popular = movieRepository.getPopularMovies()
+            // What is trending is usually popular too; a new user should not see the same row twice.
+            val (trendingOnly, popularOthers) = removeRepeatsAcross(
+                listOf(trending.getOrNull()?.items.orEmpty(), popular.getOrNull()?.items.orEmpty())
+            )
+            val error = if (trending.isFailure && popular.isFailure) trending.exceptionOrNull()?.errorKind() else null
+            browseState.value = BrowseState(trendingOnly, popularOthers, isLoading = false, error = error)
+        }
+    }
+
+    fun reloadBrowse() {
+        browseState.value = browseState.value.copy(isLoading = true, error = null)
+        loadBrowse()
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -90,6 +105,7 @@ class HomeViewModel @Inject constructor(
             popular = browse.popular,
             totalWatched = history.size,
             averageRating = if (ratings.isNotEmpty()) ratings.average() else null,
+            browseError = browse.error,
             isLoading = browse.isLoading
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeUiState())

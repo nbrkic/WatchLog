@@ -26,6 +26,8 @@ fun MovieListRow(
     movie: Movie,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Replaces the release year, e.g. with the exact date of a film that is not out yet. */
+    dateText: String? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     Row(
@@ -51,7 +53,7 @@ fun MovieListRow(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = movie.releaseDate?.take(4).orEmpty(),
+                text = dateText ?: movie.releaseDate?.take(4).orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

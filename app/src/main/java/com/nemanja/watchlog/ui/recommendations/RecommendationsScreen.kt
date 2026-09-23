@@ -30,7 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.recommendation.Recommendation
+import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieListRow
+import com.nemanja.watchlog.ui.common.MovieListSkeleton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,16 +62,14 @@ fun RecommendationsScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
             when (val state = uiState) {
-                RecommendationsUiState.Loading -> CircularProgressIndicator()
+                RecommendationsUiState.Loading -> MovieListSkeleton()
 
                 RecommendationsUiState.NoData -> CenteredMessage(
                     stringResource(R.string.recs_no_data)
                 )
 
-                is RecommendationsUiState.Failed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    CenteredMessage(stringResource(R.string.recs_failed), MaterialTheme.colorScheme.error)
-                    TextButton(onClick = { viewModel.load(forceRefresh = true) }) { Text(stringResource(R.string.common_retry)) }
-                }
+                is RecommendationsUiState.Failed ->
+                    ErrorState(kind = state.kind, onRetry = { viewModel.load(forceRefresh = true) })
 
                 is RecommendationsUiState.Content ->
                     if (state.items.isEmpty()) {

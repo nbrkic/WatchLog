@@ -46,15 +46,21 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.DiscoverFilters
+import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.MovieCategory
+import com.nemanja.watchlog.ui.common.CarouselsSkeleton
+import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.MovieListRow
+import com.nemanja.watchlog.ui.common.PagedMovieList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DiscoverScreen(
     onMovieClick: (Int) -> Unit,
+    onOpenCategory: (MovieCategory) -> Unit,
     viewModel: DiscoverViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -128,7 +134,9 @@ fun DiscoverScreen(
                 else -> BrowseContent(
                     uiState = uiState,
                     onMovieClick = onMovieClick,
-                    onGenreClick = { genre -> viewModel.applyFilters(DiscoverFilters(genreIds = setOf(genre.id))) }
+                    onGenreClick = { genre -> viewModel.applyFilters(DiscoverFilters(genreIds = setOf(genre.id))) },
+                    onRetry = viewModel::retryBrowse,
+                    onOpenCategory = onOpenCategory
                 )
             }
         }
@@ -153,81 +161,52 @@ private fun FilterBar(activeCount: Int, onOpen: () -> Unit, onClear: () -> Unit)
 }
 
 @Composable
-private fun PagedMovieList(
-    movies: List<Movie>,
-    isLoading: Boolean,
-    isLoadingMore: Boolean,
-    hasLoaded: Boolean,
-    error: String?,
-    emptyText: String,
+private fun BrowseContent(
+    uiState: DiscoverUiState,
+    onMovieClick: (Int) -> Unit,
+    onGenreClick: (Genre) -> Unit,
     onRetry: () -> Unit,
-    onLoadMore: () -> Unit,
-    onMovieClick: (Int) -> Unit
+    onOpenCategory: (MovieCategory) -> Unit
 ) {
-    val listState = rememberLazyListState()
-    val shouldLoadMore by remember {
-        derivedStateOf {
-            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            lastVisible >= movies.size - 4
-        }
-    }
-    LaunchedEffect(shouldLoadMore, movies.size) {
-        if (shouldLoadMore && movies.isNotEmpty()) onLoadMore()
-    }
-
-    when {
-        isLoading && movies.isEmpty() -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-        }
-
-        error != null && movies.isEmpty() -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = stringResource(R.string.common_error, error), color = MaterialTheme.colorScheme.error)
-                    TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
-                }
-            }
-        }
-
-        hasLoaded && movies.isEmpty() && !isLoading -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-
-        else -> {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                items(movies, key = { it.id }) { movie ->
-                    MovieListRow(movie = movie, onClick = { onMovieClick(movie.id) })
-                }
-                if (isLoadingMore) {
-                    item {
-                        Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(modifier = Modifier.size(24.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BrowseContent(uiState: DiscoverUiState, onMovieClick: (Int) -> Unit, onGenreClick: (Genre) -> Unit) {
     if (uiState.isBrowseLoading && uiState.nowPlaying.isEmpty() && uiState.upcoming.isEmpty() && uiState.topRated.isEmpty()) {
+        CarouselsSkeleton()
+        return
+    }
+
+    uiState.browseError?.let { kind ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator()
+            ErrorState(kind = kind, onRetry = onRetry)
         }
         return
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item { GenreChips(genres = uiState.genres, onGenreClick = onGenreClick) }
-        item { MovieCarouselSection(stringResource(R.string.discover_now_playing), uiState.nowPlaying, onMovieClick) }
-        item { MovieCarouselSection(stringResource(R.string.discover_upcoming), uiState.upcoming, onMovieClick, showReleaseDate = true) }
-        item { MovieCarouselSection(stringResource(R.string.discover_top_rated), uiState.topRated, onMovieClick) }
+        item {
+            MovieCarouselSection(
+                stringResource(R.string.discover_now_playing),
+                uiState.nowPlaying,
+                onMovieClick,
+                onSeeAll = { onOpenCategory(MovieCategory.NOW_PLAYING) }
+            )
+        }
+        item {
+            MovieCarouselSection(
+                stringResource(R.string.discover_upcoming),
+                uiState.upcoming,
+                onMovieClick,
+                onSeeAll = { onOpenCategory(MovieCategory.UPCOMING) },
+                showReleaseDate = true
+            )
+        }
+        item {
+            MovieCarouselSection(
+                stringResource(R.string.discover_top_rated),
+                uiState.topRated,
+                onMovieClick,
+                onSeeAll = { onOpenCategory(MovieCategory.TOP_RATED) }
+            )
+        }
     }
 }
 

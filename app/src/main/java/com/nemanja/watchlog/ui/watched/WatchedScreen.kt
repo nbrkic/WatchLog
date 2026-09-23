@@ -189,7 +189,8 @@ fun WatchedScreen(
                                 entry = entry,
                                 rewatchCount = uiState.rewatchCounts[entry.movie.id] ?: 1,
                                 onClick = { onMovieClick(entry.movie.id) },
-                                onEdit = { editingEntry = entry }
+                                onEdit = { editingEntry = entry },
+                                modifier = Modifier.animateItem()
                             )
                         }
                     }
@@ -204,13 +205,15 @@ private fun WatchedRow(
     entry: WatchedEntry,
     rewatchCount: Int,
     onClick: () -> Unit,
-    onEdit: () -> Unit
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val dateFormatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale) }
     MovieListRow(
         movie = entry.movie,
         onClick = onClick,
+        modifier = modifier,
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(

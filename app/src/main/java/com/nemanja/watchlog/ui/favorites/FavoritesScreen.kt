@@ -91,6 +91,7 @@ fun FavoritesScreen(
                             MovieListRow(
                                 movie = item.movie,
                                 onClick = { onMovieClick(item.movie.id) },
+                                modifier = Modifier.animateItem(),
                                 trailingContent = {
                                     IconButton(onClick = { viewModel.remove(item.movie.id) }) {
                                         Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.favorites_remove))

@@ -1,15 +1,19 @@
 package com.nemanja.watchlog.data.repository
 
 import com.nemanja.watchlog.data.remote.TmdbApiService
+import com.nemanja.watchlog.data.remote.apiCall
 import com.nemanja.watchlog.data.remote.toDomain
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.MovieCategory
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.PagedResult
 import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.model.apiSort
+import com.nemanja.watchlog.domain.model.releaseWindow
 import com.nemanja.watchlog.domain.model.upcomingRange
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import java.time.LocalDate
@@ -23,19 +27,28 @@ class MovieRepositoryImpl @Inject constructor(
 ) : MovieRepository {
 
     override suspend fun searchMovies(query: String, page: Int): Result<PagedResult<Movie>> =
-        runCatching { api.searchMovies(query = query, page = page).toDomain { it.toDomain() } }
+        apiCall { api.searchMovies(query = query, page = page).toDomain { it.toDomain() } }
 
     override suspend fun getMovieDetails(movieId: Int): Result<MovieDetails> =
-        runCatching { api.getMovieDetails(movieId).toDomain() }
+        apiCall { api.getMovieDetails(movieId).toDomain() }
 
     override suspend fun getPopularMovies(page: Int): Result<PagedResult<Movie>> =
-        runCatching { api.getPopularMovies(page).toDomain { it.toDomain() } }
+        apiCall { api.getPopularMovies(page).toDomain { it.toDomain() } }
 
     override suspend fun getTopRatedMovies(page: Int): Result<PagedResult<Movie>> =
-        runCatching { api.getTopRatedMovies(page).toDomain { it.toDomain() } }
+        apiCall { api.getTopRatedMovies(page).toDomain { it.toDomain() } }
+
+    override suspend fun getCategoryPage(category: MovieCategory, page: Int): Result<PagedResult<Movie>> = when (category) {
+        MovieCategory.TRENDING_DAY -> getTrendingMovies(TrendingTimeWindow.DAY, page)
+        MovieCategory.TRENDING_WEEK -> getTrendingMovies(TrendingTimeWindow.WEEK, page)
+        MovieCategory.POPULAR -> getPopularMovies(page)
+        MovieCategory.TOP_RATED -> getTopRatedMovies(page)
+        MovieCategory.NOW_PLAYING -> getNowPlayingMovies(page)
+        MovieCategory.UPCOMING -> getUpcomingMovies(page)
+    }
 
     override suspend fun getUpcomingMovies(page: Int): Result<PagedResult<Movie>> =
-        runCatching {
+        apiCall {
             // TMDB's own /movie/upcoming filters by regional release dates, so it also returns films that
             // already came out (re-releases, earlier premieres elsewhere). Filter on the date we display instead.
             val range = upcomingRange(LocalDate.now())
@@ -50,33 +63,35 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getNowPlayingMovies(page: Int): Result<PagedResult<Movie>> =
-        runCatching { api.getNowPlayingMovies(page).toDomain { it.toDomain() } }
+        apiCall { api.getNowPlayingMovies(page).toDomain { it.toDomain() } }
 
     override suspend fun getTrendingMovies(
         timeWindow: TrendingTimeWindow,
         page: Int
     ): Result<PagedResult<Movie>> =
-        runCatching { api.getTrendingMovies(timeWindow.apiValue, page).toDomain { it.toDomain() } }
+        apiCall { api.getTrendingMovies(timeWindow.apiValue, page).toDomain { it.toDomain() } }
 
     override suspend fun discoverMovies(filters: DiscoverFilters, page: Int): Result<PagedResult<Movie>> =
-        runCatching {
+        apiCall {
             val needsVoteFloor = filters.minRating != null || filters.sort == DiscoverSort.RATING
+            val window = filters.releaseWindow(LocalDate.now())
             api.discoverMovies(
                 page = page,
                 withGenres = filters.genreIds.takeIf { it.isNotEmpty() }?.joinToString(","),
                 releaseYear = filters.year,
-                sortBy = filters.sort.apiValue,
+                sortBy = filters.apiSort,
                 minRating = filters.minRating?.toDouble(),
                 originalLanguage = filters.originalLanguage,
                 minRuntime = filters.minRuntime,
                 maxRuntime = filters.maxRuntime,
                 minVotes = if (needsVoteFloor) MIN_VOTES_FOR_RATING_FILTERS else null,
-                releasedBefore = if (filters.sort == DiscoverSort.RELEASE_DATE) LocalDate.now().toString() else null
+                releasedFrom = window.from?.toString(),
+                releasedBefore = window.until?.toString()
             ).toDomain { it.toDomain() }
         }
 
     override suspend fun discoverByPerson(personId: Int, role: PersonRole): Result<PagedResult<Movie>> =
-        runCatching {
+        apiCall {
             api.discoverMovies(
                 sortBy = DiscoverSort.RATING.apiValue,
                 minVotes = MIN_VOTES_FOR_RATING_FILTERS,
@@ -86,5 +101,5 @@ class MovieRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getGenres(): Result<List<Genre>> =
-        runCatching { api.getGenres().genres.map { it.toDomain() } }
+        apiCall { api.getGenres().genres.map { it.toDomain() } }
 }

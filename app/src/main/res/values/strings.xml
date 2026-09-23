@@ -30,7 +30,6 @@
     <string name="common_cancel">Cancel</string>
     <string name="common_clear">Clear</string>
     <string name="common_edit">Edit</string>
-    <string name="common_error">Error: %1$s</string>
     <string name="common_no_results">No results.</string>
     <string name="common_ok">OK</string>
     <string name="common_options">Options</string>
@@ -100,7 +99,6 @@
     <string name="reason_similar_rated">Similar to “%1$s”, which you rated %2$d/10</string>
     <string name="reason_trending">Trending right now</string>
     <string name="recs_empty">We have no new recommendations for you right now.</string>
-    <string name="recs_failed">Recommendations aren\'t available right now.\nCheck your internet connection.</string>
     <string name="recs_no_data">We don\'t know enough about your taste yet.\nRate or favorite at least 3 movies, then come back.</string>
     <string name="settings_about">About</string>
     <string name="settings_appearance">Appearance</string>
@@ -193,6 +191,34 @@
     <string name="discover_browse_genres">Browse by genre</string>
 
     <string name="details_releases_on">Releases %1$s</string>
+
+    <string name="error_network">No internet connection. Check your network and try again.</string>
+    <string name="error_timeout">The request took too long. Try again.</string>
+    <string name="error_rate_limited">Too many requests to TMDB. Wait a moment and try again.</string>
+    <string name="error_server">TMDB is having problems right now. Try again later.</string>
+    <string name="error_not_found">This movie could not be found.</string>
+    <string name="error_unauthorized">The TMDB access key is missing or not valid.</string>
+    <string name="error_unknown">Something went wrong. Try again.</string>
+    <string name="offline_banner">You\'re offline. Your saved data is still available.</string>
+
+    <string name="cat_trending">Trending</string>
+    <string name="cat_today">Today</string>
+    <string name="cat_this_week">This week</string>
+    <string name="cat_sort_soonest">Soonest first</string>
+    <string name="cat_sort_anticipated">Most anticipated</string>
+    <string name="cat_empty">Nothing to show here right now.</string>
+    <string name="cat_remove_watchlist">Remove from watchlist</string>
+
+    <string name="stats_rating_trend">Average rating over time</string>
+    <string name="stats_per_year">Movies per year</string>
+    <string name="stats_lowest_rated">Lowest rated: %1$s (%2$d/10)</string>
+
+    <string name="common_loading">Loading…</string>
+
+    <string name="discover_release_status">Release status</string>
+    <string name="discover_status_released">Released</string>
+    <string name="discover_status_upcoming">Coming soon</string>
+    <string name="watch_notes_label">Notes (optional)</string>
 
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>

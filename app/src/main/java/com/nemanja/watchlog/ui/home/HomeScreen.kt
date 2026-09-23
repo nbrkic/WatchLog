@@ -27,6 +27,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.MovieCategory
+import com.nemanja.watchlog.ui.common.CarouselsSkeleton
+import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import java.util.Locale
 
@@ -35,6 +38,7 @@ import java.util.Locale
 fun HomeScreen(
     onMovieClick: (Int) -> Unit,
     onOpenRecommendations: () -> Unit,
+    onOpenCategory: (MovieCategory) -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -43,9 +47,7 @@ fun HomeScreen(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) }
     ) { padding ->
         if (uiState.isLoading) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
+            CarouselsSkeleton(Modifier.padding(padding))
             return@Scaffold
         }
 
@@ -76,10 +78,32 @@ fun HomeScreen(
                 }
             }
             // Home is about you; the wider catalog (in theaters, coming soon, top rated, genres) lives in Discover.
-            item { MovieCarouselSection(stringResource(R.string.home_trending), uiState.trending, onMovieClick) }
+            // With no history there is nothing personal to show, so a failed load would leave the screen empty.
+            uiState.browseError?.let { kind ->
+                if (uiState.isNewUser) {
+                    item {
+                        ErrorState(
+                            kind = kind,
+                            modifier = Modifier.fillParentMaxWidth().padding(vertical = 48.dp),
+                            onRetry = viewModel::reloadBrowse
+                        )
+                    }
+                }
+            }
+            item { MovieCarouselSection(
+                    stringResource(R.string.home_trending),
+                    uiState.trending,
+                    onMovieClick,
+                    onSeeAll = { onOpenCategory(MovieCategory.TRENDING_DAY) }
+                ) }
             // Someone with no history yet has nothing personal above, so give them a second row to start from.
             if (uiState.isNewUser) {
-                item { MovieCarouselSection(stringResource(R.string.home_popular), uiState.popular, onMovieClick) }
+                item { MovieCarouselSection(
+                        stringResource(R.string.home_popular),
+                        uiState.popular,
+                        onMovieClick,
+                        onSeeAll = { onOpenCategory(MovieCategory.POPULAR) }
+                    ) }
             }
         }
     }

@@ -2,6 +2,7 @@ package com.nemanja.watchlog.di
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.nemanja.watchlog.BuildConfig
+import com.nemanja.watchlog.data.remote.RetryInterceptor
 import com.nemanja.watchlog.data.remote.TmdbApiService
 import com.nemanja.watchlog.data.remote.TmdbAuthInterceptor
 import dagger.Module
@@ -39,6 +40,8 @@ object NetworkModule {
             }
         }
         return OkHttpClient.Builder()
+            // Before auth so every retry goes through it again.
+            .addInterceptor(RetryInterceptor())
             .addInterceptor(TmdbAuthInterceptor())
             .addInterceptor(logging)
             .build()

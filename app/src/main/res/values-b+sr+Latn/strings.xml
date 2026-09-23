@@ -28,7 +28,6 @@
     <string name="common_cancel">Otkaži</string>
     <string name="common_clear">Obriši</string>
     <string name="common_edit">Izmeni</string>
-    <string name="common_error">Greška: %1$s</string>
     <string name="common_no_results">Nema rezultata.</string>
     <string name="common_ok">U redu</string>
     <string name="common_options">Opcije</string>
@@ -98,7 +97,6 @@
     <string name="reason_similar_rated">Slično filmu „%1$s” koji si ocenio %2$d/10</string>
     <string name="reason_trending">Trenutno popularno</string>
     <string name="recs_empty">Trenutno nemamo novih preporuka za tebe.</string>
-    <string name="recs_failed">Preporuke trenutno nisu dostupne.\nProveri internet vezu.</string>
     <string name="recs_no_data">Još nemamo dovoljno podataka o tvom ukusu.\nOceni ili dodaj u omiljene bar 3 filma pa se vrati.</string>
     <string name="settings_about">O aplikaciji</string>
     <string name="settings_appearance">Izgled</string>
@@ -191,6 +189,34 @@
     <string name="discover_browse_genres">Pretraži po žanru</string>
 
     <string name="details_releases_on">Izlazi %1$s</string>
+
+    <string name="error_network">Nema internet veze. Proveri mrežu i pokušaj ponovo.</string>
+    <string name="error_timeout">Zahtev traje predugo. Pokušaj ponovo.</string>
+    <string name="error_rate_limited">Previše zahteva ka TMDB-u. Sačekaj malo pa pokušaj ponovo.</string>
+    <string name="error_server">TMDB trenutno ima problema. Pokušaj kasnije.</string>
+    <string name="error_not_found">Ovaj film nije pronađen.</string>
+    <string name="error_unauthorized">TMDB pristupni ključ nedostaje ili nije ispravan.</string>
+    <string name="error_unknown">Nešto nije u redu. Pokušaj ponovo.</string>
+    <string name="offline_banner">Nisi na mreži. Tvoji sačuvani podaci su i dalje dostupni.</string>
+
+    <string name="cat_trending">Trendovi</string>
+    <string name="cat_today">Danas</string>
+    <string name="cat_this_week">Ove nedelje</string>
+    <string name="cat_sort_soonest">Najskorije prvo</string>
+    <string name="cat_sort_anticipated">Najiščekivaniji</string>
+    <string name="cat_empty">Trenutno nema šta da se prikaže.</string>
+    <string name="cat_remove_watchlist">Ukloni iz watchlist-a</string>
+
+    <string name="stats_rating_trend">Prosečna ocena kroz vreme</string>
+    <string name="stats_per_year">Filmova po godini</string>
+    <string name="stats_lowest_rated">Najniže ocenjen: %1$s (%2$d/10)</string>
+
+    <string name="common_loading">Učitavanje…</string>
+
+    <string name="discover_release_status">Status izlaska</string>
+    <string name="discover_status_released">Izašli</string>
+    <string name="discover_status_upcoming">Uskoro</string>
+    <string name="watch_notes_label">Beleške (opciono)</string>
 
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>

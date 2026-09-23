@@ -36,8 +36,8 @@ interface WatchEntryDao {
     @Query("SELECT * FROM watch_entries WHERE movieId = :movieId ORDER BY watchedAt DESC")
     fun observeWithDetailsForMovie(movieId: Int): Flow<List<WatchEntryWithDetails>>
 
-    @Query("UPDATE watch_entries SET watchedAt = :watchedAt WHERE id = :id")
-    suspend fun updateWatchedAt(id: Long, watchedAt: Long)
+    @Query("UPDATE watch_entries SET watchedAt = :watchedAt, notes = :notes WHERE id = :id")
+    suspend fun updateWatchedAtAndNotes(id: Long, watchedAt: Long, notes: String?)
 
     @Query("SELECT COUNT(*) FROM watch_entries WHERE movieId = :movieId")
     suspend fun countForMovie(movieId: Int): Int

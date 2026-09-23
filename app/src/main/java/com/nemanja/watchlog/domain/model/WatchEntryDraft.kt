@@ -13,6 +13,7 @@ data class WatchEntryDraft(
     val watchedOn: LocalDate,
     val rating: Int? = null,
     val review: String? = null,
+    val notes: String? = null,
     val sessionStart: LocalTime? = null,
     val sessionEnd: LocalTime? = null
 ) {
@@ -57,6 +58,7 @@ data class WatchEntryDraft(
             watchedOn = Instant.ofEpochMilli(entry.watchedAt).atZone(zone).toLocalDate(),
             rating = entry.rating,
             review = entry.review,
+            notes = entry.notes,
             sessionStart = entry.session?.startAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() },
             sessionEnd = entry.session?.endAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalTime() }
         )

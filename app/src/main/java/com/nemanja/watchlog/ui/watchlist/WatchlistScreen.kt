@@ -140,7 +140,8 @@ fun WatchlistScreen(
                                 item = item,
                                 onClick = { onMovieClick(item.movie.id) },
                                 onMarkWatched = { loggingItem = item },
-                                onRemove = { viewModel.remove(item.movie.id) }
+                                onRemove = { viewModel.remove(item.movie.id) },
+                                modifier = Modifier.animateItem()
                             )
                         }
                     }
@@ -155,11 +156,13 @@ private fun WatchlistRow(
     item: WatchlistItem,
     onClick: () -> Unit,
     onMarkWatched: () -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     MovieListRow(
         movie = item.movie,
         onClick = onClick,
+        modifier = modifier,
         trailingContent = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(onClick = onMarkWatched) {

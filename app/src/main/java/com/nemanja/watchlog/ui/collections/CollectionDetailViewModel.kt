@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.nemanja.watchlog.domain.model.Collection
+import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.repository.CollectionRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.ui.navigation.CollectionDetailRoute
@@ -29,7 +31,7 @@ data class CollectionDetailUiState(
     val searchQuery: String = "",
     val searchResults: List<Movie> = emptyList(),
     val isSearching: Boolean = false,
-    val searchError: String? = null
+    val searchError: ErrorKind? = null
 ) {
     val isSearchActive: Boolean get() = searchQuery.isNotBlank()
 }
@@ -47,7 +49,7 @@ class CollectionDetailViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow("")
     private val searchResults = MutableStateFlow<List<Movie>>(emptyList())
     private val isSearching = MutableStateFlow(false)
-    private val searchError = MutableStateFlow<String?>(null)
+    private val searchError = MutableStateFlow<ErrorKind?>(null)
 
     init {
         viewModelScope.launch {
@@ -60,21 +62,30 @@ class CollectionDetailViewModel @Inject constructor(
                         searchError.value = null
                         isSearching.value = false
                     } else {
-                        isSearching.value = true
-                        searchError.value = null
-                        movieRepository.searchMovies(query).fold(
-                            onSuccess = {
-                                searchResults.value = it.items
-                                isSearching.value = false
-                            },
-                            onFailure = { error ->
-                                searchError.value = error.message
-                                isSearching.value = false
-                            }
-                        )
+                        runSearch(query)
                     }
                 }
         }
+    }
+
+    private suspend fun runSearch(query: String) {
+        isSearching.value = true
+        searchError.value = null
+        movieRepository.searchMovies(query).fold(
+            onSuccess = {
+                searchResults.value = it.items
+                isSearching.value = false
+            },
+            onFailure = { error ->
+                searchError.value = error.errorKind()
+                isSearching.value = false
+            }
+        )
+    }
+
+    fun retrySearch() {
+        val query = searchQuery.value
+        if (query.isNotBlank()) viewModelScope.launch { runSearch(query) }
     }
 
     val uiState: StateFlow<CollectionDetailUiState> = combine(

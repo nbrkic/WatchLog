@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.MoviePerson
 import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.highestRated
+import com.nemanja.watchlog.domain.model.lowestRated
+import com.nemanja.watchlog.domain.model.monthlyAverageRatings
 import com.nemanja.watchlog.domain.model.topPeople
 import com.nemanja.watchlog.domain.model.watchMinutes
+import com.nemanja.watchlog.domain.model.watchesPerYear
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
@@ -23,6 +27,9 @@ import java.time.ZoneId
 import javax.inject.Inject
 
 private const val TOP_PEOPLE = 5
+
+/** More bars than this would make the year labels collide on a phone. */
+private const val MAX_YEARS_SHOWN = 10
 
 @HiltViewModel
 class StatisticsViewModel @Inject constructor(
@@ -66,7 +73,8 @@ class StatisticsViewModel @Inject constructor(
             .sortedByDescending { it.second }
             .take(8)
 
-        val highestRated = history.filter { it.rating != null }.maxByOrNull { it.rating!! }
+        val best = highestRated(history)
+        val worst = lowestRated(history)?.takeIf { (it.rating ?: 0) < (best?.rating ?: 0) }
 
         val totalWatchTimeMinutes = history.sumOf { it.watchMinutes }
 
@@ -82,6 +90,8 @@ class StatisticsViewModel @Inject constructor(
             .map { (decade, count) -> "${decade}s" to count }
 
         val monthlyActivity = lastTwelveMonthsActivity(history)
+        val ratingTrend = monthlyAverageRatings(history, monthlyActivity.map { it.first })
+        val yearlyActivity = watchesPerYear(history).takeLast(MAX_YEARS_SHOWN).map { (year, count) -> year.toString() to count }
 
         // Distinct movies, so a rewatch doesn't make its director count twice; "most watched" needs a repeat.
         val watchedMovieIds = history.mapTo(HashSet()) { it.movie.id }
@@ -93,7 +103,10 @@ class StatisticsViewModel @Inject constructor(
             totalWatchTimeMinutes = totalWatchTimeMinutes,
             averageRating = averageRating,
             favoriteGenre = favoriteGenreId?.let { names[it] },
-            highestRated = highestRated,
+            highestRated = best,
+            lowestRated = worst,
+            ratingTrend = ratingTrend,
+            yearlyActivity = yearlyActivity,
             ratingDistribution = ratingDistribution,
             genreDistribution = genreDistribution,
             decadeDistribution = decadeDistribution,

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.common.HorizontalBarChart
+import com.nemanja.watchlog.ui.common.RatingLineChart
 import com.nemanja.watchlog.ui.common.SimpleBarChart
 import com.nemanja.watchlog.ui.common.formatWatchMinutes
 import java.time.YearMonth
@@ -59,6 +60,9 @@ fun StatisticsContent(
             LazyColumn(modifier = modifier.fillMaxSize()) {
                 item { GeneralStats(uiState) }
                 item { ChartSection(stringResource(R.string.stats_ratings)) { SimpleBarChart(uiState.ratingDistribution) } }
+                if (uiState.ratingTrend.size >= 2) {
+                    item { ChartSection(stringResource(R.string.stats_rating_trend)) { RatingTrendChart(uiState.ratingTrend) } }
+                }
                 item { ChartSection(stringResource(R.string.stats_genres)) { HorizontalBarChart(uiState.genreDistribution) } }
                 if (uiState.directorDistribution.isNotEmpty()) {
                     item { ChartSection(stringResource(R.string.stats_directors)) { HorizontalBarChart(uiState.directorDistribution) } }
@@ -67,6 +71,9 @@ fun StatisticsContent(
                     item { ChartSection(stringResource(R.string.stats_actors)) { HorizontalBarChart(uiState.actorDistribution) } }
                 }
                 item { ChartSection(stringResource(R.string.stats_by_decade)) { SimpleBarChart(uiState.decadeDistribution) } }
+                if (uiState.yearlyActivity.size >= 2) {
+                    item { ChartSection(stringResource(R.string.stats_per_year)) { SimpleBarChart(uiState.yearlyActivity) } }
+                }
                 item { ChartSection(stringResource(R.string.stats_activity)) { MonthlyActivityChart(uiState.monthlyActivity) } }
             }
         }
@@ -115,6 +122,14 @@ private fun GeneralStats(uiState: StatisticsUiState) {
                 modifier = Modifier.padding(top = 16.dp)
             )
         }
+        uiState.lowestRated?.let { lowest ->
+            Text(
+                text = stringResource(R.string.stats_lowest_rated, lowest.movie.title, lowest.rating ?: 0),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
     }
 }
 
@@ -137,6 +152,16 @@ private fun ChartSection(title: String, content: @Composable () -> Unit) {
         )
         content()
     }
+}
+
+@Composable
+private fun RatingTrendChart(trend: List<Pair<YearMonth, Double>>) {
+    val locale = LocalConfiguration.current.locales[0]
+    val labeled = remember(trend, locale) {
+        // Month and two-digit year, because the first and last point can be in different years.
+        trend.map { (month, average) -> "${month.month.getDisplayName(TextStyle.SHORT, locale)} ${month.year % 100}" to average }
+    }
+    RatingLineChart(labeled)
 }
 
 @Composable

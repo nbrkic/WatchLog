@@ -19,7 +19,7 @@ fun MoviePosterImage(
     size: TmdbImageSize = TmdbImageSize.POSTER_MEDIUM
 ) {
     AsyncImage(
-        model = tmdbImageUrl(posterPath, size),
+        model = rememberCrossfadeRequest(tmdbImageUrl(posterPath, size)),
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         modifier = modifier

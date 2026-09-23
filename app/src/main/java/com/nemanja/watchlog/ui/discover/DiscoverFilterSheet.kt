@@ -35,6 +35,7 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
 import com.nemanja.watchlog.domain.model.Genre
+import com.nemanja.watchlog.domain.model.ReleaseStatus
 import com.nemanja.watchlog.ui.common.filterLanguageCodes
 import com.nemanja.watchlog.ui.common.languageLabel
 
@@ -51,6 +52,12 @@ private val sortOptions = listOf(
     DiscoverSort.POPULARITY to R.string.discover_sort_popularity,
     DiscoverSort.RATING to R.string.discover_sort_rating,
     DiscoverSort.RELEASE_DATE to R.string.discover_sort_release_date
+)
+
+private val releaseStatusOptions = listOf(
+    ReleaseStatus.ANY to R.string.discover_any_language,
+    ReleaseStatus.RELEASED to R.string.discover_status_released,
+    ReleaseStatus.UPCOMING to R.string.discover_status_upcoming
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -132,6 +139,17 @@ fun DiscoverFilterSheet(
                         selected = draft.originalLanguage == code,
                         onClick = { draft = draft.copy(originalLanguage = code) },
                         label = { Text(languageLabel(code)) }
+                    )
+                }
+            }
+
+            SectionTitle(stringResource(R.string.discover_release_status))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                releaseStatusOptions.forEach { (status, labelRes) ->
+                    FilterChip(
+                        selected = draft.releaseStatus == status,
+                        onClick = { draft = draft.copy(releaseStatus = status) },
+                        label = { Text(stringResource(labelRes)) }
                     )
                 }
             }

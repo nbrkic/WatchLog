@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
+import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.model.toMovie
 import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
@@ -59,7 +60,7 @@ class MovieDetailsViewModel @Inject constructor(
                     // No-op unless the user has kept this movie; refreshes credits that are missing or stale.
                     cacheCredits(details)
                 },
-                onFailure = { error -> _uiState.update { it.copy(isLoading = false, error = error.message) } }
+                onFailure = { error -> _uiState.update { it.copy(isLoading = false, error = error.errorKind()) } }
             )
         }
     }

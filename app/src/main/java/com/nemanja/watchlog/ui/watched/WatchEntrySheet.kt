@@ -118,6 +118,13 @@ fun WatchEntrySheet(
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
             )
+            OutlinedTextField(
+                value = draft.notes.orEmpty(),
+                onValueChange = { draft = draft.copy(notes = it) },
+                label = { Text(stringResource(R.string.watch_notes_label)) },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            )
 
             SectionLabel(stringResource(R.string.watch_sheet_session))
             Row(verticalAlignment = Alignment.CenterVertically) {

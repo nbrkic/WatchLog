@@ -40,7 +40,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieListRow
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -131,6 +133,7 @@ fun CollectionDetailScreen(
                 SearchResultsContent(
                     isSearching = uiState.isSearching,
                     error = uiState.searchError,
+                    onRetry = viewModel::retrySearch,
                     results = uiState.searchResults,
                     addedMovieIds = addedMovieIds,
                     onMovieClick = onMovieClick,
@@ -179,6 +182,7 @@ private fun CollectionMoviesContent(
                     MovieListRow(
                         movie = movie,
                         onClick = { onMovieClick(movie.id) },
+                        modifier = Modifier.animateItem(),
                         trailingContent = {
                             IconButton(onClick = { onRemoveMovie(movie.id) }) {
                                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.collections_remove_movie))
@@ -194,7 +198,8 @@ private fun CollectionMoviesContent(
 @Composable
 private fun SearchResultsContent(
     isSearching: Boolean,
-    error: String?,
+    error: ErrorKind?,
+    onRetry: () -> Unit,
     results: List<Movie>,
     addedMovieIds: Set<Int>,
     onMovieClick: (Int) -> Unit,
@@ -209,7 +214,7 @@ private fun SearchResultsContent(
 
         error != null && results.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.common_error, error), color = MaterialTheme.colorScheme.error)
+                ErrorState(kind = error, onRetry = onRetry)
             }
         }
 
@@ -226,6 +231,7 @@ private fun SearchResultsContent(
                     MovieListRow(
                         movie = movie,
                         onClick = { onMovieClick(movie.id) },
+                        modifier = Modifier.animateItem(),
                         trailingContent = {
                             if (alreadyAdded) {
                                 Icon(

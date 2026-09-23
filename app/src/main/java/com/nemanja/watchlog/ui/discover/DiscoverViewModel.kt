@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.model.removeRepeatsAcross
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -54,20 +55,33 @@ class DiscoverViewModel @Inject constructor(
 
     private fun loadBrowseSections() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isBrowseLoading = true) }
+            _uiState.update { it.copy(isBrowseLoading = true, browseError = null) }
             // Home already covers "trending" and "popular"; Discover is for exploring what else is out there.
-            val sections = coroutineScope {
-                val nowPlaying = async { movieRepository.getNowPlayingMovies().getOrNull()?.items.orEmpty() }
-                val upcoming = async { movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty() }
-                val topRated = async { movieRepository.getTopRatedMovies().getOrNull()?.items.orEmpty() }
-                listOf(nowPlaying.await(), upcoming.await(), topRated.await())
+            val results = coroutineScope {
+                listOf(
+                    async { movieRepository.getNowPlayingMovies() },
+                    async { movieRepository.getUpcomingMovies() },
+                    async { movieRepository.getTopRatedMovies() }
+                ).map { it.await() }
             }
             // "Now playing" and "upcoming" overlap on TMDB; each film appears once, in the first row that has it.
-            val (nowPlaying, upcoming, topRated) = removeRepeatsAcross(sections)
+            val (nowPlaying, upcoming, topRated) = removeRepeatsAcross(results.map { it.getOrNull()?.items.orEmpty() })
+            val browseError = if (results.all { it.isFailure }) results.first().exceptionOrNull()?.errorKind() else null
             _uiState.update {
-                it.copy(nowPlaying = nowPlaying, upcoming = upcoming, topRated = topRated, isBrowseLoading = false)
+                it.copy(
+                    nowPlaying = nowPlaying,
+                    upcoming = upcoming,
+                    topRated = topRated,
+                    isBrowseLoading = false,
+                    browseError = browseError
+                )
             }
         }
+    }
+
+    fun retryBrowse() {
+        loadBrowseSections()
+        loadGenres()
     }
 
     private fun loadGenres() {
@@ -134,7 +148,7 @@ class DiscoverViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(isLoading = false, isLoadingMore = false, hasSearched = true, error = error.message)
+                        it.copy(isLoading = false, isLoadingMore = false, hasSearched = true, error = error.errorKind())
                     }
                 }
             )
@@ -163,7 +177,7 @@ class DiscoverViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(isFiltering = false, isFilteringMore = false, filterError = error.message)
+                        it.copy(isFiltering = false, isFilteringMore = false, filterError = error.errorKind())
                     }
                 }
             )

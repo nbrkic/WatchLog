@@ -45,7 +45,7 @@ class WatchedRepositoryImpl @Inject constructor(
             movieDao.upsert(movie.toEntity())
             val now = System.currentTimeMillis()
             val watchEntryId = watchEntryDao.insert(
-                WatchEntryEntity(movieId = movie.id, watchedAt = draft.watchedAt(), createdAt = now)
+                WatchEntryEntity(movieId = movie.id, watchedAt = draft.watchedAt(), notes = draft.notes.cleaned(), createdAt = now)
             )
             saveDetails(watchEntryId, draft, now)
             watchlistDao.deleteByMovieId(movie.id)
@@ -55,7 +55,7 @@ class WatchedRepositoryImpl @Inject constructor(
     override suspend fun updateWatchEntry(watchEntryId: Long, draft: WatchEntryDraft) {
         database.withTransaction {
             val existing = watchEntryDao.getById(watchEntryId) ?: return@withTransaction
-            watchEntryDao.updateWatchedAt(watchEntryId, draft.watchedAt(original = existing.watchedAt))
+            watchEntryDao.updateWatchedAtAndNotes(watchEntryId, draft.watchedAt(original = existing.watchedAt), draft.notes.cleaned())
             saveDetails(watchEntryId, draft, System.currentTimeMillis())
         }
     }
@@ -86,6 +86,8 @@ class WatchedRepositoryImpl @Inject constructor(
         }
     }
 }
+
+private fun String?.cleaned(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 
 private fun WatchEntryWithDetails.toDomain(): WatchedEntry = WatchedEntry(
     id = entry.id,

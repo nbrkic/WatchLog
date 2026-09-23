@@ -2,6 +2,11 @@ package com.nemanja.watchlog.ui.details
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -56,10 +61,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,16 +75,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.CastMember
+import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.model.isUnreleased
 import com.nemanja.watchlog.domain.model.parseReleaseDate
+import com.nemanja.watchlog.ui.common.DetailsSkeleton
+import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MoviePosterCard
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
 import com.nemanja.watchlog.ui.common.formatMillis
 import com.nemanja.watchlog.ui.common.formatWatchMinutes
+import com.nemanja.watchlog.ui.common.rememberCrossfadeRequest
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
 import com.nemanja.watchlog.ui.watched.WatchEntrySheet
@@ -137,21 +148,11 @@ fun MovieDetailsScreen(
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                uiState.isLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+                uiState.isLoading -> DetailsSkeleton()
 
                 uiState.error != null -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = stringResource(R.string.common_error, uiState.error.orEmpty()),
-                                color = MaterialTheme.colorScheme.error
-                            )
-                            TextButton(onClick = viewModel::load) { Text(stringResource(R.string.common_retry)) }
-                        }
+                        ErrorState(kind = uiState.error ?: ErrorKind.UNKNOWN, onRetry = viewModel::load)
                     }
                 }
 
@@ -200,7 +201,7 @@ private fun MovieDetailsContent(
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Box {
             AsyncImage(
-                model = tmdbImageUrl(details.backdropPath, TmdbImageSize.BACKDROP),
+                model = rememberCrossfadeRequest(tmdbImageUrl(details.backdropPath, TmdbImageSize.BACKDROP)),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -304,28 +305,27 @@ private fun MovieDetailsContent(
                         Text(stringResource(R.string.details_add_watchlist))
                     }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                // Filled once the movie has been watched, like the watchlist button; tapping it logs another watch.
-                if (watches.isNotEmpty()) {
-                    Button(onClick = onMarkWatched) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.watched_title))
-                    }
-                } else {
-                    OutlinedButton(onClick = onMarkWatched) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.watched_title))
+                // Nobody has watched a film that hasn't been released yet.
+                if (!unreleased) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // Filled once the movie has been watched, like the watchlist button; tapping it logs another watch.
+                    if (watches.isNotEmpty()) {
+                        Button(onClick = onMarkWatched) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.watched_title))
+                        }
+                    } else {
+                        OutlinedButton(onClick = onMarkWatched) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.watched_title))
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                        contentDescription = stringResource(if (isFavorite) R.string.favorites_remove else R.string.details_add_favorite),
-                        tint = if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current
-                    )
+                    HeartIcon(isFavorite)
                 }
             }
 
@@ -418,6 +418,30 @@ private fun MovieDetailsContent(
     }
 }
 
+/** The heart pops when the movie becomes a favorite (not when the screen opens on one that already is). */
+@Composable
+private fun HeartIcon(isFavorite: Boolean) {
+    val scale = remember { Animatable(1f) }
+    var wasFavorite by remember { mutableStateOf(isFavorite) }
+    LaunchedEffect(isFavorite) {
+        if (isFavorite && !wasFavorite) {
+            scale.animateTo(1.3f, tween(90))
+            scale.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+        }
+        wasFavorite = isFavorite
+    }
+    val tint by animateColorAsState(
+        if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        label = "heartTint"
+    )
+    Icon(
+        if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+        contentDescription = stringResource(if (isFavorite) R.string.favorites_remove else R.string.details_add_favorite),
+        tint = tint,
+        modifier = Modifier.scale(scale.value)
+    )
+}
+
 /** The user's own record of one watch; the star is tinted differently from the TMDB rating above on purpose. */
 @Composable
 private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
@@ -468,6 +492,17 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            entry.notes?.takeIf { it.isNotBlank() }?.let { notes ->
+                Text(
+                    text = notes,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
         }
         Icon(
             Icons.Filled.Edit,
@@ -484,7 +519,7 @@ private fun CastMemberItem(cast: CastMember) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AsyncImage(
-            model = tmdbImageUrl(cast.profilePath, TmdbImageSize.PROFILE),
+            model = rememberCrossfadeRequest(tmdbImageUrl(cast.profilePath, TmdbImageSize.PROFILE)),
             contentDescription = cast.name,
             contentScale = ContentScale.Crop,
             modifier = Modifier
