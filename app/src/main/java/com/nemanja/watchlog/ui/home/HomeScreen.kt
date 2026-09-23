@@ -1,0 +1,112 @@
+package com.nemanja.watchlog.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.nemanja.watchlog.ui.common.MovieCarouselSection
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    onMovieClick: (Int) -> Unit,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("WatchLog") }) }
+    ) { padding ->
+        if (uiState.isLoading) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return@Scaffold
+        }
+
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (!uiState.isNewUser) {
+                item { StatsPreviewCard(totalWatched = uiState.totalWatched, averageRating = uiState.averageRating) }
+                item {
+                    MovieCarouselSection(
+                        title = "Nedavno odgledano",
+                        movies = uiState.recentlyWatched.map { it.movie },
+                        onMovieClick = onMovieClick
+                    )
+                }
+                item {
+                    MovieCarouselSection(
+                        title = "Tvoj watchlist",
+                        movies = uiState.watchlistPreview.map { it.movie },
+                        onMovieClick = onMovieClick
+                    )
+                }
+            }
+            item { MovieCarouselSection("Trendovi danas", uiState.trending, onMovieClick) }
+            item { MovieCarouselSection("Popularno", uiState.popular, onMovieClick) }
+            item { MovieCarouselSection("Uskoro u bioskopima", uiState.upcoming, onMovieClick) }
+        }
+    }
+}
+
+@Composable
+private fun StatsPreviewCard(totalWatched: Int, averageRating: Double?) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        Column {
+            Text(
+                text = totalWatched.toString(),
+                style = MaterialTheme.typography.headlineSmall
+            )
+            Text(
+                text = if (totalWatched == 1) "odgledan film" else "odgledanih filmova",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (averageRating != null) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = String.format(Locale.US, "%.1f", averageRating),
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
+                Text(
+                    text = "prosečna ocena",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}

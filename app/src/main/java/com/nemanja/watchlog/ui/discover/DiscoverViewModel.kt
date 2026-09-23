@@ -1,7 +1,8 @@
-package com.nemanja.watchlog.ui.search
+package com.nemanja.watchlog.ui.discover
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
@@ -17,16 +18,17 @@ import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
-class SearchViewModel @Inject constructor(
+class DiscoverViewModel @Inject constructor(
     private val movieRepository: MovieRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SearchUiState())
-    val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(DiscoverUiState())
+    val uiState: StateFlow<DiscoverUiState> = _uiState.asStateFlow()
 
     private val queryFlow = MutableStateFlow("")
 
     init {
+        loadBrowseSections()
         viewModelScope.launch {
             queryFlow
                 .debounce(400)
@@ -40,6 +42,19 @@ class SearchViewModel @Inject constructor(
                         search(query, page = 1)
                     }
                 }
+        }
+    }
+
+    private fun loadBrowseSections() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isBrowseLoading = true) }
+            val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY)
+                .getOrNull()?.items.orEmpty()
+            val popular = movieRepository.getPopularMovies().getOrNull()?.items.orEmpty()
+            val upcoming = movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty()
+            _uiState.update {
+                it.copy(trending = trending, popular = popular, upcoming = upcoming, isBrowseLoading = false)
+            }
         }
     }
 

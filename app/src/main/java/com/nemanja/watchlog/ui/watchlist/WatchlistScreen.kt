@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -41,7 +40,6 @@ import com.nemanja.watchlog.ui.common.MovieListRow
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WatchlistScreen(
-    onBack: () -> Unit,
     onMovieClick: (Int) -> Unit,
     viewModel: WatchlistViewModel = hiltViewModel()
 ) {
@@ -52,11 +50,6 @@ fun WatchlistScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Watchlist") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nazad")
-                    }
-                },
                 actions = {
                     Box {
                         IconButton(onClick = { sortMenuExpanded = true }) {

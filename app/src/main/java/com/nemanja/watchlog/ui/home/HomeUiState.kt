@@ -1,0 +1,18 @@
+package com.nemanja.watchlog.ui.home
+
+import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.WatchlistItem
+
+data class HomeUiState(
+    val recentlyWatched: List<WatchedEntry> = emptyList(),
+    val watchlistPreview: List<WatchlistItem> = emptyList(),
+    val trending: List<Movie> = emptyList(),
+    val popular: List<Movie> = emptyList(),
+    val upcoming: List<Movie> = emptyList(),
+    val totalWatched: Int = 0,
+    val averageRating: Double? = null,
+    val isLoading: Boolean = true
+) {
+    val isNewUser: Boolean get() = totalWatched == 0
+}

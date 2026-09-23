@@ -2,12 +2,23 @@ package com.nemanja.watchlog.ui.navigation
 
 import kotlinx.serialization.Serializable
 
+// Bottom navigation tabs
 @Serializable
-object SearchRoute
+object HomeRoute
+
+@Serializable
+object DiscoverRoute
 
 @Serializable
 object WatchlistRoute
 
+@Serializable
+object LibraryRoute
+
+@Serializable
+object ProfileRoute
+
+// Pushed on top of a tab
 @Serializable
 object WatchedRoute
 
