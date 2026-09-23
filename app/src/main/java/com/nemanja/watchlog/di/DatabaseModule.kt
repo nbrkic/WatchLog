@@ -1,0 +1,57 @@
+package com.nemanja.watchlog.di
+
+import android.content.Context
+import androidx.room.Room
+import com.nemanja.watchlog.data.local.WatchLogDatabase
+import com.nemanja.watchlog.data.local.dao.CollectionDao
+import com.nemanja.watchlog.data.local.dao.FavoriteDao
+import com.nemanja.watchlog.data.local.dao.MovieDao
+import com.nemanja.watchlog.data.local.dao.RatingDao
+import com.nemanja.watchlog.data.local.dao.ReviewDao
+import com.nemanja.watchlog.data.local.dao.UserPreferenceDao
+import com.nemanja.watchlog.data.local.dao.WatchEntryDao
+import com.nemanja.watchlog.data.local.dao.WatchSessionDao
+import com.nemanja.watchlog.data.local.dao.WatchlistDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
+        Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db").build()
+
+    @Provides
+    fun provideMovieDao(db: WatchLogDatabase): MovieDao = db.movieDao()
+
+    @Provides
+    fun provideWatchEntryDao(db: WatchLogDatabase): WatchEntryDao = db.watchEntryDao()
+
+    @Provides
+    fun provideRatingDao(db: WatchLogDatabase): RatingDao = db.ratingDao()
+
+    @Provides
+    fun provideReviewDao(db: WatchLogDatabase): ReviewDao = db.reviewDao()
+
+    @Provides
+    fun provideWatchSessionDao(db: WatchLogDatabase): WatchSessionDao = db.watchSessionDao()
+
+    @Provides
+    fun provideWatchlistDao(db: WatchLogDatabase): WatchlistDao = db.watchlistDao()
+
+    @Provides
+    fun provideFavoriteDao(db: WatchLogDatabase): FavoriteDao = db.favoriteDao()
+
+    @Provides
+    fun provideCollectionDao(db: WatchLogDatabase): CollectionDao = db.collectionDao()
+
+    @Provides
+    fun provideUserPreferenceDao(db: WatchLogDatabase): UserPreferenceDao = db.userPreferenceDao()
+}
