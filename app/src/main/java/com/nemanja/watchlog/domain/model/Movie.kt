@@ -13,7 +13,8 @@ data class Movie(
     val voteCount: Int,
     val genreIds: List<Int>,
     val popularity: Double,
-    val runtime: Int? = null
+    val runtime: Int? = null,
+    val originalLanguage: String? = null
 )
 
 data class Genre(val id: Int, val name: String)
@@ -35,6 +36,7 @@ data class MovieDetails(
     val backdropPath: String?,
     val releaseDate: String?,
     val runtime: Int?,
+    val originalLanguage: String?,
     val genres: List<Genre>,
     val voteAverage: Double,
     val voteCount: Int,
@@ -78,5 +80,6 @@ fun MovieDetails.toMovie(): Movie = Movie(
     voteCount = voteCount,
     genreIds = genres.map { it.id },
     popularity = 0.0,
-    runtime = runtime
+    runtime = runtime,
+    originalLanguage = originalLanguage
 )

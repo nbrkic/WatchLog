@@ -18,5 +18,6 @@ data class MovieEntity(
     val voteAverage: Double,
     val genreIds: List<Int>,
     val cachedAt: Long,
-    val runtime: Int? = null
+    val runtime: Int? = null,
+    val originalLanguage: String? = null
 )

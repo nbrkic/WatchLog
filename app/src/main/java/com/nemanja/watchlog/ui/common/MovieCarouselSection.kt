@@ -2,29 +2,49 @@ package com.nemanja.watchlog.ui.common
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nemanja.watchlog.domain.model.Movie
 
 @Composable
-fun MovieCarouselSection(title: String, movies: List<Movie>, onMovieClick: (Int) -> Unit) {
-    if (movies.isEmpty()) return
+fun MovieCarouselSection(
+    title: String,
+    movies: List<Movie>,
+    onMovieClick: (Int) -> Unit,
+    onSeeAll: (() -> Unit)? = null
+) {
+    // LazyRow keys must be unique; callers can legitimately pass repeats (e.g. TMDB overlap, rewatches).
+    val uniqueMovies = remember(movies) { movies.distinctBy { it.id } }
+    if (uniqueMovies.isEmpty()) return
     Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = if (onSeeAll != null) 8.dp else 16.dp, top = 16.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            if (onSeeAll != null) {
+                TextButton(onClick = onSeeAll) { Text("Vidi sve") }
+            }
+        }
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp)) {
-            items(movies, key = { it.id }) { movie ->
+            items(uniqueMovies, key = { it.id }) { movie ->
                 MoviePosterCard(
                     movie = movie,
                     onClick = { onMovieClick(movie.id) },

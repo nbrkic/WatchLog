@@ -7,6 +7,7 @@ import com.nemanja.watchlog.domain.model.WatchlistItem
 data class HomeUiState(
     val recentlyWatched: List<WatchedEntry> = emptyList(),
     val watchlistPreview: List<WatchlistItem> = emptyList(),
+    val recommendations: List<Movie> = emptyList(),
     val trending: List<Movie> = emptyList(),
     val popular: List<Movie> = emptyList(),
     val upcoming: List<Movie> = emptyList(),

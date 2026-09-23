@@ -36,7 +36,7 @@ import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
         CollectionMovieEntity::class,
         UserPreferenceEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

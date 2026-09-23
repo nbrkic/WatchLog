@@ -32,6 +32,7 @@ import com.nemanja.watchlog.ui.favorites.FavoritesScreen
 import com.nemanja.watchlog.ui.home.HomeScreen
 import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
+import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.statistics.StatisticsScreen
 import com.nemanja.watchlog.ui.watched.WatchedScreen
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
@@ -85,7 +86,10 @@ fun WatchLogNavHost() {
             modifier = Modifier.padding(padding)
         ) {
             composable<HomeRoute> {
-                HomeScreen(onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) })
+                HomeScreen(
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onOpenRecommendations = { navController.navigate(RecommendationsRoute) }
+                )
             }
             composable<DiscoverRoute> {
                 DiscoverScreen(onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) })
@@ -102,6 +106,12 @@ fun WatchLogNavHost() {
             }
             composable<ProfileRoute> {
                 ProfileScreen(onOpenStatistics = { navController.navigate(StatisticsRoute) })
+            }
+            composable<RecommendationsRoute> {
+                RecommendationsScreen(
+                    onBack = { navController.popBackStack() },
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+                )
             }
             composable<StatisticsRoute> {
                 StatisticsScreen(onBack = { navController.popBackStack() })

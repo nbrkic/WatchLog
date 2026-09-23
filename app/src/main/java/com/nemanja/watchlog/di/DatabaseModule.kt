@@ -2,6 +2,7 @@ package com.nemanja.watchlog.di
 
 import android.content.Context
 import androidx.room.Room
+import com.nemanja.watchlog.data.local.MIGRATION_2_3
 import com.nemanja.watchlog.data.local.WatchLogDatabase
 import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.FavoriteDao
@@ -27,6 +28,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
         Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db")
+            .addMigrations(MIGRATION_2_3)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

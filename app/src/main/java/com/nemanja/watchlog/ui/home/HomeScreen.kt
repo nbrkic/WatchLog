@@ -31,6 +31,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     onMovieClick: (Int) -> Unit,
+    onOpenRecommendations: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -60,6 +61,14 @@ fun HomeScreen(
                         title = "Tvoj watchlist",
                         movies = uiState.watchlistPreview.map { it.movie },
                         onMovieClick = onMovieClick
+                    )
+                }
+                item {
+                    MovieCarouselSection(
+                        title = "Preporučeno za tebe",
+                        movies = uiState.recommendations,
+                        onMovieClick = onMovieClick,
+                        onSeeAll = onOpenRecommendations
                     )
                 }
             }

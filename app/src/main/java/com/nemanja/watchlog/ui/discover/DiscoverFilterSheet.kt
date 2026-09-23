@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
 import com.nemanja.watchlog.domain.model.Genre
+import com.nemanja.watchlog.ui.common.filterLanguages
 
 private data class RuntimeBucket(val label: String, val min: Int?, val max: Int?)
 
@@ -40,19 +41,6 @@ private val runtimeBuckets = listOf(
     RuntimeBucket("Kratki (do 90 min)", null, 90),
     RuntimeBucket("Srednji (90–120)", 90, 120),
     RuntimeBucket("Dugi (120+)", 120, null)
-)
-
-private val languages = listOf(
-    null to "Bilo koji",
-    "en" to "Engleski",
-    "sr" to "Srpski",
-    "hr" to "Hrvatski",
-    "de" to "Nemački",
-    "fr" to "Francuski",
-    "es" to "Španski",
-    "it" to "Italijanski",
-    "ja" to "Japanski",
-    "ko" to "Korejski"
 )
 
 private val sortOptions = listOf(
@@ -135,7 +123,7 @@ fun DiscoverFilterSheet(
 
             SectionTitle("Jezik")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                languages.forEach { (code, label) ->
+                filterLanguages.forEach { (code, label) ->
                     FilterChip(
                         selected = draft.originalLanguage == code,
                         onClick = { draft = draft.copy(originalLanguage = code) },

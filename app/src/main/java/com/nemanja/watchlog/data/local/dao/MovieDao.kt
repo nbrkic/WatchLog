@@ -20,8 +20,8 @@ interface MovieDao {
      * avoids that expansion.
      */
     @Query("""
-        INSERT INTO movies (tmdbId, title, posterPath, backdropPath, releaseDate, voteAverage, genreIds, cachedAt, runtime)
-        VALUES (:tmdbId, :title, :posterPath, :backdropPath, :releaseDate, :voteAverage, :genreIdsCsv, :cachedAt, :runtime)
+        INSERT INTO movies (tmdbId, title, posterPath, backdropPath, releaseDate, voteAverage, genreIds, cachedAt, runtime, originalLanguage)
+        VALUES (:tmdbId, :title, :posterPath, :backdropPath, :releaseDate, :voteAverage, :genreIdsCsv, :cachedAt, :runtime, :originalLanguage)
         ON CONFLICT(tmdbId) DO UPDATE SET
             title = excluded.title,
             posterPath = excluded.posterPath,
@@ -30,7 +30,8 @@ interface MovieDao {
             voteAverage = excluded.voteAverage,
             genreIds = excluded.genreIds,
             cachedAt = excluded.cachedAt,
-            runtime = COALESCE(excluded.runtime, movies.runtime)
+            runtime = COALESCE(excluded.runtime, movies.runtime),
+            originalLanguage = COALESCE(excluded.originalLanguage, movies.originalLanguage)
     """)
     suspend fun upsert(
         tmdbId: Int,
@@ -41,7 +42,8 @@ interface MovieDao {
         voteAverage: Double,
         genreIdsCsv: String,
         cachedAt: Long,
-        runtime: Int?
+        runtime: Int?,
+        originalLanguage: String?
     )
 
     suspend fun upsert(movie: MovieEntity) = upsert(
@@ -53,7 +55,8 @@ interface MovieDao {
         voteAverage = movie.voteAverage,
         genreIdsCsv = movie.genreIds.joinToString(","),
         cachedAt = movie.cachedAt,
-        runtime = movie.runtime
+        runtime = movie.runtime,
+        originalLanguage = movie.originalLanguage
     )
 
     @Query("SELECT * FROM movies WHERE tmdbId = :movieId")

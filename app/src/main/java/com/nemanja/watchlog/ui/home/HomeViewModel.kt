@@ -4,17 +4,24 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
+import com.nemanja.watchlog.domain.recommendation.RecommendationsResult
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
+import com.nemanja.watchlog.domain.usecase.GetRecommendationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+private const val RECOMMENDATION_PREVIEW_SIZE = 10
 
 private data class BrowseState(
     val trending: List<Movie> = emptyList(),
@@ -23,14 +30,17 @@ private data class BrowseState(
     val isLoading: Boolean = true
 )
 
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val watchedRepository: WatchedRepository,
     private val watchlistRepository: WatchlistRepository,
-    movieRepository: MovieRepository
+    movieRepository: MovieRepository,
+    getRecommendations: GetRecommendationsUseCase
 ) : ViewModel() {
 
     private val browseState = MutableStateFlow(BrowseState())
+    private val recommendations = MutableStateFlow<List<Movie>>(emptyList())
 
     init {
         viewModelScope.launch {
@@ -39,17 +49,31 @@ class HomeViewModel @Inject constructor(
             val upcoming = movieRepository.getUpcomingMovies().getOrNull()?.items.orEmpty()
             browseState.value = BrowseState(trending, popular, upcoming, isLoading = false)
         }
+
+        // The use case is cached and cheap when nothing changed, so re-asking on every history/watchlist
+        // change is fine; collectLatest drops a stale in-flight computation when the data moves again.
+        viewModelScope.launch {
+            combine(watchedRepository.observeHistory(), watchlistRepository.observeWatchlist()) { _, _ -> }
+                .debounce(500)
+                .collectLatest {
+                    val ready = getRecommendations().getOrNull() as? RecommendationsResult.Ready
+                    recommendations.value = ready?.items.orEmpty().take(RECOMMENDATION_PREVIEW_SIZE).map { it.movie }
+                }
+        }
     }
 
     val uiState: StateFlow<HomeUiState> = combine(
         watchedRepository.observeHistory(),
         watchlistRepository.observeWatchlist(),
-        browseState
-    ) { history, watchlist, browse ->
+        browseState,
+        recommendations
+    ) { history, watchlist, browse, recommended ->
         val ratings = history.mapNotNull { it.rating }
         HomeUiState(
-            recentlyWatched = history.sortedByDescending { it.watchedAt }.take(10),
+            // A rewatched movie has several entries; the carousel shows each movie once (its latest watch).
+            recentlyWatched = history.sortedByDescending { it.watchedAt }.distinctBy { it.movie.id }.take(10),
             watchlistPreview = watchlist.take(10),
+            recommendations = recommended,
             trending = browse.trending,
             popular = browse.popular,
             upcoming = browse.upcoming,

@@ -21,7 +21,8 @@ fun MovieDto.toDomain(): Movie = Movie(
     voteAverage = voteAverage,
     voteCount = voteCount,
     genreIds = genreIds,
-    popularity = popularity
+    popularity = popularity,
+    originalLanguage = originalLanguage
 )
 
 fun GenreDto.toDomain(): Genre = Genre(id = id, name = name)
@@ -36,6 +37,7 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
     val director = credits?.crew?.firstOrNull { it.job == "Director" }?.name
     val cast = credits?.cast
         ?.sortedBy { it.order }
+        ?.distinctBy { it.id }
         ?.take(15)
         ?.map { CastMember(id = it.id, name = it.name, character = it.character, profilePath = it.profilePath) }
         .orEmpty()
@@ -54,6 +56,7 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
         backdropPath = backdropPath,
         releaseDate = releaseDate,
         runtime = runtime,
+        originalLanguage = originalLanguage,
         genres = genres.map { it.toDomain() },
         voteAverage = voteAverage,
         voteCount = voteCount,
@@ -61,6 +64,6 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
         cast = cast,
         productionCompanies = productionCompanies.map { it.name },
         trailerKey = trailerKey,
-        similarMovies = similar?.results.orEmpty().map { it.toDomain() }
+        similarMovies = similar?.results.orEmpty().distinctBy { it.id }.map { it.toDomain() }
     )
 }
