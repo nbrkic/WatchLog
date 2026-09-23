@@ -15,4 +15,10 @@ object WatchedRoute
 object FavoritesRoute
 
 @Serializable
+object CollectionsRoute
+
+@Serializable
+data class CollectionDetailRoute(val collectionId: Long)
+
+@Serializable
 data class MovieDetailsRoute(val movieId: Int)

@@ -12,10 +12,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Collections
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,7 +34,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -44,10 +50,12 @@ fun SearchScreen(
     onOpenWatchlist: () -> Unit,
     onOpenWatched: () -> Unit,
     onOpenFavorites: () -> Unit,
+    onOpenCollections: () -> Unit,
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
+    var libraryMenuExpanded by remember { mutableStateOf(false) }
 
     val shouldLoadMore by remember {
         derivedStateOf {
@@ -64,14 +72,32 @@ fun SearchScreen(
             TopAppBar(
                 title = { Text("Pretraga filmova") },
                 actions = {
-                    IconButton(onClick = onOpenFavorites) {
-                        Icon(Icons.Filled.Favorite, contentDescription = "Omiljeno")
-                    }
-                    IconButton(onClick = onOpenWatched) {
-                        Icon(Icons.Filled.History, contentDescription = "Odgledano")
-                    }
-                    IconButton(onClick = onOpenWatchlist) {
-                        Icon(Icons.Filled.Bookmark, contentDescription = "Watchlist")
+                    Box {
+                        IconButton(onClick = { libraryMenuExpanded = true }) {
+                            Icon(Icons.Filled.MoreVert, contentDescription = "Moja biblioteka")
+                        }
+                        DropdownMenu(expanded = libraryMenuExpanded, onDismissRequest = { libraryMenuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { Text("Watchlist") },
+                                leadingIcon = { Icon(Icons.Filled.Bookmark, contentDescription = null) },
+                                onClick = { libraryMenuExpanded = false; onOpenWatchlist() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Odgledano") },
+                                leadingIcon = { Icon(Icons.Filled.History, contentDescription = null) },
+                                onClick = { libraryMenuExpanded = false; onOpenWatched() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Omiljeno") },
+                                leadingIcon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
+                                onClick = { libraryMenuExpanded = false; onOpenFavorites() }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Kolekcije") },
+                                leadingIcon = { Icon(Icons.Filled.Collections, contentDescription = null) },
+                                onClick = { libraryMenuExpanded = false; onOpenCollections() }
+                            )
+                        }
                     }
                 }
             )

@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
+import com.nemanja.watchlog.ui.collections.CollectionsScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
 import com.nemanja.watchlog.ui.favorites.FavoritesScreen
 import com.nemanja.watchlog.ui.search.SearchScreen
@@ -20,7 +22,8 @@ fun WatchLogNavHost() {
                 onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                 onOpenWatchlist = { navController.navigate(WatchlistRoute) },
                 onOpenWatched = { navController.navigate(WatchedRoute) },
-                onOpenFavorites = { navController.navigate(FavoritesRoute) }
+                onOpenFavorites = { navController.navigate(FavoritesRoute) },
+                onOpenCollections = { navController.navigate(CollectionsRoute) }
             )
         }
         composable<WatchlistRoute> {
@@ -37,6 +40,18 @@ fun WatchLogNavHost() {
         }
         composable<FavoritesRoute> {
             FavoritesScreen(
+                onBack = { navController.popBackStack() },
+                onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+            )
+        }
+        composable<CollectionsRoute> {
+            CollectionsScreen(
+                onBack = { navController.popBackStack() },
+                onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) }
+            )
+        }
+        composable<CollectionDetailRoute> {
+            CollectionDetailScreen(
                 onBack = { navController.popBackStack() },
                 onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
             )

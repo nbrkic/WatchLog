@@ -47,7 +47,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -209,7 +211,7 @@ private fun MovieDetailsContent(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 if (isInWatchlist) {
                     Button(onClick = onToggleWatchlist) {
                         Icon(Icons.Filled.Bookmark, contentDescription = null)
