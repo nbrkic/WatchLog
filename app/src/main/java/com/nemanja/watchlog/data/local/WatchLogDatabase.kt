@@ -7,6 +7,7 @@ import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.FavoriteDao
 import com.nemanja.watchlog.data.local.dao.MovieDao
+import com.nemanja.watchlog.data.local.dao.PeopleDao
 import com.nemanja.watchlog.data.local.dao.RatingDao
 import com.nemanja.watchlog.data.local.dao.ReviewDao
 import com.nemanja.watchlog.data.local.dao.UserPreferenceDao
@@ -17,6 +18,7 @@ import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
+import com.nemanja.watchlog.data.local.entity.MoviePersonEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.UserPreferenceEntity
@@ -27,6 +29,7 @@ import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
 @Database(
     entities = [
         MovieEntity::class,
+        MoviePersonEntity::class,
         WatchEntryEntity::class,
         RatingEntity::class,
         ReviewEntity::class,
@@ -37,12 +40,13 @@ import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
         CollectionMovieEntity::class,
         UserPreferenceEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
 abstract class WatchLogDatabase : RoomDatabase() {
     abstract fun movieDao(): MovieDao
+    abstract fun peopleDao(): PeopleDao
     abstract fun watchEntryDao(): WatchEntryDao
     abstract fun ratingDao(): RatingDao
     abstract fun reviewDao(): ReviewDao

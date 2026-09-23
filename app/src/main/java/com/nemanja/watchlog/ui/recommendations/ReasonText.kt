@@ -20,6 +20,8 @@ fun RecommendationReason.toDisplayText(): String = when (this) {
         stringResource(R.string.reason_highly_rated, String.format(Locale.US, "%.1f", tmdbRating))
 
     is RecommendationReason.LikedLanguage -> stringResource(R.string.reason_liked_language, languageLabel(languageCode))
+    is RecommendationReason.FromFilmmaker -> stringResource(R.string.reason_filmmaker, name)
+    is RecommendationReason.StarsActor -> stringResource(R.string.reason_actor, name)
     RecommendationReason.Trending -> stringResource(R.string.reason_trending)
 }
 

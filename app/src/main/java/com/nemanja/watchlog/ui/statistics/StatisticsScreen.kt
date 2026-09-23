@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
@@ -78,6 +79,12 @@ fun StatisticsScreen(
                     item { GeneralStats(uiState) }
                     item { ChartSection(stringResource(R.string.stats_ratings)) { SimpleBarChart(uiState.ratingDistribution) } }
                     item { ChartSection(stringResource(R.string.stats_genres)) { HorizontalBarChart(uiState.genreDistribution) } }
+                    if (uiState.directorDistribution.isNotEmpty()) {
+                        item { ChartSection(stringResource(R.string.stats_directors)) { HorizontalBarChart(uiState.directorDistribution) } }
+                    }
+                    if (uiState.actorDistribution.isNotEmpty()) {
+                        item { ChartSection(stringResource(R.string.stats_actors)) { HorizontalBarChart(uiState.actorDistribution) } }
+                    }
                     item { ChartSection(stringResource(R.string.stats_by_decade)) { SimpleBarChart(uiState.decadeDistribution) } }
                     item { ChartSection(stringResource(R.string.stats_activity)) { MonthlyActivityChart(uiState.monthlyActivity) } }
                 }
@@ -101,6 +108,20 @@ private fun GeneralStats(uiState: StatisticsUiState) {
             )
             StatTile(stringResource(R.string.profile_favorite_genre), uiState.favoriteGenre ?: "—", Modifier.weight(1f))
         }
+        if (uiState.topDirector != null || uiState.topActor != null) {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                StatTile(
+                    stringResource(R.string.stats_top_director),
+                    uiState.topDirector?.let { "${it.person.name} (${it.movieCount})" } ?: "\u2014",
+                    Modifier.weight(1f)
+                )
+                StatTile(
+                    stringResource(R.string.stats_top_actor),
+                    uiState.topActor?.let { "${it.person.name} (${it.movieCount})" } ?: "\u2014",
+                    Modifier.weight(1f)
+                )
+            }
+        }
         if (uiState.highestRated != null) {
             Text(
                 text = stringResource(
@@ -119,7 +140,7 @@ private fun GeneralStats(uiState: StatisticsUiState) {
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(value, style = MaterialTheme.typography.titleLarge)
+        Text(value, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

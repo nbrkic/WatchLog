@@ -9,6 +9,7 @@ import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.PagedResult
+import com.nemanja.watchlog.domain.model.Person
 
 fun MovieDto.toDomain(): Movie = Movie(
     id = id,
@@ -34,7 +35,10 @@ fun <T, R> PagedResponseDto<T>.toDomain(mapItem: (T) -> R): PagedResult<R> = Pag
 )
 
 fun MovieDetailsDto.toDomain(): MovieDetails {
-    val director = credits?.crew?.firstOrNull { it.job == "Director" }?.name
+    val directors = credits?.crew.orEmpty()
+        .filter { it.job == "Director" }
+        .distinctBy { it.id }
+        .map { Person(id = it.id, name = it.name) }
     val cast = credits?.cast
         ?.sortedBy { it.order }
         ?.distinctBy { it.id }
@@ -60,7 +64,7 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
         genres = genres.map { it.toDomain() },
         voteAverage = voteAverage,
         voteCount = voteCount,
-        director = director,
+        directors = directors,
         cast = cast,
         productionCompanies = productionCompanies.map { it.name },
         trailerKey = trailerKey,

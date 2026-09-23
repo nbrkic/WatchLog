@@ -1,6 +1,7 @@
 package com.nemanja.watchlog.domain.recommendation
 
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.Person
 
 data class Recommendation(
     val movie: Movie,
@@ -15,6 +16,9 @@ sealed interface RecommendationReason {
     data object SimilarToFavorites : RecommendationReason
     data class HighlyRated(val tmdbRating: Double) : RecommendationReason
     data class LikedLanguage(val languageCode: String) : RecommendationReason
+    /** Someone who worked on the movie (TMDB crew matches are broader than director) and whose films the user likes. */
+    data class FromFilmmaker(val name: String) : RecommendationReason
+    data class StarsActor(val name: String) : RecommendationReason
     data object Trending : RecommendationReason
 }
 
@@ -25,6 +29,8 @@ sealed interface CandidateSource {
     data class SimilarTo(val seed: Seed) : CandidateSource
     data object GenreDiscovery : CandidateSource
     data object LanguageDiscovery : CandidateSource
+    data class DirectorDiscovery(val person: Person) : CandidateSource
+    data class ActorDiscovery(val person: Person) : CandidateSource
 }
 
 data class Candidate(val movie: Movie, val sources: Set<CandidateSource>)

@@ -5,6 +5,7 @@ import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.PagedResult
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 
 /** TMDB-backed movie discovery and metadata. Never persists the full catalog locally. */
@@ -17,5 +18,11 @@ interface MovieRepository {
     suspend fun getNowPlayingMovies(page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getTrendingMovies(timeWindow: TrendingTimeWindow, page: Int = 1): Result<PagedResult<Movie>>
     suspend fun discoverMovies(filters: DiscoverFilters, page: Int = 1): Result<PagedResult<Movie>>
+    /**
+     * The person's best-rated films (with enough votes to mean something). A director query matches any
+     * crew job on TMDB (writer, producer, ...), so treat it as "films this filmmaker worked on".
+     */
+    suspend fun discoverByPerson(personId: Int, role: PersonRole): Result<PagedResult<Movie>>
+
     suspend fun getGenres(): Result<List<Genre>>
 }

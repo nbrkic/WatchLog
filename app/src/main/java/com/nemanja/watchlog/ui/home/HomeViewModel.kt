@@ -6,8 +6,10 @@ import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 import com.nemanja.watchlog.domain.recommendation.RecommendationsResult
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
+import com.nemanja.watchlog.domain.usecase.CreditsBackfill
 import com.nemanja.watchlog.domain.usecase.GetRecommendationsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
@@ -35,14 +37,19 @@ private data class BrowseState(
 class HomeViewModel @Inject constructor(
     private val watchedRepository: WatchedRepository,
     private val watchlistRepository: WatchlistRepository,
+    private val peopleRepository: PeopleRepository,
     movieRepository: MovieRepository,
-    getRecommendations: GetRecommendationsUseCase
+    getRecommendations: GetRecommendationsUseCase,
+    creditsBackfill: CreditsBackfill
 ) : ViewModel() {
 
     private val browseState = MutableStateFlow(BrowseState())
     private val recommendations = MutableStateFlow<List<Movie>>(emptyList())
 
     init {
+        // Directors/actors of movies saved before they were tracked; feeds recommendations, favorites and statistics.
+        creditsBackfill.start()
+
         viewModelScope.launch {
             val trending = movieRepository.getTrendingMovies(TrendingTimeWindow.DAY).getOrNull()?.items.orEmpty()
             val popular = movieRepository.getPopularMovies().getOrNull()?.items.orEmpty()
@@ -53,7 +60,11 @@ class HomeViewModel @Inject constructor(
         // The use case is cached and cheap when nothing changed, so re-asking on every history/watchlist
         // change is fine; collectLatest drops a stale in-flight computation when the data moves again.
         viewModelScope.launch {
-            combine(watchedRepository.observeHistory(), watchlistRepository.observeWatchlist()) { _, _ -> }
+            combine(
+                watchedRepository.observeHistory(),
+                watchlistRepository.observeWatchlist(),
+                peopleRepository.observeAll()
+            ) { _, _, _ -> }
                 .debounce(500)
                 .collectLatest {
                     val ready = getRecommendations().getOrNull() as? RecommendationsResult.Ready

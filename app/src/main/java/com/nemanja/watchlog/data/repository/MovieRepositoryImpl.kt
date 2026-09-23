@@ -8,6 +8,7 @@ import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.PagedResult
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import java.time.LocalDate
@@ -58,6 +59,16 @@ class MovieRepositoryImpl @Inject constructor(
                 maxRuntime = filters.maxRuntime,
                 minVotes = if (needsVoteFloor) MIN_VOTES_FOR_RATING_FILTERS else null,
                 releasedBefore = if (filters.sort == DiscoverSort.RELEASE_DATE) LocalDate.now().toString() else null
+            ).toDomain { it.toDomain() }
+        }
+
+    override suspend fun discoverByPerson(personId: Int, role: PersonRole): Result<PagedResult<Movie>> =
+        runCatching {
+            api.discoverMovies(
+                sortBy = DiscoverSort.RATING.apiValue,
+                minVotes = MIN_VOTES_FOR_RATING_FILTERS,
+                withCrew = personId.takeIf { role == PersonRole.DIRECTOR },
+                withCast = personId.takeIf { role == PersonRole.ACTOR }
             ).toDomain { it.toDomain() }
         }
 

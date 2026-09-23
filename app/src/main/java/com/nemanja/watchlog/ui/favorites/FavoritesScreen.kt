@@ -54,23 +54,6 @@ fun FavoritesScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (uiState.topGenres.isNotEmpty()) {
-                Text(
-                    text = stringResource(R.string.favorites_top_genres),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
-                )
-                LazyRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-                    items(uiState.topGenres, key = { it.first }) { (name, count) ->
-                        AssistChip(
-                            onClick = {},
-                            label = { Text("$name ($count)") },
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-                    }
-                }
-            }
-
             when {
                 uiState.isLoading -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -90,6 +73,20 @@ fun FavoritesScreen(
 
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        item {
+                            ChipSection(
+                                title = stringResource(R.string.favorites_top_genres),
+                                labels = uiState.topGenres.map { (name, count) -> "$name ($count)" }
+                            )
+                            ChipSection(
+                                title = stringResource(R.string.favorites_directors),
+                                labels = uiState.topDirectors.map { "${it.person.name} (${it.movieCount})" }
+                            )
+                            ChipSection(
+                                title = stringResource(R.string.favorites_actors),
+                                labels = uiState.topActors.map { "${it.person.name} (${it.movieCount})" }
+                            )
+                        }
                         items(uiState.items, key = { it.movie.id }) { item ->
                             MovieListRow(
                                 movie = item.movie,
@@ -104,6 +101,23 @@ fun FavoritesScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** A titled row of read-only chips, shown only when there is something to show. */
+@Composable
+private fun ChipSection(title: String, labels: List<String>) {
+    if (labels.isEmpty()) return
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp)
+    )
+    // No item keys: two different people can share a name.
+    LazyRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        items(labels) { label ->
+            AssistChip(onClick = {}, label = { Text(label) }, modifier = Modifier.padding(horizontal = 4.dp))
         }
     }
 }

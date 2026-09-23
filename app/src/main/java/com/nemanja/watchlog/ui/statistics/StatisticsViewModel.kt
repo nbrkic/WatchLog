@@ -2,9 +2,13 @@ package com.nemanja.watchlog.ui.statistics
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.MoviePerson
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.topPeople
 import com.nemanja.watchlog.domain.model.watchMinutes
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,9 +22,12 @@ import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
 
+private const val TOP_PEOPLE = 5
+
 @HiltViewModel
 class StatisticsViewModel @Inject constructor(
     private val watchedRepository: WatchedRepository,
+    peopleRepository: PeopleRepository,
     private val movieRepository: MovieRepository
 ) : ViewModel() {
 
@@ -36,12 +43,17 @@ class StatisticsViewModel @Inject constructor(
 
     val uiState: StateFlow<StatisticsUiState> = combine(
         watchedRepository.observeHistory(),
-        genreNames
-    ) { history, names ->
-        buildUiState(history, names)
+        genreNames,
+        peopleRepository.observeAll()
+    ) { history, names, people ->
+        buildUiState(history, names, people)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatisticsUiState())
 
-    private fun buildUiState(history: List<WatchedEntry>, names: Map<Int, String>): StatisticsUiState {
+    private fun buildUiState(
+        history: List<WatchedEntry>,
+        names: Map<Int, String>,
+        people: Map<Int, List<MoviePerson>>
+    ): StatisticsUiState {
         if (history.isEmpty()) return StatisticsUiState(isLoading = false)
 
         val ratings = history.mapNotNull { it.rating }
@@ -71,6 +83,11 @@ class StatisticsViewModel @Inject constructor(
 
         val monthlyActivity = lastTwelveMonthsActivity(history)
 
+        // Distinct movies, so a rewatch doesn't make its director count twice; "most watched" needs a repeat.
+        val watchedMovieIds = history.mapTo(HashSet()) { it.movie.id }
+        val directors = topPeople(watchedMovieIds, people, PersonRole.DIRECTOR, limit = TOP_PEOPLE, minMovies = 2)
+        val actors = topPeople(watchedMovieIds, people, PersonRole.ACTOR, limit = TOP_PEOPLE, minMovies = 2)
+
         return StatisticsUiState(
             totalWatched = history.size,
             totalWatchTimeMinutes = totalWatchTimeMinutes,
@@ -80,6 +97,10 @@ class StatisticsViewModel @Inject constructor(
             ratingDistribution = ratingDistribution,
             genreDistribution = genreDistribution,
             decadeDistribution = decadeDistribution,
+            topDirector = directors.firstOrNull(),
+            topActor = actors.firstOrNull(),
+            directorDistribution = directors.map { it.person.name to it.movieCount },
+            actorDistribution = actors.map { it.person.name to it.movieCount },
             monthlyActivity = monthlyActivity,
             isLoading = false
         )

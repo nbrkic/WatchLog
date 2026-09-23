@@ -2,6 +2,9 @@ package com.nemanja.watchlog.domain.recommendation
 
 import com.nemanja.watchlog.domain.model.FavoriteItem
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.MoviePerson
+import com.nemanja.watchlog.domain.model.Person
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.model.WatchlistItem
 import kotlin.math.abs
@@ -19,7 +22,11 @@ data class TasteProfile(
     val favoriteGenreSets: List<Set<Int>>,
     val seeds: List<Seed>,
     val excludedMovieIds: Set<Int>,
-    val signalCount: Int
+    val signalCount: Int,
+    /** Affinity summed over every kept movie a director / actor worked on; empty until credits are cached. */
+    val directorScores: Map<Int, Double> = emptyMap(),
+    val actorScores: Map<Int, Double> = emptyMap(),
+    val personNames: Map<Int, String> = emptyMap()
 ) {
     val isMeaningful: Boolean get() = signalCount >= MIN_SIGNALS
 
@@ -29,8 +36,26 @@ data class TasteProfile(
     fun topLanguage(): String? =
         languageScores.entries.filter { it.value > 0 }.maxByOrNull { it.value }?.key
 
+    /** Directors whose films the user clearly likes, strongest first (ties by id, so the order is stable). */
+    fun topDirectors(limit: Int): List<Person> = topPeople(directorScores, MIN_DIRECTOR_AFFINITY, limit)
+
+    /**
+     * Only actors that recur across liked movies count: any single movie's cast would otherwise all
+     * qualify equally, which says nothing about the actors themselves.
+     */
+    fun topActors(limit: Int): List<Person> = topPeople(actorScores, MIN_ACTOR_AFFINITY, limit)
+
+    private fun topPeople(scores: Map<Int, Double>, minAffinity: Double, limit: Int): List<Person> =
+        scores.entries
+            .filter { it.value >= minAffinity }
+            .sortedWith(compareByDescending<Map.Entry<Int, Double>> { it.value }.thenBy { it.key })
+            .take(limit)
+            .mapNotNull { entry -> personNames[entry.key]?.let { Person(entry.key, it) } }
+
     companion object {
         const val MIN_SIGNALS = 3
+        const val MIN_DIRECTOR_AFFINITY = 0.3
+        const val MIN_ACTOR_AFFINITY = 1.2
     }
 }
 
@@ -49,7 +74,8 @@ object TasteProfileBuilder {
     fun build(
         watched: List<WatchedEntry>,
         favorites: List<FavoriteItem>,
-        watchlist: List<WatchlistItem>
+        watchlist: List<WatchlistItem>,
+        people: Map<Int, List<MoviePerson>> = emptyMap()
     ): TasteProfile {
         val signals = LinkedHashMap<Int, MovieSignal>()
 
@@ -73,6 +99,9 @@ object TasteProfileBuilder {
         val languageScores = HashMap<String, Double>()
         val decadeScores = HashMap<Int, Double>()
         val likedTmdbRatings = mutableListOf<Double>()
+        val directorScores = HashMap<Int, Double>()
+        val actorScores = HashMap<Int, Double>()
+        val personNames = HashMap<Int, String>()
 
         signals.values.forEach { signal ->
             val movie = signal.movie
@@ -84,6 +113,13 @@ object TasteProfileBuilder {
             movie.originalLanguage?.let { languageScores.add(it, signal.affinity) }
             decadeOf(movie.releaseDate)?.let { decadeScores.add(it, signal.affinity) }
             if (signal.affinity > LIKED_THRESHOLD && movie.voteAverage > 0) likedTmdbRatings += movie.voteAverage
+            people[movie.id].orEmpty().forEach { credit ->
+                personNames[credit.person.id] = credit.person.name
+                when (credit.role) {
+                    PersonRole.DIRECTOR -> directorScores.add(credit.person.id, signal.affinity)
+                    PersonRole.ACTOR -> actorScores.add(credit.person.id, signal.affinity)
+                }
+            }
         }
 
         val seeds = signals.values
@@ -100,7 +136,10 @@ object TasteProfileBuilder {
             favoriteGenreSets = favorites.map { it.movie.genreIds.toSet() }.filter { it.isNotEmpty() },
             seeds = seeds,
             excludedMovieIds = signals.keys.toSet(),
-            signalCount = signals.values.count { abs(it.affinity) > 1e-9 }
+            signalCount = signals.values.count { abs(it.affinity) > 1e-9 },
+            directorScores = directorScores,
+            actorScores = actorScores,
+            personNames = personNames
         )
     }
 }

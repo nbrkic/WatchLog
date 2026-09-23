@@ -10,14 +10,24 @@ import kotlin.math.min
  * fixed weights that sum to 1.
  */
 object RecommendationScorer {
-    private const val W_GENRE = 0.25
-    private const val W_SIMILAR = 0.20
-    private const val W_FAVORITES = 0.10
-    private const val W_RATING_SIMILARITY = 0.10
-    private const val W_QUALITY = 0.10
-    private const val W_LANGUAGE = 0.10
-    private const val W_ERA = 0.05
-    private const val W_POPULARITY = 0.10
+    private const val W_GENRE = 0.22
+    private const val W_SIMILAR = 0.18
+    private const val W_FAVORITES = 0.09
+    private const val W_RATING_SIMILARITY = 0.09
+    private const val W_QUALITY = 0.09
+    private const val W_LANGUAGE = 0.08
+    private const val W_ERA = 0.04
+    private const val W_POPULARITY = 0.07
+    private const val W_DIRECTOR = 0.08
+    private const val W_ACTOR = 0.06
+
+    /**
+     * Person affinity that counts as a full match. One loved movie (10/10) is 1.0, so a single film is
+     * enough to trust a director; an actor has to recur (or be loved *and* favorited).
+     */
+    private const val DIRECTOR_FULL_AFFINITY = 1.0
+    private const val ACTOR_FULL_AFFINITY = 2.0
+    private const val PERSON_REASON_THRESHOLD = 0.3
 
     /** TMDB averages from fewer votes than this are progressively discounted. */
     private const val CONFIDENT_VOTE_COUNT = 100.0
@@ -86,6 +96,19 @@ object RecommendationScorer {
 
         val popularity = (ln(1.0 + movie.popularity) / ln(1.0 + maxPopularity)).coerceIn(0.0, 1.0)
 
+        // Candidates carry their people through how they were found (a discover-by-person query), since
+        // TMDB list endpoints don't return credits and one call per candidate would be far too many.
+        val directorMatch = candidate.sources
+            .filterIsInstance<CandidateSource.DirectorDiscovery>()
+            .map { it.person to ((profile.directorScores[it.person.id] ?: 0.0) / DIRECTOR_FULL_AFFINITY).coerceIn(0.0, 1.0) }
+            .maxByOrNull { it.second }
+        val actorMatch = candidate.sources
+            .filterIsInstance<CandidateSource.ActorDiscovery>()
+            .map { it.person to ((profile.actorScores[it.person.id] ?: 0.0) / ACTOR_FULL_AFFINITY).coerceIn(0.0, 1.0) }
+            .maxByOrNull { it.second }
+        val director = directorMatch?.second ?: 0.0
+        val actor = actorMatch?.second ?: 0.0
+
         val total = W_GENRE * genre +
             W_SIMILAR * similar +
             W_FAVORITES * favoritesSimilarity +
@@ -93,9 +116,11 @@ object RecommendationScorer {
             W_QUALITY * quality +
             W_LANGUAGE * language +
             W_ERA * era +
-            W_POPULARITY * popularity
+            W_POPULARITY * popularity +
+            W_DIRECTOR * director +
+            W_ACTOR * actor
 
-        val reasons = buildList<Pair<Double, RecommendationReason>> {
+        val specificReasons = buildList<Pair<Double, RecommendationReason>> {
             if (bestSeed != null && similar > 0) {
                 add(W_SIMILAR * similar to RecommendationReason.SimilarToRated(bestSeed.title, bestSeed.rating))
             }
@@ -115,8 +140,20 @@ object RecommendationScorer {
             if (language > 0.3 && movie.originalLanguage != null && profile.languageScores.size > 1) {
                 add(W_LANGUAGE * language to RecommendationReason.LikedLanguage(movie.originalLanguage))
             }
-            if (popularity > 0.85) add(W_POPULARITY * popularity to RecommendationReason.Trending)
+            if (directorMatch != null && director > PERSON_REASON_THRESHOLD) {
+                add(W_DIRECTOR * director to RecommendationReason.FromFilmmaker(directorMatch.first.name))
+            }
+            if (actorMatch != null && actor > PERSON_REASON_THRESHOLD) {
+                add(W_ACTOR * actor to RecommendationReason.StarsActor(actorMatch.first.name))
+            }
         }.sortedByDescending { it.first }.take(MAX_REASONS).map { it.second }
+
+        // Trending says nothing about the user's taste, so it only fills a slot no specific reason claimed.
+        val reasons = if (specificReasons.size < MAX_REASONS && popularity > 0.85) {
+            specificReasons + RecommendationReason.Trending
+        } else {
+            specificReasons
+        }
 
         return Recommendation(movie = movie, score = total, reasons = reasons)
     }

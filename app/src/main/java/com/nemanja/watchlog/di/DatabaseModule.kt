@@ -3,11 +3,13 @@ package com.nemanja.watchlog.di
 import android.content.Context
 import androidx.room.Room
 import com.nemanja.watchlog.data.local.MIGRATION_2_3
+import com.nemanja.watchlog.data.local.MIGRATION_3_4
 import com.nemanja.watchlog.data.local.WatchLogDatabase
 import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.FavoriteDao
 import com.nemanja.watchlog.data.local.dao.MovieDao
+import com.nemanja.watchlog.data.local.dao.PeopleDao
 import com.nemanja.watchlog.data.local.dao.RatingDao
 import com.nemanja.watchlog.data.local.dao.ReviewDao
 import com.nemanja.watchlog.data.local.dao.UserPreferenceDao
@@ -29,12 +31,15 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
         Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db")
-            .addMigrations(MIGRATION_2_3)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
     @Provides
     fun provideMovieDao(db: WatchLogDatabase): MovieDao = db.movieDao()
+
+    @Provides
+    fun providePeopleDao(db: WatchLogDatabase): PeopleDao = db.peopleDao()
 
     @Provides
     fun provideWatchEntryDao(db: WatchLogDatabase): WatchEntryDao = db.watchEntryDao()

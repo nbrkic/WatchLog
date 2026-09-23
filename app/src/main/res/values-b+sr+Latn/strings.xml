@@ -180,6 +180,15 @@
     <string name="watchlist_sort_date_added">Datum dodavanja</string>
     <string name="watchlist_title">Watchlist</string>
 
+    <string name="reason_filmmaker">Delo autora %1$s, čije filmove voliš</string>
+    <string name="reason_actor">Glumi %1$s, čije filmove voliš</string>
+    <string name="favorites_directors">Najdraži reditelji</string>
+    <string name="favorites_actors">Najdraži glumci</string>
+    <string name="stats_top_director">Najgledaniji reditelj</string>
+    <string name="stats_top_actor">Najgledaniji glumac</string>
+    <string name="stats_directors">Reditelji</string>
+    <string name="stats_actors">Glumci</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>

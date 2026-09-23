@@ -4,10 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.toMovie
 import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import com.nemanja.watchlog.ui.navigation.MovieDetailsRoute
@@ -27,7 +29,8 @@ class MovieDetailsViewModel @Inject constructor(
     private val movieRepository: MovieRepository,
     private val watchlistRepository: WatchlistRepository,
     private val favoriteRepository: FavoriteRepository,
-    private val watchedRepository: WatchedRepository
+    private val watchedRepository: WatchedRepository,
+    private val peopleRepository: PeopleRepository
 ) : ViewModel() {
 
     private val movieId: Int = savedStateHandle.toRoute<MovieDetailsRoute>().movieId
@@ -51,7 +54,11 @@ class MovieDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             movieRepository.getMovieDetails(movieId).fold(
-                onSuccess = { details -> _uiState.update { it.copy(isLoading = false, details = details) } },
+                onSuccess = { details ->
+                    _uiState.update { it.copy(isLoading = false, details = details) }
+                    // No-op unless the user has kept this movie; refreshes credits that are missing or stale.
+                    cacheCredits(details)
+                },
                 onFailure = { error -> _uiState.update { it.copy(isLoading = false, error = error.message) } }
             )
         }
@@ -64,6 +71,7 @@ class MovieDetailsViewModel @Inject constructor(
                 watchlistRepository.removeFromWatchlist(movieId)
             } else {
                 watchlistRepository.addToWatchlist(details.toMovie())
+                cacheCredits(details)
             }
         }
     }
@@ -75,6 +83,7 @@ class MovieDetailsViewModel @Inject constructor(
                 favoriteRepository.removeFavorite(movieId)
             } else {
                 favoriteRepository.addFavorite(details.toMovie())
+                cacheCredits(details)
             }
         }
     }
@@ -84,6 +93,7 @@ class MovieDetailsViewModel @Inject constructor(
         val details = _uiState.value.details ?: return
         viewModelScope.launch {
             watchedRepository.addWatchEntry(details.toMovie(), draft)
+            cacheCredits(details)
             _uiState.update { it.copy(justMarkedWatched = true) }
         }
     }
@@ -94,6 +104,11 @@ class MovieDetailsViewModel @Inject constructor(
 
     fun deleteWatch(watchEntryId: Long) {
         viewModelScope.launch { watchedRepository.deleteWatchEntry(watchEntryId) }
+    }
+
+    /** Directors and top-billed actors feed favorites, statistics and recommendations; only kept movies are stored. */
+    private suspend fun cacheCredits(details: MovieDetails) {
+        peopleRepository.saveCredits(details.id, details.directors, details.cast)
     }
 
     fun consumeMarkedWatchedEvent() {

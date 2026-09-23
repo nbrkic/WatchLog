@@ -40,7 +40,7 @@ data class MovieDetails(
     val genres: List<Genre>,
     val voteAverage: Double,
     val voteCount: Int,
-    val director: String?,
+    val directors: List<Person>,
     val cast: List<CastMember>,
     val productionCompanies: List<String>,
     val trailerKey: String?,

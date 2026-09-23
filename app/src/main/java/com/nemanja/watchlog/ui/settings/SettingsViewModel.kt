@@ -16,6 +16,7 @@ import com.nemanja.watchlog.domain.model.BackupSummary
 import com.nemanja.watchlog.domain.model.ThemeMode
 import com.nemanja.watchlog.domain.repository.BackupRepository
 import com.nemanja.watchlog.domain.repository.SettingsRepository
+import com.nemanja.watchlog.domain.usecase.CreditsBackfill
 import com.nemanja.watchlog.ui.common.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -47,7 +48,8 @@ class SettingsViewModel @Inject constructor(
     private val backupRepository: BackupRepository,
     private val fileStore: BackupFileStore,
     private val networkStatus: NetworkStatus,
-    private val languageManager: AppLanguageManager
+    private val languageManager: AppLanguageManager,
+    private val creditsBackfill: CreditsBackfill
 ) : ViewModel() {
 
     private val local = MutableStateFlow(
@@ -116,7 +118,11 @@ class SettingsViewModel @Inject constructor(
             local.update { it.copy(isWorking = true, pendingImport = null) }
             pendingImportJson = null
             backupRepository.restore(json)
-                .onSuccess { _messages.tryEmit(UiText.Res(R.string.settings_imported)) }
+                .onSuccess {
+                    // A restore replaces the movie rows, and the derived directors/actors go with them.
+                    creditsBackfill.start()
+                    _messages.tryEmit(UiText.Res(R.string.settings_imported))
+                }
                 .onFailure { _messages.tryEmit(failure(R.string.settings_import_failed, it)) }
             local.update { it.copy(isWorking = false) }
         }

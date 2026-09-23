@@ -346,11 +346,11 @@ private fun MovieDetailsContent(
                 Text(details.overview, style = MaterialTheme.typography.bodyMedium)
             }
 
-            if (details.director != null) {
+            if (details.directors.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(stringResource(R.string.details_director), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(details.director, style = MaterialTheme.typography.bodyMedium)
+                Text(details.directors.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodyMedium)
             }
 
             if (details.cast.isNotEmpty()) {

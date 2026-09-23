@@ -3,6 +3,7 @@ package com.nemanja.watchlog.domain.usecase
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.recommendation.Candidate
 import com.nemanja.watchlog.domain.recommendation.CandidateSource
 import com.nemanja.watchlog.domain.recommendation.Recommendation
@@ -12,6 +13,7 @@ import com.nemanja.watchlog.domain.recommendation.TasteProfile
 import com.nemanja.watchlog.domain.recommendation.TasteProfileBuilder
 import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import kotlinx.coroutines.async
@@ -24,6 +26,7 @@ import javax.inject.Singleton
 
 private const val CACHE_TTL_MS = 30 * 60 * 1000L
 private const val MAX_RESULTS = 30
+private const val TOP_PEOPLE_QUERIES = 2
 
 /**
  * Taste profile and scoring are purely local; only the candidate pool needs the network. The last
@@ -35,6 +38,7 @@ class GetRecommendationsUseCase @Inject constructor(
     private val watchedRepository: WatchedRepository,
     private val favoriteRepository: FavoriteRepository,
     private val watchlistRepository: WatchlistRepository,
+    private val peopleRepository: PeopleRepository,
     private val movieRepository: MovieRepository
 ) {
     private class Cached(val profile: TasteProfile, val items: List<Recommendation>, val computedAt: Long)
@@ -48,7 +52,8 @@ class GetRecommendationsUseCase @Inject constructor(
         val profile = TasteProfileBuilder.build(
             watched = watchedRepository.observeHistory().first(),
             favorites = favoriteRepository.observeFavorites().first(),
-            watchlist = watchlistRepository.observeWatchlist().first()
+            watchlist = watchlistRepository.observeWatchlist().first(),
+            people = peopleRepository.getAll()
         )
         if (!profile.isMeaningful) return@withLock Result.success(RecommendationsResult.NotEnoughData)
 
@@ -99,10 +104,22 @@ class GetRecommendationsUseCase @Inject constructor(
         val similarCalls = profile.seeds.map { seed ->
             async { movieRepository.getMovieDetails(seed.movieId).map { it.similarMovies to CandidateSource.SimilarTo(seed) as CandidateSource? } }
         }
+        // Best-rated films of the people the user keeps coming back to (kept small: at most 2 + 2 requests).
+        val personCalls = profile.topDirectors(TOP_PEOPLE_QUERIES).map { person ->
+            async {
+                movieRepository.discoverByPerson(person.id, PersonRole.DIRECTOR)
+                    .map { it.items to CandidateSource.DirectorDiscovery(person) as CandidateSource? }
+            }
+        } + profile.topActors(TOP_PEOPLE_QUERIES).map { person ->
+            async {
+                movieRepository.discoverByPerson(person.id, PersonRole.ACTOR)
+                    .map { it.items to CandidateSource.ActorDiscovery(person) as CandidateSource? }
+            }
+        }
         // Broad baseline so the pool is never empty for a user with few genre/seed signals.
         val popularCall = async { movieRepository.getPopularMovies().map { it.items to null as CandidateSource? } }
 
-        val results = (discoveryCalls + similarCalls + listOf(popularCall)).map { it.await() }
+        val results = (discoveryCalls + similarCalls + personCalls + listOf(popularCall)).map { it.await() }
         val successes = results.mapNotNull { it.getOrNull() }
         if (successes.isEmpty()) {
             return@coroutineScope Result.failure(
