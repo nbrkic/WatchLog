@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.ui.common.MovieListRow
 import java.time.Instant
@@ -63,12 +64,13 @@ fun WatchedScreen(
     var editingEntry by remember { mutableStateOf<WatchedEntry?>(null) }
 
     editingEntry?.let { entry ->
-        EditWatchEntryDialog(
-            entry = entry,
+        WatchEntrySheet(
+            title = entry.movie.title,
+            initial = WatchEntryDraft.from(entry),
+            runtimeMinutes = entry.movie.runtime,
             onDismiss = { editingEntry = null },
-            onSave = { rating, review ->
-                viewModel.updateRating(entry.id, rating)
-                viewModel.updateReview(entry.id, review)
+            onSave = { draft ->
+                viewModel.updateEntry(entry.id, draft)
                 editingEntry = null
             },
             onDelete = {

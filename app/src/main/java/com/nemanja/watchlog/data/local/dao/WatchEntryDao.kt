@@ -11,6 +11,7 @@ import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
+import com.nemanja.watchlog.data.local.entity.WatchSessionEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -31,6 +32,13 @@ interface WatchEntryDao {
     @Query("SELECT * FROM watch_entries WHERE movieId = :movieId ORDER BY watchedAt DESC")
     fun observeForMovie(movieId: Int): Flow<List<WatchEntryEntity>>
 
+    @Transaction
+    @Query("SELECT * FROM watch_entries WHERE movieId = :movieId ORDER BY watchedAt DESC")
+    fun observeWithDetailsForMovie(movieId: Int): Flow<List<WatchEntryWithDetails>>
+
+    @Query("UPDATE watch_entries SET watchedAt = :watchedAt WHERE id = :id")
+    suspend fun updateWatchedAt(id: Long, watchedAt: Long)
+
     @Query("SELECT COUNT(*) FROM watch_entries WHERE movieId = :movieId")
     suspend fun countForMovie(movieId: Int): Int
 
@@ -42,5 +50,6 @@ data class WatchEntryWithDetails(
     @Embedded val entry: WatchEntryEntity,
     @Relation(parentColumn = "movieId", entityColumn = "tmdbId") val movie: MovieEntity,
     @Relation(parentColumn = "id", entityColumn = "watchEntryId") val rating: RatingEntity?,
-    @Relation(parentColumn = "id", entityColumn = "watchEntryId") val review: ReviewEntity?
+    @Relation(parentColumn = "id", entityColumn = "watchEntryId") val review: ReviewEntity?,
+    @Relation(parentColumn = "id", entityColumn = "watchEntryId") val session: WatchSessionEntity?
 )

@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.toMovie
 import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import com.nemanja.watchlog.ui.navigation.MovieDetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +26,8 @@ class MovieDetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val movieRepository: MovieRepository,
     private val watchlistRepository: WatchlistRepository,
-    private val favoriteRepository: FavoriteRepository
+    private val favoriteRepository: FavoriteRepository,
+    private val watchedRepository: WatchedRepository
 ) : ViewModel() {
 
     private val movieId: Int = savedStateHandle.toRoute<MovieDetailsRoute>().movieId
@@ -34,9 +37,10 @@ class MovieDetailsViewModel @Inject constructor(
     val uiState: StateFlow<MovieDetailsUiState> = combine(
         _uiState,
         watchlistRepository.observeIsInWatchlist(movieId),
-        favoriteRepository.observeIsFavorite(movieId)
-    ) { state, inWatchlist, isFavorite ->
-        state.copy(isInWatchlist = inWatchlist, isFavorite = isFavorite)
+        favoriteRepository.observeIsFavorite(movieId),
+        watchedRepository.observeEntriesForMovie(movieId)
+    ) { state, inWatchlist, isFavorite, watches ->
+        state.copy(isInWatchlist = inWatchlist, isFavorite = isFavorite, watches = watches)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), MovieDetailsUiState())
 
     init {
@@ -75,12 +79,21 @@ class MovieDetailsViewModel @Inject constructor(
         }
     }
 
-    fun markAsWatched() {
+    /** Logs a watch (or rewatch); the movie also leaves the watchlist, if it was on it. */
+    fun logWatch(draft: WatchEntryDraft) {
         val details = _uiState.value.details ?: return
         viewModelScope.launch {
-            watchlistRepository.markAsWatched(details.toMovie())
+            watchedRepository.addWatchEntry(details.toMovie(), draft)
             _uiState.update { it.copy(justMarkedWatched = true) }
         }
+    }
+
+    fun updateWatch(watchEntryId: Long, draft: WatchEntryDraft) {
+        viewModelScope.launch { watchedRepository.updateWatchEntry(watchEntryId, draft) }
+    }
+
+    fun deleteWatch(watchEntryId: Long) {
+        viewModelScope.launch { watchedRepository.deleteWatchEntry(watchEntryId) }
     }
 
     fun consumeMarkedWatchedEvent() {

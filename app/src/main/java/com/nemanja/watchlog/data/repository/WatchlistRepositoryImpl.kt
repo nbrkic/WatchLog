@@ -1,11 +1,7 @@
 package com.nemanja.watchlog.data.repository
 
-import androidx.room.withTransaction
-import com.nemanja.watchlog.data.local.WatchLogDatabase
 import com.nemanja.watchlog.data.local.dao.MovieDao
-import com.nemanja.watchlog.data.local.dao.WatchEntryDao
 import com.nemanja.watchlog.data.local.dao.WatchlistDao
-import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
 import com.nemanja.watchlog.data.local.toDomain
 import com.nemanja.watchlog.data.local.toEntity
@@ -17,10 +13,8 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class WatchlistRepositoryImpl @Inject constructor(
-    private val database: WatchLogDatabase,
     private val watchlistDao: WatchlistDao,
-    private val movieDao: MovieDao,
-    private val watchEntryDao: WatchEntryDao
+    private val movieDao: MovieDao
 ) : WatchlistRepository {
 
     override fun observeWatchlist(): Flow<List<WatchlistItem>> =
@@ -38,14 +32,5 @@ class WatchlistRepositoryImpl @Inject constructor(
 
     override suspend fun removeFromWatchlist(movieId: Int) {
         watchlistDao.deleteByMovieId(movieId)
-    }
-
-    override suspend fun markAsWatched(movie: Movie) {
-        database.withTransaction {
-            movieDao.upsert(movie.toEntity())
-            val now = System.currentTimeMillis()
-            watchEntryDao.insert(WatchEntryEntity(movieId = movie.id, watchedAt = now, createdAt = now))
-            watchlistDao.deleteByMovieId(movie.id)
-        }
     }
 }

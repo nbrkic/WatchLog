@@ -36,8 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchlistItem
 import com.nemanja.watchlog.ui.common.MovieListRow
+import com.nemanja.watchlog.ui.watched.WatchEntrySheet
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +49,20 @@ fun WatchlistScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    var loggingItem by remember { mutableStateOf<WatchlistItem?>(null) }
+
+    loggingItem?.let { item ->
+        WatchEntrySheet(
+            title = stringResource(R.string.watch_sheet_title_new),
+            initial = WatchEntryDraft.forToday(),
+            runtimeMinutes = item.movie.runtime,
+            onSave = { draft ->
+                viewModel.logWatch(item, draft)
+                loggingItem = null
+            },
+            onDismiss = { loggingItem = null }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -123,7 +139,7 @@ fun WatchlistScreen(
                             WatchlistRow(
                                 item = item,
                                 onClick = { onMovieClick(item.movie.id) },
-                                onMarkWatched = { viewModel.markAsWatched(item) },
+                                onMarkWatched = { loggingItem = item },
                                 onRemove = { viewModel.remove(item.movie.id) }
                             )
                         }

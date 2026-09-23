@@ -31,6 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.common.HorizontalBarChart
 import com.nemanja.watchlog.ui.common.SimpleBarChart
+import com.nemanja.watchlog.ui.common.formatWatchMinutes
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
@@ -147,7 +148,5 @@ private fun MonthlyActivityChart(activity: List<Pair<YearMonth, Int>>) {
 
 private fun formatWatchTime(totalMinutes: Int): String {
     if (totalMinutes <= 0) return "—"
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-    return if (hours > 0) "${hours}h ${minutes}min" else "${minutes}min"
+    return formatWatchMinutes(totalMinutes)
 }

@@ -2,8 +2,10 @@ package com.nemanja.watchlog.ui.watchlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchlistItem
 import com.nemanja.watchlog.domain.repository.MovieRepository
+import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class WatchlistViewModel @Inject constructor(
     private val watchlistRepository: WatchlistRepository,
+    private val watchedRepository: WatchedRepository,
     private val movieRepository: MovieRepository
 ) : ViewModel() {
 
@@ -81,7 +84,8 @@ class WatchlistViewModel @Inject constructor(
         viewModelScope.launch { watchlistRepository.removeFromWatchlist(movieId) }
     }
 
-    fun markAsWatched(item: WatchlistItem) {
-        viewModelScope.launch { watchlistRepository.markAsWatched(item.movie) }
+    /** Logs the watch and takes the movie off the watchlist in one transaction. */
+    fun logWatch(item: WatchlistItem, draft: WatchEntryDraft) {
+        viewModelScope.launch { watchedRepository.addWatchEntry(item.movie, draft) }
     }
 }

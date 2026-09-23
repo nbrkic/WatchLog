@@ -16,4 +16,7 @@ interface WatchSessionDao {
 
     @Query("SELECT * FROM watch_sessions")
     suspend fun getAll(): List<WatchSessionEntity>
+
+    @Query("DELETE FROM watch_sessions WHERE watchEntryId = :watchEntryId")
+    suspend fun deleteForWatchEntry(watchEntryId: Long)
 }

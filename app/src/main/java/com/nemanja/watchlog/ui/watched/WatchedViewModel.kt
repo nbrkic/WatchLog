@@ -2,6 +2,7 @@ package com.nemanja.watchlog.ui.watched
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
@@ -114,12 +115,8 @@ class WatchedViewModel @Inject constructor(
         filters.value = filters.value.copy(minRating = minRating)
     }
 
-    fun updateRating(watchEntryId: Long, value: Int?) {
-        viewModelScope.launch { watchedRepository.updateRating(watchEntryId, value) }
-    }
-
-    fun updateReview(watchEntryId: Long, text: String?) {
-        viewModelScope.launch { watchedRepository.updateReview(watchEntryId, text) }
+    fun updateEntry(watchEntryId: Long, draft: WatchEntryDraft) {
+        viewModelScope.launch { watchedRepository.updateWatchEntry(watchEntryId, draft) }
     }
 
     fun deleteEntry(watchEntryId: Long) {

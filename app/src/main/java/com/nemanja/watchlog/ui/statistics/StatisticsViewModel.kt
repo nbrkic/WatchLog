@@ -3,6 +3,7 @@ package com.nemanja.watchlog.ui.statistics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.watchMinutes
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,7 +56,7 @@ class StatisticsViewModel @Inject constructor(
 
         val highestRated = history.filter { it.rating != null }.maxByOrNull { it.rating!! }
 
-        val totalWatchTimeMinutes = history.sumOf { it.movie.runtime ?: 0 }
+        val totalWatchTimeMinutes = history.sumOf { it.watchMinutes }
 
         val ratingDistribution = (1..10).map { r -> r.toString() to history.count { it.rating == r } }
 

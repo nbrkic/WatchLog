@@ -3,6 +3,7 @@ package com.nemanja.watchlog.ui.details
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
@@ -59,16 +61,23 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.CastMember
 import com.nemanja.watchlog.domain.model.MovieDetails
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
+import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.ui.common.MoviePosterCard
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
+import com.nemanja.watchlog.ui.common.formatMillis
+import com.nemanja.watchlog.ui.common.formatWatchMinutes
+import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
+import com.nemanja.watchlog.ui.watched.WatchEntrySheet
 import java.util.Locale
 
 @Composable
@@ -79,6 +88,8 @@ fun MovieDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    var showLogSheet by remember { mutableStateOf(false) }
+    var editingWatch by remember { mutableStateOf<WatchedEntry?>(null) }
     val markedWatchedMessage = stringResource(R.string.details_marked_watched)
 
     LaunchedEffect(uiState.justMarkedWatched) {
@@ -86,6 +97,38 @@ fun MovieDetailsScreen(
             snackbarHostState.showSnackbar(markedWatchedMessage)
             viewModel.consumeMarkedWatchedEvent()
         }
+    }
+
+    val loadedDetails = uiState.details
+    if (showLogSheet && loadedDetails != null) {
+        WatchEntrySheet(
+            title = stringResource(
+                if (uiState.watches.isEmpty()) R.string.watch_sheet_title_new else R.string.watch_sheet_title_again
+            ),
+            initial = WatchEntryDraft.forToday(),
+            runtimeMinutes = loadedDetails.runtime,
+            onSave = { draft ->
+                viewModel.logWatch(draft)
+                showLogSheet = false
+            },
+            onDismiss = { showLogSheet = false }
+        )
+    }
+    editingWatch?.let { entry ->
+        WatchEntrySheet(
+            title = entry.movie.title,
+            initial = WatchEntryDraft.from(entry),
+            runtimeMinutes = entry.movie.runtime,
+            onSave = { draft ->
+                viewModel.updateWatch(entry.id, draft)
+                editingWatch = null
+            },
+            onDelete = {
+                viewModel.deleteWatch(entry.id)
+                editingWatch = null
+            },
+            onDismiss = { editingWatch = null }
+        )
     }
 
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
@@ -117,7 +160,9 @@ fun MovieDetailsScreen(
                         onMovieClick = onMovieClick,
                         onToggleWatchlist = viewModel::toggleWatchlist,
                         onToggleFavorite = viewModel::toggleFavorite,
-                        onMarkWatched = viewModel::markAsWatched
+                        onMarkWatched = { showLogSheet = true },
+                        watches = uiState.watches,
+                        onEditWatch = { editingWatch = it }
                     )
                 }
             }
@@ -143,7 +188,9 @@ private fun MovieDetailsContent(
     onMovieClick: (Int) -> Unit,
     onToggleWatchlist: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onMarkWatched: () -> Unit
+    onMarkWatched: () -> Unit,
+    watches: List<WatchedEntry>,
+    onEditWatch: (WatchedEntry) -> Unit
 ) {
     val context = LocalContext.current
 
@@ -230,10 +277,19 @@ private fun MovieDetailsContent(
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                OutlinedButton(onClick = onMarkWatched) {
-                    Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.watched_title))
+                // Filled once the movie has been watched, like the watchlist button; tapping it logs another watch.
+                if (watches.isNotEmpty()) {
+                    Button(onClick = onMarkWatched) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.watched_title))
+                    }
+                } else {
+                    OutlinedButton(onClick = onMarkWatched) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(R.string.watched_title))
+                    }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 IconButton(onClick = onToggleFavorite) {
@@ -243,6 +299,16 @@ private fun MovieDetailsContent(
                         tint = if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current
                     )
                 }
+            }
+
+            if (watches.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.details_your_watches),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                watches.forEach { entry -> WatchEntryCard(entry = entry, onClick = { onEditWatch(entry) }) }
             }
 
             if (details.genres.isNotEmpty()) {
@@ -321,6 +387,65 @@ private fun MovieDetailsContent(
                 }
             }
         }
+    }
+}
+
+/** The user's own record of one watch; the star is tinted differently from the TMDB rating above on purpose. */
+@Composable
+private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
+    val dateFormatter = rememberDateFormatter()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clickable(onClick = onClick)
+            .padding(12.dp)
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = dateFormatter.formatMillis(entry.watchedAt),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                entry.session?.durationMinutes?.let { minutes ->
+                    Text(
+                        text = "  \u2022  ${formatWatchMinutes(minutes)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (entry.rating != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Icon(
+                        Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("${entry.rating}/10", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            entry.review?.takeIf { it.isNotBlank() }?.let { review ->
+                Text(
+                    text = review,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+        }
+        Icon(
+            Icons.Filled.Edit,
+            contentDescription = stringResource(R.string.details_edit_watch),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
