@@ -11,7 +11,8 @@ fun Movie.toEntity(cachedAt: Long = System.currentTimeMillis()): MovieEntity = M
     releaseDate = releaseDate,
     voteAverage = voteAverage,
     genreIds = genreIds,
-    cachedAt = cachedAt
+    cachedAt = cachedAt,
+    runtime = runtime
 )
 
 /** Reconstructs a Movie from the lightweight cache. Fields the cache doesn't keep (overview, vote count, popularity) come back empty/zero — fine for list rendering, the source of truth for full detail is always TMDB. */
@@ -26,5 +27,6 @@ fun MovieEntity.toDomain(): Movie = Movie(
     voteAverage = voteAverage,
     voteCount = 0,
     genreIds = genreIds,
-    popularity = 0.0
+    popularity = 0.0,
+    runtime = runtime
 )

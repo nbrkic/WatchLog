@@ -12,7 +12,8 @@ data class Movie(
     val voteAverage: Double,
     val voteCount: Int,
     val genreIds: List<Int>,
-    val popularity: Double
+    val popularity: Double,
+    val runtime: Int? = null
 )
 
 data class Genre(val id: Int, val name: String)
@@ -76,5 +77,6 @@ fun MovieDetails.toMovie(): Movie = Movie(
     voteAverage = voteAverage,
     voteCount = voteCount,
     genreIds = genres.map { it.id },
-    popularity = 0.0
+    popularity = 0.0,
+    runtime = runtime
 )

@@ -26,7 +26,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
-        Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db").build()
+        Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db")
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
     @Provides
     fun provideMovieDao(db: WatchLogDatabase): MovieDao = db.movieDao()
