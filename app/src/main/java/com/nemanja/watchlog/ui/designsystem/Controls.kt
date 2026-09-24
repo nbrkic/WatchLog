@@ -219,31 +219,3 @@ fun WlFab(
         Icon(icon, contentDescription = contentDescription)
     }
 }
-
-/** A compact tool button next to the content it acts on (e.g. "Filters (2)"); light blue while it has an effect. */
-@Composable
-fun WlActionChip(
-    label: String,
-    icon: ImageVector,
-    active: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val c = MaterialTheme.wl
-    Surface(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 36.dp),
-        shape = WlShapes.control,
-        color = if (active) c.primaryContainer else c.surface2,
-        border = BorderStroke(1.dp, if (active) c.primary.copy(alpha = 0.35f) else c.border)
-    ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, tint = if (active) c.primary else c.textSecondary, modifier = Modifier.size(16.dp))
-            androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, color = if (active) c.primary else c.textSecondary, maxLines = 1)
-        }
-    }
-}

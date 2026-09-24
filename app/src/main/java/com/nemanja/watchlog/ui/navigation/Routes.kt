@@ -34,3 +34,6 @@ data class MovieDetailsRoute(val movieId: Int)
 /** [category] is a [MovieCategory] name; typed routes can't carry an enum directly. */
 @Serializable
 data class CategoryRoute(val category: String)
+
+@Serializable
+object StreakRoute

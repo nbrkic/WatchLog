@@ -14,6 +14,7 @@ import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import com.nemanja.watchlog.domain.usecase.CreditsBackfill
 import com.nemanja.watchlog.domain.usecase.GetRecommendationsUseCase
+import com.nemanja.watchlog.domain.usecase.ObserveStreakUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,7 +44,8 @@ class HomeViewModel @Inject constructor(
     private val peopleRepository: PeopleRepository,
     private val movieRepository: MovieRepository,
     getRecommendations: GetRecommendationsUseCase,
-    creditsBackfill: CreditsBackfill
+    creditsBackfill: CreditsBackfill,
+    observeStreak: ObserveStreakUseCase
 ) : ViewModel() {
 
     private val browseState = MutableStateFlow(BrowseState())
@@ -93,8 +95,9 @@ class HomeViewModel @Inject constructor(
         watchedRepository.observeHistory(),
         watchlistRepository.observeWatchlist(),
         browseState,
-        recommendations
-    ) { history, watchlist, browse, recommended ->
+        recommendations,
+        observeStreak()
+    ) { history, watchlist, browse, recommended, streak ->
         val ratings = history.mapNotNull { it.rating }
         HomeUiState(
             // A rewatched movie has several entries; the carousel shows each movie once (its latest watch).
@@ -105,6 +108,8 @@ class HomeViewModel @Inject constructor(
             popular = browse.popular,
             totalWatched = history.size,
             averageRating = if (ratings.isNotEmpty()) ratings.average() else null,
+            streakDays = streak.current,
+            streakLevel = streak.level,
             browseError = browse.error,
             isLoading = browse.isLoading
         )

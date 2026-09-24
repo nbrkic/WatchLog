@@ -1,7 +1,11 @@
 package com.nemanja.watchlog.ui.discover
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -36,8 +40,8 @@ import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.PagedMovieList
 import com.nemanja.watchlog.ui.common.SectionHeader
-import com.nemanja.watchlog.ui.designsystem.WlActionChip
 import com.nemanja.watchlog.ui.designsystem.WlFilterChip
+import com.nemanja.watchlog.ui.designsystem.WlIconButton
 import com.nemanja.watchlog.ui.designsystem.WlSearchField
 import com.nemanja.watchlog.ui.designsystem.WlTextButton
 import com.nemanja.watchlog.ui.designsystem.WlTopBar
@@ -68,19 +72,18 @@ fun DiscoverScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         WlTopBar(title = stringResource(R.string.nav_discover))
+        val filterCount = uiState.filters.activeCount
         WlSearchField(
             value = uiState.query,
             onValueChange = viewModel::onQueryChanged,
             placeholder = stringResource(R.string.discover_search_hint),
-            modifier = Modifier.padding(horizontal = WlDimens.screenPadding)
+            modifier = Modifier.padding(horizontal = WlDimens.screenPadding),
+            // A text search always wins over filters, so the filter button only shows while the field is empty.
+            trailingWhenEmpty = { FilterButton(activeCount = filterCount, onClick = { showFilterSheet = true }) }
         )
 
-        if (!uiState.isSearchActive) {
-            FilterBar(
-                activeCount = uiState.filters.activeCount,
-                onOpen = { showFilterSheet = true },
-                onClear = viewModel::clearFilters
-            )
+        if (!uiState.isSearchActive && filterCount > 0) {
+            ActiveFiltersRow(activeCount = filterCount, onClear = viewModel::clearFilters)
         } else {
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -123,22 +126,48 @@ fun DiscoverScreen(
     }
 }
 
+/** The filter button that lives inside the search field, at its far right; a small badge shows how many filters are on. */
 @Composable
-private fun FilterBar(activeCount: Int, onOpen: () -> Unit, onClear: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = WlDimens.screenPadding, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        WlActionChip(
-            label = if (activeCount > 0) stringResource(R.string.discover_filters_count, activeCount) else stringResource(R.string.discover_filters),
+private fun FilterButton(activeCount: Int, onClick: () -> Unit) {
+    val c = MaterialTheme.wl
+    Box {
+        WlIconButton(
             icon = Icons.Outlined.FilterList,
-            active = activeCount > 0,
-            onClick = onOpen
+            contentDescription = stringResource(R.string.discover_filters),
+            onClick = onClick,
+            tint = if (activeCount > 0) c.primary else c.textSecondary
         )
         if (activeCount > 0) {
-            WlTextButton(onClick = onClear, color = MaterialTheme.wl.textSecondary, modifier = Modifier.padding(start = 4.dp)) {
-                Text(stringResource(R.string.common_reset))
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 5.dp, end = 5.dp)
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(c.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = activeCount.toString(), style = MaterialTheme.typography.labelSmall, color = c.onPrimary)
             }
+        }
+    }
+}
+
+/** Shown under the search field only while filters are on, so they can be switched off without opening the sheet. */
+@Composable
+private fun ActiveFiltersRow(activeCount: Int, onClear: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = WlDimens.screenPadding + 4.dp, end = WlDimens.screenPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.discover_filters_count, activeCount),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.wl.primary,
+            modifier = Modifier.weight(1f)
+        )
+        WlTextButton(onClick = onClear, color = MaterialTheme.wl.textSecondary) {
+            Text(stringResource(R.string.common_reset))
         }
     }
 }

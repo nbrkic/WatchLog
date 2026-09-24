@@ -92,13 +92,17 @@ fun WlTextField(
     )
 }
 
-/** Search field with a leading magnifier and a clear button once there is text. */
+/**
+ * Search field with a leading magnifier. Once there is text it shows a clear button; while it is empty,
+ * [trailingWhenEmpty] (e.g. a filter button) sits at the far right instead.
+ */
 @Composable
 fun WlSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    trailingWhenEmpty: (@Composable () -> Unit)? = null
 ) {
     WlTextField(
         value = value,
@@ -116,7 +120,7 @@ fun WlSearchField(
                     iconSize = 18
                 )
             }
-        } else null
+        } else trailingWhenEmpty
     )
 }
 

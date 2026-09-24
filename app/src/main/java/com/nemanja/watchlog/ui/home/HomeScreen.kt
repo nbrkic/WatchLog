@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.PersonOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,11 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.MovieCategory
+import com.nemanja.watchlog.domain.model.StreakLevel
 import com.nemanja.watchlog.ui.common.CarouselsSkeleton
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.designsystem.WlCard
-import com.nemanja.watchlog.ui.designsystem.WlIconButton
+import com.nemanja.watchlog.ui.streak.StreakBadge
 import com.nemanja.watchlog.ui.theme.WlDimens
 import com.nemanja.watchlog.ui.theme.wl
 import java.util.Locale
@@ -42,21 +42,21 @@ fun HomeScreen(
     onMovieClick: (Int) -> Unit,
     onOpenRecommendations: () -> Unit,
     onOpenCategory: (MovieCategory) -> Unit,
-    onOpenProfile: () -> Unit,
+    onOpenStreak: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     if (uiState.isLoading) {
         Column(modifier = Modifier.fillMaxSize()) {
-            HomeHeader(onOpenProfile)
+            HomeHeader(uiState.streakDays, uiState.streakLevel, onOpenStreak)
             CarouselsSkeleton()
         }
         return
     }
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { HomeHeader(onOpenProfile) }
+        item { HomeHeader(uiState.streakDays, uiState.streakLevel, onOpenStreak) }
 
         if (!uiState.isNewUser) {
             item {
@@ -122,9 +122,9 @@ fun HomeScreen(
     }
 }
 
-/** A quiet greeting instead of the app name, with the profile a tap away. */
+/** A quiet greeting instead of the app name, with the current streak at the top right. */
 @Composable
-private fun HomeHeader(onOpenProfile: () -> Unit) {
+private fun HomeHeader(streakDays: Int, streakLevel: StreakLevel?, onOpenStreak: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -145,13 +145,7 @@ private fun HomeHeader(onOpenProfile: () -> Unit) {
                 modifier = Modifier.padding(top = 2.dp)
             )
         }
-        WlIconButton(
-            icon = Icons.Outlined.PersonOutline,
-            contentDescription = stringResource(R.string.profile_title),
-            onClick = onOpenProfile,
-            tint = MaterialTheme.wl.textPrimary,
-            filled = true
-        )
+        StreakBadge(days = streakDays, level = streakLevel, onClick = onOpenStreak)
     }
 }
 

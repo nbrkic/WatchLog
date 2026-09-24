@@ -239,6 +239,25 @@
     <string name="settings_system">Sistem</string>
     <string name="settings_theme">Tema</string>
 
+    <string name="streak_title">Streak</string>
+    <string name="streak_levels_title">Nivoi</string>
+    <string name="streak_current">Trenutni streak</string>
+    <string name="streak_best">Najduži streak: %1$s</string>
+    <string name="streak_top_level">Dostigao si najviši nivo.</string>
+    <string name="streak_done_today">Danas si već gledao film. Bravo!</string>
+    <string name="streak_at_risk">Pogledaj film danas da sačuvaš streak.</string>
+    <string name="streak_start">Pogledaj film danas da započneš streak.</string>
+    <string name="streak_status_current">Trenutni</string>
+    <string name="streak_status_reached">Dostignut</string>
+    <string name="streak_status_locked">Zaključan</string>
+    <string name="streak_previous_month">Prethodni mesec</string>
+    <string name="streak_next_month">Sledeći mesec</string>
+    <string name="streak_level_spark">Iskra</string>
+    <string name="streak_level_flame">Plamen</string>
+    <string name="streak_level_blaze">Vatra</string>
+    <string name="streak_level_inferno">Inferno</string>
+    <string name="streak_level_legend">Legenda</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>
@@ -253,5 +272,25 @@
         <item quantity="one">odgledan film</item>
         <item quantity="few">odgledana filma</item>
         <item quantity="other">odgledanih filmova</item>
+    </plurals>
+    <plurals name="streak_day_count">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="streak_requirement">
+        <item quantity="one">%d dan zaredom</item>
+        <item quantity="few">%d dana zaredom</item>
+        <item quantity="other">%d dana zaredom</item>
+    </plurals>
+    <plurals name="streak_days_to_go">
+        <item quantity="one">Još %d dan</item>
+        <item quantity="few">Još %d dana</item>
+        <item quantity="other">Još %d dana</item>
+    </plurals>
+    <plurals name="streak_to_next">
+        <item quantity="one">Još %1$d dan do nivoa %2$s</item>
+        <item quantity="few">Još %1$d dana do nivoa %2$s</item>
+        <item quantity="other">Još %1$d dana do nivoa %2$s</item>
     </plurals>
 </resources>

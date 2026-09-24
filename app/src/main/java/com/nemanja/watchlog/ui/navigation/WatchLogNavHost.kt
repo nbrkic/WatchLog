@@ -74,6 +74,7 @@ import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.settings.SettingsScreen
+import com.nemanja.watchlog.ui.streak.StreakScreen
 import com.nemanja.watchlog.ui.theme.WlShapes
 import com.nemanja.watchlog.ui.theme.wl
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
@@ -153,7 +154,7 @@ fun WatchLogNavHost() {
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onOpenRecommendations = { navController.navigate(RecommendationsRoute) },
                     onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) },
-                    onOpenProfile = { openTab(ProfileRoute) }
+                    onOpenStreak = { navController.navigate(StreakRoute) }
                 )
             }
             composable<DiscoverRoute> {
@@ -189,6 +190,9 @@ fun WatchLogNavHost() {
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
                 )
+            }
+            composable<StreakRoute> {
+                StreakScreen(onBack = { navController.popBackStack() })
             }
             composable<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() })
