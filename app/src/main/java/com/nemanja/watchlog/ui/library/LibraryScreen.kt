@@ -37,6 +37,7 @@ fun LibraryScreen(
     onShowClick: (Int) -> Unit,
     onCollectionClick: (Long) -> Unit,
     onExplore: () -> Unit,
+    onExploreShows: () -> Unit,
     viewModel: LibraryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -80,8 +81,8 @@ fun LibraryScreen(
                 }
 
                 MediaKind.SHOWS -> when (tab) {
-                    0 -> TvWatchedContent(onShowClick = onShowClick, onExplore = onExplore)
-                    else -> TvFavoritesContent(onShowClick = onShowClick, onExplore = onExplore)
+                    0 -> TvWatchedContent(onShowClick = onShowClick, onExplore = onExploreShows)
+                    else -> TvFavoritesContent(onShowClick = onShowClick, onExplore = onExploreShows)
                 }
             }
         }

@@ -21,6 +21,7 @@ import com.nemanja.watchlog.data.local.dao.WatchSessionDao
 import com.nemanja.watchlog.data.local.dao.WatchlistDao
 import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
+import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.MoviePersonEntity
@@ -53,9 +54,10 @@ import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
         TvWatchlistEntity::class,
         TvFavoriteEntity::class,
         TvEpisodeWatchEntity::class,
-        TvShowNoteEntity::class
+        TvShowNoteEntity::class,
+        CollectionShowEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 @TypeConverters(Converters::class)

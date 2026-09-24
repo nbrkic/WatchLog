@@ -21,10 +21,13 @@ data class TvDetailsUiState(
     val error: ErrorKind? = null,
     val isInWatchlist: Boolean = false,
     val isFavorite: Boolean = false,
-    val watched: Set<EpisodeRef> = emptySet(),
+    /** Watched episodes and the moment each was watched, epoch millis. */
+    val watchedAt: Map<EpisodeRef, Long> = emptyMap(),
     val note: TvShowNote? = null,
     /** Season number -> its episodes; a season that was never opened has no entry. */
     val seasons: Map<Int, SeasonEpisodes> = emptyMap()
 ) {
+    val watched: Set<EpisodeRef> get() = watchedAt.keys
+
     val progress: ShowProgress? get() = details?.let { computeProgress(it.structure, watched) }
 }

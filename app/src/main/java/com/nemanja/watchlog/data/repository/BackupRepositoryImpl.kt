@@ -29,7 +29,13 @@ class BackupRepositoryImpl @Inject constructor(
                 watchlist = dao.watchlist(),
                 favorites = dao.favorites(),
                 collections = dao.collections(),
-                collectionMovies = dao.collectionMovies()
+                collectionMovies = dao.collectionMovies(),
+                shows = dao.shows(),
+                showWatchlist = dao.showWatchlist(),
+                showFavorites = dao.showFavorites(),
+                episodeWatches = dao.episodeWatches(),
+                showNotes = dao.showNotes(),
+                collectionShows = dao.collectionShows()
             )
         }
         return BackupCodec.encode(snapshot.toBackupFile(exportedAt = System.currentTimeMillis()))
@@ -43,8 +49,10 @@ class BackupRepositoryImpl @Inject constructor(
         val file = BackupCodec.decode(json)
         val snapshot = file.toSnapshot()
         database.withTransaction {
-            wipe()
+            // A file from before shows existed says nothing about them, so the shows on this device stay.
+            wipe(includingShows = file.includesShows)
             dao.insertMovies(snapshot.movies)
+            dao.insertShows(snapshot.shows)
             dao.insertCollections(snapshot.collections)
             dao.insertWatchEntries(snapshot.watchEntries)
             dao.insertRatings(snapshot.ratings)
@@ -53,15 +61,28 @@ class BackupRepositoryImpl @Inject constructor(
             dao.insertWatchlist(snapshot.watchlist)
             dao.insertFavorites(snapshot.favorites)
             dao.insertCollectionMovies(snapshot.collectionMovies)
+            dao.insertShowWatchlist(snapshot.showWatchlist)
+            dao.insertShowFavorites(snapshot.showFavorites)
+            dao.insertEpisodeWatches(snapshot.episodeWatches)
+            dao.insertShowNotes(snapshot.showNotes)
+            dao.insertCollectionShows(snapshot.collectionShows)
         }
         file.summary()
     }
 
     override suspend fun clearAll() {
-        database.withTransaction { wipe() }
+        database.withTransaction { wipe(includingShows = true) }
     }
 
-    private suspend fun wipe() {
+    /** Collections are always replaced, so their shows go with them even when the show data itself is kept. */
+    private suspend fun wipe(includingShows: Boolean) {
+        dao.deleteCollectionShows()
+        if (includingShows) {
+            dao.deleteShowNotes()
+            dao.deleteEpisodeWatches()
+            dao.deleteShowFavorites()
+            dao.deleteShowWatchlist()
+        }
         dao.deleteRatings()
         dao.deleteReviews()
         dao.deleteSessions()
@@ -71,5 +92,6 @@ class BackupRepositoryImpl @Inject constructor(
         dao.deleteCollectionMovies()
         dao.deleteCollections()
         dao.deleteMovies()
+        if (includingShows) dao.deleteShows()
     }
 }

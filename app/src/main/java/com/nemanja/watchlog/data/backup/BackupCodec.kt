@@ -13,7 +13,9 @@ enum class BackupProblem {
     RATING_OUT_OF_RANGE,
     SAVED_MOVIE_MISSING,
     DUPLICATE_COLLECTIONS,
-    COLLECTION_MOVIE_MISSING
+    COLLECTION_MOVIE_MISSING,
+    SAVED_SHOW_MISSING,
+    COLLECTION_SHOW_MISSING
 }
 
 /** Thrown for anything wrong with a backup file. [problem] is what gets translated for the user. */
@@ -70,6 +72,23 @@ object BackupCodec {
                 if (it.movieId !in movieIds) throw BackupFormatException(BackupProblem.COLLECTION_MOVIE_MISSING)
             }
         }
+
+        val showIds = file.shows.mapTo(HashSet()) { it.tmdbId }
+        (file.showWatchlist + file.showFavorites).forEach {
+            if (it.showId !in showIds) throw BackupFormatException(BackupProblem.SAVED_SHOW_MISSING)
+        }
+        file.episodeWatches.forEach {
+            if (it.showId !in showIds) throw BackupFormatException(BackupProblem.SAVED_SHOW_MISSING)
+        }
+        file.showNotes.forEach { note ->
+            if (note.showId !in showIds) throw BackupFormatException(BackupProblem.SAVED_SHOW_MISSING)
+            note.rating?.let { if (it !in 1..10) throw BackupFormatException(BackupProblem.RATING_OUT_OF_RANGE) }
+        }
+        file.collections.forEach { collection ->
+            collection.shows.forEach {
+                if (it.showId !in showIds) throw BackupFormatException(BackupProblem.COLLECTION_SHOW_MISSING)
+            }
+        }
     }
 }
 
@@ -78,5 +97,7 @@ fun BackupFile.summary() = BackupSummary(
     watchEntries = watchEntries.size,
     watchlist = watchlist.size,
     favorites = favorites.size,
-    collections = collections.size
+    collections = collections.size,
+    shows = shows.size,
+    episodes = episodeWatches.size
 )

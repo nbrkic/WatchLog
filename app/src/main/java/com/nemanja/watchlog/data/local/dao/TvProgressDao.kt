@@ -14,6 +14,10 @@ interface TvProgressDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(watches: List<TvEpisodeWatchEntity>)
 
+    /** Replaces the row, for changing the date an already watched episode was watched on. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(watch: TvEpisodeWatchEntity)
+
     @Query("DELETE FROM tv_episode_watches WHERE showId = :showId AND seasonNumber = :season AND episodeNumber = :episode")
     suspend fun delete(showId: Int, season: Int, episode: Int)
 

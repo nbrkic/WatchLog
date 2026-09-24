@@ -64,8 +64,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.category.MovieCategoryScreen
+import com.nemanja.watchlog.ui.common.DiscoverKindRequests
+import com.nemanja.watchlog.ui.common.MediaKind
 import com.nemanja.watchlog.ui.category.TvCategoryScreen
 import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
@@ -122,6 +125,12 @@ fun WatchLogNavHost() {
         }
     }
 
+    // The "Explore" buttons of the empty lists: Discover, already on the side the list was about.
+    val exploreDiscover: (MediaKind) -> Unit = { kind ->
+        DiscoverKindRequests.pending.value = kind
+        openTab(DiscoverRoute)
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -155,7 +164,8 @@ fun WatchLogNavHost() {
                 HomeScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
-                    onOpenRecommendations = { navController.navigate(RecommendationsRoute) },
+                    onOpenRecommendations = { navController.navigate(RecommendationsRoute()) },
+                    onOpenShowRecommendations = { navController.navigate(RecommendationsRoute(MediaKind.SHOWS.name)) },
                     onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) },
                     onOpenShowCategory = { category -> navController.navigate(TvCategoryRoute(category.name)) },
                     onOpenStreak = { navController.navigate(StreakRoute) }
@@ -173,7 +183,8 @@ fun WatchLogNavHost() {
                 WatchlistScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
-                    onExplore = { openTab(DiscoverRoute) }
+                    onExplore = { exploreDiscover(MediaKind.MOVIES) },
+                    onExploreShows = { exploreDiscover(MediaKind.SHOWS) }
                 )
             }
             composable<LibraryRoute> {
@@ -181,7 +192,8 @@ fun WatchLogNavHost() {
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
                     onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) },
-                    onExplore = { openTab(DiscoverRoute) }
+                    onExplore = { exploreDiscover(MediaKind.MOVIES) },
+                    onExploreShows = { exploreDiscover(MediaKind.SHOWS) }
                 )
             }
             composable<ProfileRoute> {
@@ -205,10 +217,12 @@ fun WatchLogNavHost() {
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
-            composable<RecommendationsRoute> {
+            composable<RecommendationsRoute> { entry ->
                 RecommendationsScreen(
                     onBack = { navController.popBackStack() },
-                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
+                    initialKind = MediaKind.valueOf(entry.toRoute<RecommendationsRoute>().kind)
                 )
             }
             composable<StreakRoute> {
@@ -220,7 +234,8 @@ fun WatchLogNavHost() {
             composable<CollectionDetailRoute> {
                 CollectionDetailScreen(
                     onBack = { navController.popBackStack() },
-                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
             composable<MovieDetailsRoute> {

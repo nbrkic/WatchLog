@@ -8,14 +8,17 @@ import com.nemanja.watchlog.domain.recommendation.RecommendationReason
 import com.nemanja.watchlog.ui.common.languageLabel
 import java.util.Locale
 
+/** [forShows] only changes the one reason that names the kind ("your favorite movies" / "your favorite shows"). */
 @Composable
-fun RecommendationReason.toDisplayText(): String = when (this) {
+fun RecommendationReason.toDisplayText(forShows: Boolean = false): String = when (this) {
     is RecommendationReason.SimilarToRated ->
         if (rating != null) stringResource(R.string.reason_similar_rated, title, rating)
         else stringResource(R.string.reason_similar_liked, title)
 
     is RecommendationReason.LikedGenres -> stringResource(R.string.reason_liked_genres, genreNames.joinToString(", "))
-    RecommendationReason.SimilarToFavorites -> stringResource(R.string.reason_similar_favorites)
+    RecommendationReason.SimilarToFavorites ->
+        stringResource(if (forShows) R.string.reason_similar_favorite_shows else R.string.reason_similar_favorites)
+
     is RecommendationReason.HighlyRated ->
         stringResource(R.string.reason_highly_rated, String.format(Locale.US, "%.1f", tmdbRating))
 
@@ -27,4 +30,4 @@ fun RecommendationReason.toDisplayText(): String = when (this) {
 
 // `map` is inline, so composable calls are allowed in its lambda (unlike joinToString's transform).
 @Composable
-fun Recommendation.reasonLine(): String = reasons.map { it.toDisplayText() }.joinToString(" · ")
+fun Recommendation.reasonLine(forShows: Boolean = false): String = reasons.map { it.toDisplayText(forShows) }.joinToString(" · ")

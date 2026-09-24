@@ -45,6 +45,7 @@ fun HomeScreen(
     onMovieClick: (Int) -> Unit,
     onShowClick: (Int) -> Unit,
     onOpenRecommendations: () -> Unit,
+    onOpenShowRecommendations: () -> Unit,
     onOpenCategory: (MovieCategory) -> Unit,
     onOpenShowCategory: (TvCategory) -> Unit,
     onOpenStreak: () -> Unit,
@@ -128,6 +129,14 @@ fun HomeScreen(
                     onSeeAll = { onOpenCategory(MovieCategory.POPULAR) }
                 )
             }
+        }
+        item {
+            MovieCarouselSection(
+                title = stringResource(R.string.home_recommended_shows),
+                movies = showsState.recommended,
+                onMovieClick = onShowClick,
+                onSeeAll = onOpenShowRecommendations
+            )
         }
         item {
             val trendingShows = remember(showsState.trending) { showsState.trending.map { it.asListItem() } }

@@ -2,14 +2,22 @@ package com.nemanja.watchlog.data.backup
 
 import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
+import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
+import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
+import com.nemanja.watchlog.data.local.entity.TvFavoriteEntity
+import com.nemanja.watchlog.data.local.entity.TvShowEntity
+import com.nemanja.watchlog.data.local.entity.TvShowNoteEntity
+import com.nemanja.watchlog.data.local.entity.TvWatchlistEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import com.nemanja.watchlog.data.local.entity.WatchSessionEntity
 import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -37,8 +45,33 @@ class BackupCodecTest {
         collectionMovies = listOf(CollectionMovieEntity(id = 1, collectionId = 4, movieId = 1, addedAt = 3_100))
     )
 
+    private fun show(id: Int, structure: Boolean = false) = TvShowEntity(
+        tmdbId = id, name = "Show $id", posterPath = "/s$id.jpg", backdropPath = null, firstAirDate = "2008-01-20",
+        voteAverage = 8.9, genreIds = listOf(18, 80), cachedAt = 222L, originalLanguage = "en",
+        episodeRuntime = if (structure) 47 else null,
+        seasonCounts = if (structure) "1:7,2:13" else null,
+        lastAiredSeason = if (structure) 2 else null,
+        lastAiredEpisode = if (structure) 13 else null
+    )
+
+    /** A snapshot that also holds shows: a watched one with structure, a saved one without. */
+    private fun snapshotWithShows() = snapshot().copy(
+        shows = listOf(show(100, structure = true), show(200)),
+        showWatchlist = listOf(TvWatchlistEntity(id = 1, showId = 200, addedAt = 1_500)),
+        showFavorites = listOf(TvFavoriteEntity(id = 1, showId = 100, addedAt = 2_500)),
+        episodeWatches = listOf(
+            TvEpisodeWatchEntity(showId = 100, seasonNumber = 1, episodeNumber = 1, watchedAt = 6_000),
+            TvEpisodeWatchEntity(showId = 100, seasonNumber = 1, episodeNumber = 2, watchedAt = 6_100)
+        ),
+        showNotes = listOf(TvShowNoteEntity(showId = 100, rating = 9, review = "Odlicna", updatedAt = 6_200)),
+        collectionShows = listOf(CollectionShowEntity(id = 1, collectionId = 4, showId = 100, addedAt = 3_200))
+    )
+
     /** Ids of rows that get regenerated on restore are irrelevant, so compare with them zeroed out. */
     private fun normalized(s: BackupSnapshot) = s.copy(
+        showWatchlist = s.showWatchlist.map { it.copy(id = 0) },
+        showFavorites = s.showFavorites.map { it.copy(id = 0) },
+        collectionShows = s.collectionShows.map { it.copy(id = 0) },
         ratings = s.ratings.map { it.copy(id = 0) },
         reviews = s.reviews.map { it.copy(id = 0) },
         sessions = s.sessions.map { it.copy(id = 0) },
@@ -87,6 +120,50 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `shows with their episodes notes and collection membership survive export then import`() {
+        val original = snapshotWithShows()
+        val restored = BackupCodec.decode(BackupCodec.encode(original.toBackupFile(1L))).toSnapshot()
+        assertEquals(normalized(original), normalized(restored))
+        // The season structure is what progress is computed from, so it has to come back exactly.
+        assertEquals("1:7,2:13", restored.shows.first { it.tmdbId == 100 }.seasonCounts)
+        assertEquals(null, restored.shows.first { it.tmdbId == 200 }.seasonCounts)
+    }
+
+    @Test
+    fun `a file made before shows existed does not claim to know about shows`() {
+        val v1 = """{"app":"WatchLog","formatVersion":1,"exportedAt":1,"movies":[]}"""
+        assertFalse(BackupCodec.decode(v1).includesShows)
+        assertTrue(BackupCodec.decode(BackupCodec.encode(snapshot().toBackupFile(1L))).includesShows)
+    }
+
+    @Test
+    fun `show rows pointing at a missing show are rejected`() {
+        val base = snapshotWithShows()
+        listOf(
+            base.copy(showWatchlist = listOf(TvWatchlistEntity(showId = 999, addedAt = 1))),
+            base.copy(showFavorites = listOf(TvFavoriteEntity(showId = 999, addedAt = 1))),
+            base.copy(episodeWatches = listOf(TvEpisodeWatchEntity(showId = 999, seasonNumber = 1, episodeNumber = 1, watchedAt = 1))),
+            base.copy(showNotes = listOf(TvShowNoteEntity(showId = 999, rating = 5, review = null, updatedAt = 1)))
+        ).forEach { broken ->
+            val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }
+            assertEquals(BackupProblem.SAVED_SHOW_MISSING, error.problem)
+        }
+        val badCollection = base.copy(collectionShows = listOf(CollectionShowEntity(collectionId = 4, showId = 999, addedAt = 1)))
+        val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(badCollection.toBackupFile(1L))) }
+        assertEquals(BackupProblem.COLLECTION_SHOW_MISSING, error.problem)
+    }
+
+    @Test
+    fun `a show rating outside 1 to 10 is rejected`() {
+        val base = snapshotWithShows()
+        listOf(0, 11).forEach { badValue ->
+            val broken = base.copy(showNotes = listOf(TvShowNoteEntity(showId = 100, rating = badValue, review = null, updatedAt = 1)))
+            val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }
+            assertEquals(BackupProblem.RATING_OUT_OF_RANGE, error.problem)
+        }
+    }
+
+    @Test
     fun `unknown fields from a future version are ignored`() {
         val json = """{"app":"WatchLog","formatVersion":1,"exportedAt":1,"somethingNew":{"a":1},"movies":[],"watchEntries":[]}"""
         assertEquals(0, BackupCodec.decode(json).watchEntries.size)
@@ -100,6 +177,14 @@ class BackupCodecTest {
         assertEquals(1, summary.watchlist)
         assertEquals(1, summary.favorites)
         assertEquals(1, summary.collections)
+        assertEquals(0, summary.shows)
+    }
+
+    @Test
+    fun `summary counts shows and watched episodes`() {
+        val summary = BackupCodec.decode(BackupCodec.encode(snapshotWithShows().toBackupFile(1L))).summary()
+        assertEquals(2, summary.shows)
+        assertEquals(2, summary.episodes)
     }
 
     @Test

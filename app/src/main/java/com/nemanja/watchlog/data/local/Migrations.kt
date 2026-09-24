@@ -63,3 +63,17 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         )
     }
 }
+
+/** Lets a collection hold shows as well as movies; the new table starts empty. */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `collection_shows` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`collectionId` INTEGER NOT NULL, `showId` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`collectionId`) REFERENCES `collections`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_collection_shows_collectionId_showId` ON `collection_shows` (`collectionId`, `showId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_collection_shows_showId` ON `collection_shows` (`showId`)")
+    }
+}

@@ -99,7 +99,7 @@
     <string name="settings_clear">Obriši lokalne podatke</string>
     <string name="settings_clear_confirm">Obriši sve</string>
     <string name="settings_clear_failed">Brisanje nije uspelo: %1$s</string>
-    <string name="settings_clear_message">Brišu se odgledani filmovi, ocene, recenzije, watchlist, omiljeni i kolekcije sa ovog uređaja. Ovo se ne može poništiti — prvo izvezi podatke ako ih želiš sačuvati.</string>
+    <string name="settings_clear_message">Brišu se odgledani filmovi i serije, ocene, recenzije, watchlist, omiljeni i kolekcije sa ovog uređaja. Ovo se ne može poništiti — prvo izvezi podatke ako ih želiš sačuvati.</string>
     <string name="settings_clear_subtitle">Briše sve sa ovog uređaja</string>
     <string name="settings_clear_title">Obrisati sve podatke?</string>
     <string name="settings_cleared">Lokalni podaci su obrisani.</string>
@@ -116,7 +116,7 @@
     <string name="settings_import_failed">Uvoz nije uspeo, tvoji podaci nisu promenjeni: %1$s</string>
     <string name="settings_import_message">Fajl sadrži:\n%1$s\n\nUvoz ZAMENJUJE sve tvoje trenutne podatke podacima iz fajla. Ovo se ne može poništiti.</string>
     <string name="settings_import_subtitle">Vrati podatke iz WatchLog JSON fajla</string>
-    <string name="settings_import_summary">Gledanja: %1$d · Watchlist: %2$d · Omiljeno: %3$d · Kolekcije: %4$d · Filmovi: %5$d</string>
+    <string name="settings_import_summary">Gledanja: %1$d · Watchlist: %2$d · Omiljeno: %3$d · Kolekcije: %4$d · Filmovi: %5$d · Serije: %6$d · Epizode: %7$d</string>
     <string name="settings_imported">Podaci su uvezeni.</string>
     <string name="settings_internet">Internet</string>
     <string name="settings_key_missing">Nedostaje</string>
@@ -226,7 +226,7 @@
     <string name="discover_no_filter_title">Nema poklapanja</string>
     <string name="recs_no_data_title">Još nema dovoljno podataka</string>
     <string name="collections_movies_empty_title">Kolekcija je prazna</string>
-    <string name="collections_movies_empty_message">Pretraži iznad da dodaš prvi film.</string>
+    <string name="collections_movies_empty_message">Pretraži iznad da dodaš prvi film ili seriju.</string>
 
     <string name="watch_sheet_rating">Tvoja ocena</string>
 
@@ -308,6 +308,24 @@
     <string name="tv_filter_in_progress">U toku</string>
     <string name="tv_completed">Završeno</string>
 
+    <string name="tv_set_watch_date">Postavi datum gledanja</string>
+    <string name="tv_watched_on">Pogledano %1$s</string>
+
+    <string name="collections_search_shows_hint">Pretraži serije za dodavanje…</string>
+
+    <string name="backup_saved_show_missing">Backup je oštećen: sačuvana serija nedostaje u fajlu.</string>
+    <string name="backup_collection_show_missing">Backup je oštećen: serija iz kolekcije nedostaje u fajlu.</string>
+
+    <string name="tv_stats_empty">Kad pogledaš nekoliko epizoda, ovde će se pojaviti statistika.</string>
+    <string name="tv_stats_started">Započete serije</string>
+    <string name="tv_stats_completed">Završene serije</string>
+    <string name="tv_stats_episodes">Pogledane epizode</string>
+    <string name="tv_stats_per_year">Epizode po godini</string>
+
+    <string name="reason_similar_favorite_shows">Slično tvojim omiljenim serijama</string>
+    <string name="recs_no_data_shows">Još nemamo dovoljno podataka o tvom ukusu.\nPogledaj, oceni ili dodaj u omiljene bar 3 serije pa se vrati.</string>
+    <string name="home_recommended_shows">Preporučene serije</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>
@@ -367,5 +385,10 @@
         <item quantity="one">%d pogledana epizoda</item>
         <item quantity="few">%d pogledane epizode</item>
         <item quantity="other">%d pogledanih epizoda</item>
+    </plurals>
+    <plurals name="collections_show_count">
+        <item quantity="one">%d serija</item>
+        <item quantity="few">%d serije</item>
+        <item quantity="other">%d serija</item>
     </plurals>
 </resources>

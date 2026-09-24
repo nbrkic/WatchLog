@@ -49,11 +49,20 @@ fun WatchlistScreen(
     onMovieClick: (Int) -> Unit,
     onShowClick: (Int) -> Unit,
     onExplore: () -> Unit,
-    viewModel: WatchlistViewModel = hiltViewModel()
+    onExploreShows: () -> Unit,
+    viewModel: WatchlistViewModel = hiltViewModel(),
+    tvViewModel: TvWatchlistViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val tvState by tvViewModel.uiState.collectAsState()
     var kind by rememberSaveable { mutableStateOf(MediaKind.MOVIES) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
+    // Each side keeps its own sort order; the one menu in the top bar drives whichever is showing.
+    val currentSort = if (kind == MediaKind.MOVIES) uiState.sortOrder else tvState.sortOrder
+    val setSort: (WatchlistSortOrder) -> Unit = { order ->
+        if (kind == MediaKind.MOVIES) viewModel.setSortOrder(order) else tvViewModel.setSortOrder(order)
+        sortMenuExpanded = false
+    }
     var loggingItem by remember { mutableStateOf<WatchlistItem?>(null) }
 
     loggingItem?.let { item ->
@@ -73,7 +82,7 @@ fun WatchlistScreen(
         WlTopBar(
             title = stringResource(R.string.watchlist_title),
             actions = {
-                if (kind == MediaKind.MOVIES) Box {
+                Box {
                     WlIconButton(
                         icon = Icons.AutoMirrored.Outlined.Sort,
                         contentDescription = stringResource(R.string.common_sort),
@@ -84,18 +93,18 @@ fun WatchlistScreen(
                     WlDropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
                         WlMenuItem(
                             text = stringResource(R.string.watchlist_sort_date_added),
-                            selected = uiState.sortOrder == WatchlistSortOrder.DATE_ADDED,
-                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.DATE_ADDED); sortMenuExpanded = false }
+                            selected = currentSort == WatchlistSortOrder.DATE_ADDED,
+                            onClick = { setSort(WatchlistSortOrder.DATE_ADDED) }
                         )
                         WlMenuItem(
                             text = stringResource(R.string.discover_sort_release_date),
-                            selected = uiState.sortOrder == WatchlistSortOrder.RELEASE_DATE,
-                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.RELEASE_DATE); sortMenuExpanded = false }
+                            selected = currentSort == WatchlistSortOrder.RELEASE_DATE,
+                            onClick = { setSort(WatchlistSortOrder.RELEASE_DATE) }
                         )
                         WlMenuItem(
                             text = stringResource(R.string.common_rating),
-                            selected = uiState.sortOrder == WatchlistSortOrder.RATING,
-                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.RATING); sortMenuExpanded = false }
+                            selected = currentSort == WatchlistSortOrder.RATING,
+                            onClick = { setSort(WatchlistSortOrder.RATING) }
                         )
                     }
                 }
@@ -104,7 +113,7 @@ fun WatchlistScreen(
         MediaKindSwitch(selected = kind, onSelect = { kind = it })
 
         if (kind == MediaKind.SHOWS) {
-            TvWatchlistContent(onShowClick = onShowClick, onExplore = onExplore)
+            TvWatchlistContent(onShowClick = onShowClick, onExplore = onExploreShows, viewModel = tvViewModel)
             return@Column
         }
 

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.nemanja.watchlog.domain.model.EpisodeRef
+import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.model.toShow
 import com.nemanja.watchlog.domain.repository.TvFavoriteRepository
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -41,8 +43,8 @@ class TvDetailsViewModel @Inject constructor(
         favoriteRepository.observeIsFavorite(showId),
         progressRepository.observeWatchedEpisodes(showId),
         progressRepository.observeNote(showId)
-    ) { state, inWatchlist, isFavorite, watched, note ->
-        state.copy(isInWatchlist = inWatchlist, isFavorite = isFavorite, watched = watched, note = note)
+    ) { state, inWatchlist, isFavorite, watchedAt, note ->
+        state.copy(isInWatchlist = inWatchlist, isFavorite = isFavorite, watchedAt = watchedAt, note = note)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TvDetailsUiState())
 
     init {
@@ -104,6 +106,16 @@ class TvDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             progressRepository.setEpisodesWatched(details, listOf(episode), watched = episode !in state.watched)
         }
+    }
+
+    /** Marks an aired episode as watched on [date], or moves the date of one that already is. */
+    fun setEpisodeDate(episode: EpisodeRef, date: LocalDate) {
+        val state = uiState.value
+        val details = state.details ?: return
+        if (episode !in details.structure.airedEpisodes) return
+        // Keeps the original time of day when the date did not change, and picks "now" or noon otherwise.
+        val watchedAt = WatchEntryDraft(watchedOn = date).watchedAt(original = state.watchedAt[episode])
+        viewModelScope.launch { progressRepository.setEpisodeWatchedAt(details, episode, watchedAt) }
     }
 
     /** Marks every aired episode of the season, or - when they all are already - clears the season. */

@@ -148,7 +148,7 @@ private fun SummaryGrid(uiState: StatisticsUiState) {
 }
 
 @Composable
-private fun RatedLine(label: String, title: String, rating: Int) {
+internal fun RatedLine(label: String, title: String, rating: Int) {
     val c = MaterialTheme.wl
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -165,7 +165,7 @@ private fun RatedLine(label: String, title: String, rating: Int) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, modifier: Modifier = Modifier, showStar: Boolean = false) {
+internal fun StatTile(label: String, value: String, modifier: Modifier = Modifier, showStar: Boolean = false) {
     val c = MaterialTheme.wl
     WlCard(modifier = modifier, shape = WlShapes.card) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
@@ -194,7 +194,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 
 /** Each chart sits in its own quiet surface: a title and the chart, nothing else. */
 @Composable
-private fun ChartSection(title: String, content: @Composable () -> Unit) {
+internal fun ChartSection(title: String, content: @Composable () -> Unit) {
     WlCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
@@ -219,7 +219,7 @@ private fun RatingTrendChart(trend: List<Pair<YearMonth, Double>>) {
 }
 
 @Composable
-private fun MonthlyActivityChart(activity: List<Pair<YearMonth, Int>>) {
+internal fun MonthlyActivityChart(activity: List<Pair<YearMonth, Int>>) {
     val locale = LocalConfiguration.current.locales[0]
     val labeled = remember(activity, locale) {
         activity.map { (month, count) -> month.month.getDisplayName(TextStyle.SHORT, locale) to count }
@@ -227,7 +227,7 @@ private fun MonthlyActivityChart(activity: List<Pair<YearMonth, Int>>) {
     SimpleBarChart(labeled, barAreaHeight = 100.dp, barColor = MaterialTheme.wl.primary)
 }
 
-private fun formatWatchTime(totalMinutes: Int): String {
+internal fun formatWatchTime(totalMinutes: Int): String {
     if (totalMinutes <= 0) return "—"
     return formatWatchMinutes(totalMinutes)
 }

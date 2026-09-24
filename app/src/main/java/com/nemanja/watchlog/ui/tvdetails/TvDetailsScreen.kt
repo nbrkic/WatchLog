@@ -85,6 +85,7 @@ import com.nemanja.watchlog.ui.common.MoviePosterCard
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
 import com.nemanja.watchlog.ui.common.asListItem
+import com.nemanja.watchlog.ui.common.formatMillis
 import com.nemanja.watchlog.ui.common.rememberCrossfadeRequest
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
@@ -106,6 +107,10 @@ import com.nemanja.watchlog.ui.details.HeartIcon
 import com.nemanja.watchlog.ui.theme.WlDimens
 import com.nemanja.watchlog.ui.theme.WlShapes
 import com.nemanja.watchlog.ui.theme.wl
+import com.nemanja.watchlog.ui.watched.WatchDatePickerDialog
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 
 @StringRes
@@ -170,6 +175,7 @@ fun TvDetailsScreen(
                     onToggleSeason = viewModel::toggleSeason,
                     onToggleEpisode = viewModel::toggleEpisode,
                     onMarkUpTo = viewModel::markUpTo,
+                    onSetEpisodeDate = viewModel::setEpisodeDate,
                     onRetrySeason = { season -> viewModel.loadSeason(season, force = true) }
                 )
             }
@@ -200,6 +206,7 @@ private fun TvDetailsContent(
     onToggleSeason: (Int) -> Unit,
     onToggleEpisode: (EpisodeRef) -> Unit,
     onMarkUpTo: (EpisodeRef) -> Unit,
+    onSetEpisodeDate: (EpisodeRef, LocalDate) -> Unit,
     onRetrySeason: (Int) -> Unit
 ) {
     val context = LocalContext.current
@@ -393,13 +400,14 @@ private fun TvDetailsContent(
                             SeasonCard(
                                 season = season,
                                 structure = details.structure,
-                                watched = uiState.watched,
+                                watchedAt = uiState.watchedAt,
                                 episodes = uiState.seasons[season.number],
                                 expanded = season.number in expandedSeasons,
                                 onToggleExpanded = { onToggleSeasonExpanded(season.number) },
                                 onToggleSeason = { onToggleSeason(season.number) },
                                 onToggleEpisode = onToggleEpisode,
                                 onMarkUpTo = onMarkUpTo,
+                                onSetEpisodeDate = onSetEpisodeDate,
                                 onRetry = { onRetrySeason(season.number) }
                             )
                         }
@@ -569,17 +577,19 @@ private fun NoteCard(note: TvShowNote, onClick: () -> Unit) {
 private fun SeasonCard(
     season: TvSeason,
     structure: ShowStructure,
-    watched: Set<EpisodeRef>,
+    watchedAt: Map<EpisodeRef, Long>,
     episodes: SeasonEpisodes?,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
     onToggleSeason: () -> Unit,
     onToggleEpisode: (EpisodeRef) -> Unit,
     onMarkUpTo: (EpisodeRef) -> Unit,
+    onSetEpisodeDate: (EpisodeRef, LocalDate) -> Unit,
     onRetry: () -> Unit
 ) {
     val c = MaterialTheme.wl
     val dateFormatter = rememberDateFormatter()
+    val watched = watchedAt.keys
     val aired = remember(structure, season.number) { structure.airedIn(season.number) }
     val watchedCount = aired.count { it in watched }
     val allWatched = aired.isNotEmpty() && watchedCount == aired.size
@@ -642,9 +652,10 @@ private fun SeasonCard(
                             EpisodeRow(
                                 episode = episode,
                                 aired = episode.ref in aired,
-                                watched = episode.ref in watched,
+                                watchedAt = watchedAt[episode.ref],
                                 onToggle = { onToggleEpisode(episode.ref) },
-                                onMarkUpTo = { onMarkUpTo(episode.ref) }
+                                onMarkUpTo = { onMarkUpTo(episode.ref) },
+                                onSetDate = { date -> onSetEpisodeDate(episode.ref, date) }
                             )
                         }
                     }
@@ -658,13 +669,16 @@ private fun SeasonCard(
 private fun EpisodeRow(
     episode: TvEpisode,
     aired: Boolean,
-    watched: Boolean,
+    watchedAt: Long?,
     onToggle: () -> Unit,
-    onMarkUpTo: () -> Unit
+    onMarkUpTo: () -> Unit,
+    onSetDate: (LocalDate) -> Unit
 ) {
     val c = MaterialTheme.wl
     val dateFormatter = rememberDateFormatter()
+    val watched = watchedAt != null
     var open by rememberSaveable(episode.id) { mutableStateOf(false) }
+    var pickingDate by remember { mutableStateOf(false) }
     val airDate = parseReleaseDate(episode.airDate)
 
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -718,12 +732,32 @@ private fun EpisodeRow(
                 )
             }
         }
+        if (pickingDate) {
+            WatchDatePickerDialog(
+                initial = watchedAt?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() } ?: LocalDate.now(),
+                onConfirm = { date ->
+                    onSetDate(date)
+                    pickingDate = false
+                },
+                onDismiss = { pickingDate = false }
+            )
+        }
         AnimatedVisibility(visible = open) {
             Column(modifier = Modifier.padding(start = 44.dp, end = 16.dp, bottom = 8.dp)) {
                 if (episode.overview.isNotBlank()) {
                     Text(text = episode.overview, style = MaterialTheme.typography.bodyMedium, color = c.textSecondary)
                 }
                 if (aired) {
+                    // Watching it on another day than today: this marks the episode with that date, or moves its date.
+                    WlTextButton(onClick = { pickingDate = true }) {
+                        Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (watchedAt != null) stringResource(R.string.tv_watched_on, dateFormatter.formatMillis(watchedAt))
+                            else stringResource(R.string.tv_set_watch_date),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                     WlTextButton(onClick = onMarkUpTo) {
                         Text(stringResource(R.string.tv_mark_up_to), style = MaterialTheme.typography.labelLarge)
                     }

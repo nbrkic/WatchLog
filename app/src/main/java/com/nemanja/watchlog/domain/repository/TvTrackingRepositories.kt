@@ -25,7 +25,8 @@ interface TvFavoriteRepository {
 
 /** Which episodes of which shows were watched, and the user's rating and review of a show. */
 interface TvProgressRepository {
-    fun observeWatchedEpisodes(showId: Int): Flow<Set<EpisodeRef>>
+    /** The watched episodes of one show and when each was watched, epoch millis. */
+    fun observeWatchedEpisodes(showId: Int): Flow<Map<EpisodeRef, Long>>
 
     /** Every show with at least one watched episode, most recently watched first. */
     fun observeLibrary(): Flow<List<TvLibraryItem>>
@@ -43,6 +44,9 @@ interface TvProgressRepository {
      * watchlist. An episode that is already marked keeps its original date.
      */
     suspend fun setEpisodesWatched(details: TvShowDetails, episodes: Collection<EpisodeRef>, watched: Boolean)
+
+    /** Marks one episode watched at [watchedAt], or moves the date of one that already is. Takes the show off the watchlist. */
+    suspend fun setEpisodeWatchedAt(details: TvShowDetails, episode: EpisodeRef, watchedAt: Long)
 
     /** Saves the user's rating and review; with neither, the note is removed. */
     suspend fun saveNote(details: TvShowDetails, rating: Int?, review: String?)

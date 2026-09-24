@@ -2,10 +2,16 @@ package com.nemanja.watchlog.data.backup
 
 import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
+import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
+import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
+import com.nemanja.watchlog.data.local.entity.TvFavoriteEntity
+import com.nemanja.watchlog.data.local.entity.TvShowEntity
+import com.nemanja.watchlog.data.local.entity.TvShowNoteEntity
+import com.nemanja.watchlog.data.local.entity.TvWatchlistEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import com.nemanja.watchlog.data.local.entity.WatchSessionEntity
 import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
@@ -20,7 +26,13 @@ data class BackupSnapshot(
     val watchlist: List<WatchlistEntryEntity>,
     val favorites: List<FavoriteEntity>,
     val collections: List<CollectionEntity>,
-    val collectionMovies: List<CollectionMovieEntity>
+    val collectionMovies: List<CollectionMovieEntity>,
+    val shows: List<TvShowEntity> = emptyList(),
+    val showWatchlist: List<TvWatchlistEntity> = emptyList(),
+    val showFavorites: List<TvFavoriteEntity> = emptyList(),
+    val episodeWatches: List<TvEpisodeWatchEntity> = emptyList(),
+    val showNotes: List<TvShowNoteEntity> = emptyList(),
+    val collectionShows: List<CollectionShowEntity> = emptyList()
 )
 
 fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
@@ -28,6 +40,7 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
     val reviewsByEntry = reviews.associateBy { it.watchEntryId }
     val sessionsByEntry = sessions.associateBy { it.watchEntryId }
     val moviesByCollection = collectionMovies.groupBy { it.collectionId }
+    val showsByCollection = collectionShows.groupBy { it.collectionId }
 
     return BackupFile(
         exportedAt = exportedAt,
@@ -65,9 +78,31 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
                 name = collection.name,
                 description = collection.description,
                 createdAt = collection.createdAt,
-                movies = moviesByCollection[collection.id].orEmpty().map { BackupSavedMovie(it.movieId, it.addedAt) }
+                movies = moviesByCollection[collection.id].orEmpty().map { BackupSavedMovie(it.movieId, it.addedAt) },
+                shows = showsByCollection[collection.id].orEmpty().map { BackupSavedShow(it.showId, it.addedAt) }
             )
-        }
+        },
+        shows = shows.map {
+            BackupShow(
+                tmdbId = it.tmdbId,
+                name = it.name,
+                posterPath = it.posterPath,
+                backdropPath = it.backdropPath,
+                firstAirDate = it.firstAirDate,
+                voteAverage = it.voteAverage,
+                genreIds = it.genreIds,
+                cachedAt = it.cachedAt,
+                originalLanguage = it.originalLanguage,
+                episodeRuntime = it.episodeRuntime,
+                seasonCounts = it.seasonCounts,
+                lastAiredSeason = it.lastAiredSeason,
+                lastAiredEpisode = it.lastAiredEpisode
+            )
+        },
+        showWatchlist = showWatchlist.map { BackupSavedShow(it.showId, it.addedAt) },
+        showFavorites = showFavorites.map { BackupSavedShow(it.showId, it.addedAt) },
+        episodeWatches = episodeWatches.map { BackupEpisodeWatch(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt) },
+        showNotes = showNotes.map { BackupShowNote(it.showId, it.rating, it.review, it.updatedAt) }
     )
 }
 
@@ -109,5 +144,29 @@ fun BackupFile.toSnapshot(): BackupSnapshot = BackupSnapshot(
     },
     collectionMovies = collections.flatMap { collection ->
         collection.movies.map { CollectionMovieEntity(collectionId = collection.id, movieId = it.movieId, addedAt = it.addedAt) }
+    },
+    shows = shows.map {
+        TvShowEntity(
+            tmdbId = it.tmdbId,
+            name = it.name,
+            posterPath = it.posterPath,
+            backdropPath = it.backdropPath,
+            firstAirDate = it.firstAirDate,
+            voteAverage = it.voteAverage,
+            genreIds = it.genreIds,
+            cachedAt = it.cachedAt,
+            originalLanguage = it.originalLanguage,
+            episodeRuntime = it.episodeRuntime,
+            seasonCounts = it.seasonCounts,
+            lastAiredSeason = it.lastAiredSeason,
+            lastAiredEpisode = it.lastAiredEpisode
+        )
+    },
+    showWatchlist = showWatchlist.map { TvWatchlistEntity(showId = it.showId, addedAt = it.addedAt) },
+    showFavorites = showFavorites.map { TvFavoriteEntity(showId = it.showId, addedAt = it.addedAt) },
+    episodeWatches = episodeWatches.map { TvEpisodeWatchEntity(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt) },
+    showNotes = showNotes.map { TvShowNoteEntity(showId = it.showId, rating = it.rating, review = it.review, updatedAt = it.updatedAt) },
+    collectionShows = collections.flatMap { collection ->
+        collection.shows.map { CollectionShowEntity(collectionId = collection.id, showId = it.showId, addedAt = it.addedAt) }
     }
 )

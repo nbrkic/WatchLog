@@ -6,10 +6,16 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
+import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
+import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
+import com.nemanja.watchlog.data.local.entity.TvFavoriteEntity
+import com.nemanja.watchlog.data.local.entity.TvShowEntity
+import com.nemanja.watchlog.data.local.entity.TvShowNoteEntity
+import com.nemanja.watchlog.data.local.entity.TvWatchlistEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import com.nemanja.watchlog.data.local.entity.WatchSessionEntity
 import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
@@ -26,6 +32,12 @@ interface BackupDao {
     @Query("SELECT * FROM favorites") suspend fun favorites(): List<FavoriteEntity>
     @Query("SELECT * FROM collections") suspend fun collections(): List<CollectionEntity>
     @Query("SELECT * FROM collection_movies") suspend fun collectionMovies(): List<CollectionMovieEntity>
+    @Query("SELECT * FROM tv_shows") suspend fun shows(): List<TvShowEntity>
+    @Query("SELECT * FROM tv_watchlist") suspend fun showWatchlist(): List<TvWatchlistEntity>
+    @Query("SELECT * FROM tv_favorites") suspend fun showFavorites(): List<TvFavoriteEntity>
+    @Query("SELECT * FROM tv_episode_watches") suspend fun episodeWatches(): List<TvEpisodeWatchEntity>
+    @Query("SELECT * FROM tv_show_notes") suspend fun showNotes(): List<TvShowNoteEntity>
+    @Query("SELECT * FROM collection_shows") suspend fun collectionShows(): List<CollectionShowEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertMovies(items: List<MovieEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertWatchEntries(items: List<WatchEntryEntity>)
@@ -36,6 +48,12 @@ interface BackupDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertFavorites(items: List<FavoriteEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCollections(items: List<CollectionEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCollectionMovies(items: List<CollectionMovieEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShows(items: List<TvShowEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShowWatchlist(items: List<TvWatchlistEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShowFavorites(items: List<TvFavoriteEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertEpisodeWatches(items: List<TvEpisodeWatchEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShowNotes(items: List<TvShowNoteEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCollectionShows(items: List<CollectionShowEntity>)
 
     // Children before parents, so the wipe never depends on cascade behavior.
     @Query("DELETE FROM ratings") suspend fun deleteRatings()
@@ -47,4 +65,10 @@ interface BackupDao {
     @Query("DELETE FROM collection_movies") suspend fun deleteCollectionMovies()
     @Query("DELETE FROM collections") suspend fun deleteCollections()
     @Query("DELETE FROM movies") suspend fun deleteMovies()
+    @Query("DELETE FROM collection_shows") suspend fun deleteCollectionShows()
+    @Query("DELETE FROM tv_show_notes") suspend fun deleteShowNotes()
+    @Query("DELETE FROM tv_episode_watches") suspend fun deleteEpisodeWatches()
+    @Query("DELETE FROM tv_favorites") suspend fun deleteShowFavorites()
+    @Query("DELETE FROM tv_watchlist") suspend fun deleteShowWatchlist()
+    @Query("DELETE FROM tv_shows") suspend fun deleteShows()
 }

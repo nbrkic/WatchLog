@@ -11,5 +11,7 @@ data class BackupSummary(
     val watchEntries: Int,
     val watchlist: Int,
     val favorites: Int,
-    val collections: Int
+    val collections: Int,
+    val shows: Int = 0,
+    val episodes: Int = 0
 )

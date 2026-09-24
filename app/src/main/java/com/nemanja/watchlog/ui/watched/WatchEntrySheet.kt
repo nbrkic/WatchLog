@@ -221,7 +221,7 @@ private fun SectionLabel(text: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WatchDatePickerDialog(initial: LocalDate, onConfirm: (LocalDate) -> Unit, onDismiss: () -> Unit) {
+internal fun WatchDatePickerDialog(initial: LocalDate, onConfirm: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val c = MaterialTheme.wl
     // The picker works in UTC midnights, whatever the device's time zone is.
     val today = remember { LocalDate.now() }

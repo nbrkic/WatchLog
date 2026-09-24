@@ -4,13 +4,16 @@ import com.nemanja.watchlog.data.local.dao.CollectionDao
 import com.nemanja.watchlog.data.local.dao.CollectionWithCount
 import com.nemanja.watchlog.data.local.dao.CollectionWithMoviesEntity
 import com.nemanja.watchlog.data.local.dao.MovieDao
+import com.nemanja.watchlog.data.local.dao.TvShowDao
 import com.nemanja.watchlog.data.local.entity.CollectionEntity
 import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
+import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.toDomain
 import com.nemanja.watchlog.data.local.toEntity
 import com.nemanja.watchlog.domain.model.Collection
 import com.nemanja.watchlog.domain.model.CollectionWithMovies
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.TvShow
 import com.nemanja.watchlog.domain.repository.CollectionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -18,7 +21,8 @@ import javax.inject.Inject
 
 class CollectionRepositoryImpl @Inject constructor(
     private val collectionDao: CollectionDao,
-    private val movieDao: MovieDao
+    private val movieDao: MovieDao,
+    private val showDao: TvShowDao
 ) : CollectionRepository {
 
     override fun observeCollections(): Flow<List<Collection>> =
@@ -50,6 +54,17 @@ class CollectionRepositoryImpl @Inject constructor(
     override suspend fun removeMovieFromCollection(collectionId: Long, movieId: Int) {
         collectionDao.removeMovie(collectionId, movieId)
     }
+
+    override suspend fun addShowToCollection(collectionId: Long, show: TvShow) {
+        showDao.upsert(show.toEntity())
+        collectionDao.addShow(
+            CollectionShowEntity(collectionId = collectionId, showId = show.id, addedAt = System.currentTimeMillis())
+        )
+    }
+
+    override suspend fun removeShowFromCollection(collectionId: Long, showId: Int) {
+        collectionDao.removeShow(collectionId, showId)
+    }
 }
 
 private fun CollectionWithCount.toDomain(): Collection = Collection(
@@ -57,7 +72,8 @@ private fun CollectionWithCount.toDomain(): Collection = Collection(
     name = collection.name,
     description = collection.description,
     createdAt = collection.createdAt,
-    movieCount = movieCount
+    movieCount = movieCount,
+    showCount = showCount
 )
 
 private fun CollectionWithMoviesEntity.toDomain(): CollectionWithMovies = CollectionWithMovies(
@@ -66,7 +82,9 @@ private fun CollectionWithMoviesEntity.toDomain(): CollectionWithMovies = Collec
         name = collection.name,
         description = collection.description,
         createdAt = collection.createdAt,
-        movieCount = movies.size
+        movieCount = movies.size,
+        showCount = shows.size
     ),
-    movies = movies.map { it.toDomain() }
+    movies = movies.map { it.toDomain() },
+    shows = shows.map { it.toDomain() }
 )

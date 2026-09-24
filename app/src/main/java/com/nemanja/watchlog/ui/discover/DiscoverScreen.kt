@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.MovieCategory
 import com.nemanja.watchlog.domain.model.TvCategory
 import com.nemanja.watchlog.ui.common.CarouselsSkeleton
+import com.nemanja.watchlog.ui.common.DiscoverKindRequests
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MediaKind
 import com.nemanja.watchlog.ui.common.MediaKindSwitch
@@ -64,6 +66,14 @@ fun DiscoverScreen(
     onOpenShowCategory: (TvCategory) -> Unit
 ) {
     var kind by rememberSaveable { mutableStateOf(MediaKind.MOVIES) }
+    // An "Explore" button elsewhere may have asked for one side; apply it once.
+    val requested by DiscoverKindRequests.pending.collectAsState()
+    LaunchedEffect(requested) {
+        requested?.let {
+            kind = it
+            DiscoverKindRequests.pending.value = null
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         WlTopBar(title = stringResource(R.string.nav_discover))

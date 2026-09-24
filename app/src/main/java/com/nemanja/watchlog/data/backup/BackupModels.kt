@@ -3,7 +3,11 @@ package com.nemanja.watchlog.data.backup
 import kotlinx.serialization.Serializable
 
 const val BACKUP_APP_NAME = "WatchLog"
-const val BACKUP_FORMAT_VERSION = 1
+/**
+ * 1 = movies only. 2 = adds shows (with their watchlist, favorites, watched episodes, notes and collection
+ * membership). A version-1 file says nothing about shows, so restoring one leaves the shows alone.
+ */
+const val BACKUP_FORMAT_VERSION = 2
 
 /**
  * On-disk backup format. Ratings, reviews and watch sessions are nested inside their watch entry
@@ -19,8 +23,16 @@ data class BackupFile(
     val watchEntries: List<BackupWatchEntry> = emptyList(),
     val watchlist: List<BackupSavedMovie> = emptyList(),
     val favorites: List<BackupSavedMovie> = emptyList(),
-    val collections: List<BackupCollection> = emptyList()
-)
+    val collections: List<BackupCollection> = emptyList(),
+    val shows: List<BackupShow> = emptyList(),
+    val showWatchlist: List<BackupSavedShow> = emptyList(),
+    val showFavorites: List<BackupSavedShow> = emptyList(),
+    val episodeWatches: List<BackupEpisodeWatch> = emptyList(),
+    val showNotes: List<BackupShowNote> = emptyList()
+) {
+    /** False for files made before shows existed: they must not wipe the shows on this device. */
+    val includesShows: Boolean get() = formatVersion >= 2
+}
 
 @Serializable
 data class BackupMovie(
@@ -66,5 +78,32 @@ data class BackupCollection(
     val name: String,
     val description: String? = null,
     val createdAt: Long,
-    val movies: List<BackupSavedMovie> = emptyList()
+    val movies: List<BackupSavedMovie> = emptyList(),
+    val shows: List<BackupSavedShow> = emptyList()
 )
+
+@Serializable
+data class BackupShow(
+    val tmdbId: Int,
+    val name: String,
+    val posterPath: String? = null,
+    val backdropPath: String? = null,
+    val firstAirDate: String? = null,
+    val voteAverage: Double = 0.0,
+    val genreIds: List<Int> = emptyList(),
+    val cachedAt: Long = 0,
+    val originalLanguage: String? = null,
+    val episodeRuntime: Int? = null,
+    val seasonCounts: String? = null,
+    val lastAiredSeason: Int? = null,
+    val lastAiredEpisode: Int? = null
+)
+
+@Serializable
+data class BackupSavedShow(val showId: Int, val addedAt: Long)
+
+@Serializable
+data class BackupEpisodeWatch(val showId: Int, val seasonNumber: Int, val episodeNumber: Int, val watchedAt: Long)
+
+@Serializable
+data class BackupShowNote(val showId: Int, val rating: Int? = null, val review: String? = null, val updatedAt: Long = 0)

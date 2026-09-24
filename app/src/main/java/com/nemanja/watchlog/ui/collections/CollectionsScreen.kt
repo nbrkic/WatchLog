@@ -108,6 +108,15 @@ fun CollectionsContent(
     }
 }
 
+/** "3 movies", "2 shows" or "3 movies · 2 shows", whichever the collection has. */
+@Composable
+private fun collectionContents(collection: Collection): String {
+    val movies = pluralStringResource(R.plurals.collections_movie_count, collection.movieCount, collection.movieCount)
+    if (collection.showCount == 0) return movies
+    val shows = pluralStringResource(R.plurals.collections_show_count, collection.showCount, collection.showCount)
+    return if (collection.movieCount == 0) shows else "$movies · $shows"
+}
+
 /** A dark elevated card with a thin light-blue edge on the left. */
 @Composable
 private fun CollectionCard(collection: Collection, onClick: () -> Unit) {
@@ -133,7 +142,7 @@ private fun CollectionCard(collection: Collection, onClick: () -> Unit) {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = pluralStringResource(R.plurals.collections_movie_count, collection.movieCount, collection.movieCount),
+                        text = collectionContents(collection),
                         style = MaterialTheme.typography.labelMedium,
                         color = c.primary,
                         modifier = Modifier.padding(top = 2.dp)

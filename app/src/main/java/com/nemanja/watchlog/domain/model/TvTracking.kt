@@ -24,7 +24,9 @@ data class TvLibraryItem(
     val watched: Set<EpisodeRef>,
     /** When an episode of this show was last marked, epoch millis. */
     val lastWatchedAt: Long,
-    val note: TvShowNote?
+    val note: TvShowNote?,
+    /** Typical episode length in minutes, when known; what watch time is measured with. */
+    val episodeRuntime: Int? = null
 ) {
     val progress: ShowProgress = computeProgress(structure, watched)
 }

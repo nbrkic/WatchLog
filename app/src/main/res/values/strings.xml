@@ -101,7 +101,7 @@
     <string name="settings_clear">Delete local data</string>
     <string name="settings_clear_confirm">Delete everything</string>
     <string name="settings_clear_failed">Deletion failed: %1$s</string>
-    <string name="settings_clear_message">This deletes your watched movies, ratings, reviews, watchlist, favorites and collections from this device. It can\'t be undone — export your data first if you want to keep it.</string>
+    <string name="settings_clear_message">This deletes your watched movies and shows, ratings, reviews, watchlist, favorites and collections from this device. It can\'t be undone — export your data first if you want to keep it.</string>
     <string name="settings_clear_subtitle">Removes everything from this device</string>
     <string name="settings_clear_title">Delete all data?</string>
     <string name="settings_cleared">Local data deleted.</string>
@@ -118,7 +118,7 @@
     <string name="settings_import_failed">Import failed, your data was not changed: %1$s</string>
     <string name="settings_import_message">The file contains:\n%1$s\n\nImporting REPLACES all your current data with the data from the file. This can\'t be undone.</string>
     <string name="settings_import_subtitle">Restore data from a WatchLog JSON file</string>
-    <string name="settings_import_summary">Watch entries: %1$d · Watchlist: %2$d · Favorites: %3$d · Collections: %4$d · Movies: %5$d</string>
+    <string name="settings_import_summary">Watch entries: %1$d · Watchlist: %2$d · Favorites: %3$d · Collections: %4$d · Movies: %5$d · Shows: %6$d · Episodes: %7$d</string>
     <string name="settings_imported">Data imported.</string>
     <string name="settings_internet">Internet</string>
     <string name="settings_key_missing">Missing</string>
@@ -228,7 +228,7 @@
     <string name="discover_no_filter_title">No matches</string>
     <string name="recs_no_data_title">Not enough data yet</string>
     <string name="collections_movies_empty_title">This collection is empty</string>
-    <string name="collections_movies_empty_message">Search above to add your first movie.</string>
+    <string name="collections_movies_empty_message">Search above to add your first movie or show.</string>
 
     <string name="watch_sheet_rating">Your rating</string>
 
@@ -310,6 +310,24 @@
     <string name="tv_filter_in_progress">In progress</string>
     <string name="tv_completed">Completed</string>
 
+    <string name="tv_set_watch_date">Set watch date</string>
+    <string name="tv_watched_on">Watched %1$s</string>
+
+    <string name="collections_search_shows_hint">Search shows to add…</string>
+
+    <string name="backup_saved_show_missing">The backup is damaged: a saved show is missing from the file.</string>
+    <string name="backup_collection_show_missing">The backup is damaged: a collection\'s show is missing from the file.</string>
+
+    <string name="tv_stats_empty">Once you\'ve watched a few episodes, statistics will show up here.</string>
+    <string name="tv_stats_started">Shows started</string>
+    <string name="tv_stats_completed">Shows completed</string>
+    <string name="tv_stats_episodes">Episodes watched</string>
+    <string name="tv_stats_per_year">Episodes per year</string>
+
+    <string name="reason_similar_favorite_shows">Similar to your favorite shows</string>
+    <string name="recs_no_data_shows">We don\'t know enough about your taste yet.\nWatch, rate or favorite at least 3 shows, then come back.</string>
+    <string name="home_recommended_shows">Recommended shows</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>
@@ -357,5 +375,9 @@
     <plurals name="tv_watched_count">
         <item quantity="one">%d episode watched</item>
         <item quantity="other">%d episodes watched</item>
+    </plurals>
+    <plurals name="collections_show_count">
+        <item quantity="one">%d show</item>
+        <item quantity="other">%d shows</item>
     </plurals>
 </resources>

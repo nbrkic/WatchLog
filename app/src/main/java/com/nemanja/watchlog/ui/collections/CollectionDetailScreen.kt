@@ -32,9 +32,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.TvShow
 import com.nemanja.watchlog.ui.common.ErrorState
+import com.nemanja.watchlog.ui.common.MediaKind
+import com.nemanja.watchlog.ui.common.MediaKindSwitch
 import com.nemanja.watchlog.ui.common.MovieListRow
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
+import com.nemanja.watchlog.ui.common.asListItem
 import com.nemanja.watchlog.ui.designsystem.WlDropdownMenu
 import com.nemanja.watchlog.ui.designsystem.WlEmptyState
 import com.nemanja.watchlog.ui.designsystem.WlIconButton
@@ -48,6 +52,7 @@ import com.nemanja.watchlog.ui.theme.wl
 fun CollectionDetailScreen(
     onBack: () -> Unit,
     onMovieClick: (Int) -> Unit,
+    onShowClick: (Int) -> Unit,
     viewModel: CollectionDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -56,6 +61,10 @@ fun CollectionDetailScreen(
 
     val collection = uiState.collection
     val addedMovieIds = remember(uiState.movies) { uiState.movies.mapTo(mutableSetOf()) { it.id } }
+    val addedShowIds = remember(uiState.shows) { uiState.shows.mapTo(mutableSetOf()) { it.id } }
+    // Show results are drawn by the movie row, so they are converted once and mapped back when one is added.
+    val showResultRows = remember(uiState.showResults) { uiState.showResults.map { it.asListItem() } }
+    val searchingShows = uiState.searchKind == MediaKind.SHOWS
 
     if (showRenameDialog && collection != null) {
         CollectionNameDialog(
@@ -112,42 +121,63 @@ fun CollectionDetailScreen(
         WlSearchField(
             value = uiState.searchQuery,
             onValueChange = viewModel::onSearchQueryChanged,
-            placeholder = stringResource(R.string.collections_search_hint),
-            modifier = Modifier.padding(start = WlDimens.screenPadding, end = WlDimens.screenPadding, bottom = 8.dp)
+            placeholder = stringResource(if (searchingShows) R.string.collections_search_shows_hint else R.string.collections_search_hint),
+            modifier = Modifier.padding(start = WlDimens.screenPadding, end = WlDimens.screenPadding, bottom = 4.dp)
         )
+        // What the search field adds: movies or shows. The collection below always lists both.
+        MediaKindSwitch(selected = uiState.searchKind, onSelect = viewModel::onSearchKindChanged)
 
         if (uiState.isSearchActive) {
-            SearchResultsContent(
-                isSearching = uiState.isSearching,
-                error = uiState.searchError,
-                onRetry = viewModel::retrySearch,
-                results = uiState.searchResults,
-                addedMovieIds = addedMovieIds,
-                onMovieClick = onMovieClick,
-                onAddMovie = viewModel::addMovie
-            )
+            if (searchingShows) {
+                SearchResultsContent(
+                    isSearching = uiState.isSearching,
+                    error = uiState.searchError,
+                    onRetry = viewModel::retrySearch,
+                    results = showResultRows,
+                    addedIds = addedShowIds,
+                    onItemClick = onShowClick,
+                    onAdd = { row -> uiState.showResults.firstOrNull { it.id == row.id }?.let(viewModel::addShow) }
+                )
+            } else {
+                SearchResultsContent(
+                    isSearching = uiState.isSearching,
+                    error = uiState.searchError,
+                    onRetry = viewModel::retrySearch,
+                    results = uiState.movieResults,
+                    addedIds = addedMovieIds,
+                    onItemClick = onMovieClick,
+                    onAdd = viewModel::addMovie
+                )
+            }
         } else {
-            CollectionMoviesContent(
+            CollectionItemsContent(
                 isLoading = uiState.isLoading,
                 movies = uiState.movies,
+                shows = uiState.shows,
                 onMovieClick = onMovieClick,
-                onRemoveMovie = viewModel::removeMovie
+                onShowClick = onShowClick,
+                onRemoveMovie = viewModel::removeMovie,
+                onRemoveShow = viewModel::removeShow
             )
         }
     }
 }
 
+/** Movies first, then shows; a small heading over each group, but only when both are there. */
 @Composable
-private fun CollectionMoviesContent(
+private fun CollectionItemsContent(
     isLoading: Boolean,
     movies: List<Movie>,
+    shows: List<TvShow>,
     onMovieClick: (Int) -> Unit,
-    onRemoveMovie: (Int) -> Unit
+    onShowClick: (Int) -> Unit,
+    onRemoveMovie: (Int) -> Unit,
+    onRemoveShow: (Int) -> Unit
 ) {
     when {
         isLoading -> MovieListSkeleton()
 
-        movies.isEmpty() -> {
+        movies.isEmpty() && shows.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 WlEmptyState(
                     icon = Icons.Outlined.Movie,
@@ -158,21 +188,24 @@ private fun CollectionMoviesContent(
         }
 
         else -> {
+            val showHeadings = movies.isNotEmpty() && shows.isNotEmpty()
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(movies, key = { it.id }) { movie ->
+                if (showHeadings) item(key = "movies-heading") { GroupHeading(stringResource(R.string.media_movies)) }
+                items(movies, key = { "movie-${it.id}" }) { movie ->
                     MovieListRow(
                         movie = movie,
                         onClick = { onMovieClick(movie.id) },
                         modifier = Modifier.animateItem(),
-                        trailingContent = {
-                            WlIconButton(
-                                icon = Icons.Outlined.Close,
-                                contentDescription = stringResource(R.string.collections_remove_movie),
-                                onClick = { onRemoveMovie(movie.id) },
-                                tint = MaterialTheme.wl.textMuted,
-                                filled = true
-                            )
-                        }
+                        trailingContent = { RemoveButton { onRemoveMovie(movie.id) } }
+                    )
+                }
+                if (showHeadings) item(key = "shows-heading") { GroupHeading(stringResource(R.string.media_shows)) }
+                items(shows, key = { "show-${it.id}" }) { show ->
+                    MovieListRow(
+                        movie = show.asListItem(),
+                        onClick = { onShowClick(show.id) },
+                        modifier = Modifier.animateItem(),
+                        trailingContent = { RemoveButton { onRemoveShow(show.id) } }
                     )
                 }
             }
@@ -181,14 +214,36 @@ private fun CollectionMoviesContent(
 }
 
 @Composable
+private fun GroupHeading(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.wl.textSecondary,
+        modifier = Modifier.padding(start = WlDimens.screenPadding, top = 12.dp, bottom = 4.dp)
+    )
+}
+
+@Composable
+private fun RemoveButton(onClick: () -> Unit) {
+    WlIconButton(
+        icon = Icons.Outlined.Close,
+        contentDescription = stringResource(R.string.collections_remove_movie),
+        onClick = onClick,
+        tint = MaterialTheme.wl.textMuted,
+        filled = true
+    )
+}
+
+/** Search results with a "+" per row. Shows arrive dressed as movies (see asListItem); ids are of the searched catalog. */
+@Composable
 private fun SearchResultsContent(
     isSearching: Boolean,
     error: ErrorKind?,
     onRetry: () -> Unit,
     results: List<Movie>,
-    addedMovieIds: Set<Int>,
-    onMovieClick: (Int) -> Unit,
-    onAddMovie: (Movie) -> Unit
+    addedIds: Set<Int>,
+    onItemClick: (Int) -> Unit,
+    onAdd: (Movie) -> Unit
 ) {
     when {
         isSearching && results.isEmpty() -> MovieListSkeleton()
@@ -207,11 +262,11 @@ private fun SearchResultsContent(
 
         else -> {
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                items(results, key = { it.id }) { movie ->
-                    val alreadyAdded = movie.id in addedMovieIds
+                items(results, key = { it.id }) { item ->
+                    val alreadyAdded = item.id in addedIds
                     MovieListRow(
-                        movie = movie,
-                        onClick = { onMovieClick(movie.id) },
+                        movie = item,
+                        onClick = { onItemClick(item.id) },
                         modifier = Modifier.animateItem(),
                         trailingContent = {
                             if (alreadyAdded) {
@@ -226,7 +281,7 @@ private fun SearchResultsContent(
                                 WlIconButton(
                                     icon = Icons.Outlined.Add,
                                     contentDescription = stringResource(R.string.collections_add_movie),
-                                    onClick = { onAddMovie(movie) },
+                                    onClick = { onAdd(item) },
                                     tint = MaterialTheme.wl.primary,
                                     filled = true
                                 )

@@ -81,9 +81,9 @@ class TvProgressRepositoryImpl @Inject constructor(
     private val watchlistDao: TvWatchlistDao
 ) : TvProgressRepository {
 
-    override fun observeWatchedEpisodes(showId: Int): Flow<Set<EpisodeRef>> =
+    override fun observeWatchedEpisodes(showId: Int): Flow<Map<EpisodeRef, Long>> =
         progressDao.observeForShow(showId).map { rows ->
-            rows.mapTo(HashSet()) { EpisodeRef(it.seasonNumber, it.episodeNumber) }
+            rows.associate { EpisodeRef(it.seasonNumber, it.episodeNumber) to it.watchedAt }
         }
 
     override fun observeLibrary(): Flow<List<TvLibraryItem>> =
@@ -97,7 +97,8 @@ class TvProgressRepositoryImpl @Inject constructor(
                     structure = show.structure(),
                     watched = rows.mapTo(HashSet()) { EpisodeRef(it.seasonNumber, it.episodeNumber) },
                     lastWatchedAt = rows.maxOfOrNull { it.watchedAt } ?: 0L,
-                    note = notesByShow[show.tmdbId]?.let { TvShowNote(it.rating, it.review) }
+                    note = notesByShow[show.tmdbId]?.let { TvShowNote(it.rating, it.review) },
+                    episodeRuntime = show.episodeRuntime
                 )
             }.sortedByDescending { it.lastWatchedAt }
         }
@@ -124,6 +125,14 @@ class TvProgressRepositoryImpl @Inject constructor(
             } else {
                 episodes.forEach { progressDao.delete(details.id, it.season, it.episode) }
             }
+        }
+    }
+
+    override suspend fun setEpisodeWatchedAt(details: TvShowDetails, episode: EpisodeRef, watchedAt: Long) {
+        database.withTransaction {
+            showDao.upsert(details.toEntity())
+            progressDao.upsert(TvEpisodeWatchEntity(details.id, episode.season, episode.episode, watchedAt))
+            watchlistDao.deleteByShowId(details.id)
         }
     }
 

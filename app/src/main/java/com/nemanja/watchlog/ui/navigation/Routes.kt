@@ -19,8 +19,9 @@ object LibraryRoute
 object ProfileRoute
 
 // Pushed on top of a tab
+/** [kind] is a MediaKind name: which side of the switch the screen opens on. */
 @Serializable
-object RecommendationsRoute
+data class RecommendationsRoute(val kind: String = "MOVIES")
 
 @Serializable
 object SettingsRoute

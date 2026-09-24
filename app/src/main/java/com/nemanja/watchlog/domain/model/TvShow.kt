@@ -16,6 +16,26 @@ data class TvShow(
     val originalLanguage: String? = null
 )
 
+/**
+ * A show in the shape movie-oriented code expects (lists, the recommendation scorer): its name as the title and
+ * its first air date as the release date. The id stays the show's id - a caller that mixes the two kinds in one
+ * place must keep them apart itself.
+ */
+fun TvShow.asMovie(): Movie = Movie(
+    id = id,
+    title = name,
+    originalTitle = originalName,
+    overview = overview,
+    posterPath = posterPath,
+    backdropPath = backdropPath,
+    releaseDate = firstAirDate,
+    voteAverage = voteAverage,
+    voteCount = voteCount,
+    genreIds = genreIds,
+    popularity = popularity,
+    originalLanguage = originalLanguage
+)
+
 /** A regular season (specials, season 0, are left out: they are not part of "watching the show"). */
 data class TvSeason(
     val number: Int,
