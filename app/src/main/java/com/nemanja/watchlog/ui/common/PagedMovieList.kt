@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.parseReleaseDate
+import com.nemanja.watchlog.ui.designsystem.WlEmptyState
 
 /**
  * A list of movies that asks for the next page when the user gets near the end, with loading, error and
@@ -35,6 +38,7 @@ fun PagedMovieList(
     hasLoaded: Boolean,
     error: ErrorKind?,
     emptyText: String,
+    emptyMessage: String? = null,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onMovieClick: (Int) -> Unit,
@@ -67,7 +71,7 @@ fun PagedMovieList(
 
         hasLoaded && movies.isEmpty() && !isLoading -> {
             Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(text = emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WlEmptyState(icon = Icons.Outlined.SearchOff, title = emptyText, message = emptyMessage)
             }
         }
 

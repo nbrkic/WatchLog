@@ -7,15 +7,20 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,32 +30,26 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CheckCircleOutline
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -62,12 +61,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -85,12 +90,19 @@ import com.nemanja.watchlog.ui.common.DetailsSkeleton
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MoviePosterCard
 import com.nemanja.watchlog.ui.common.MoviePosterImage
+import com.nemanja.watchlog.ui.common.SectionHeader
 import com.nemanja.watchlog.ui.common.TmdbImageSize
 import com.nemanja.watchlog.ui.common.formatMillis
 import com.nemanja.watchlog.ui.common.formatWatchMinutes
 import com.nemanja.watchlog.ui.common.rememberCrossfadeRequest
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
+import com.nemanja.watchlog.ui.designsystem.WlIconButton
+import com.nemanja.watchlog.ui.designsystem.WlSnackbarHost
+import com.nemanja.watchlog.ui.designsystem.WlTonalButton
+import com.nemanja.watchlog.ui.theme.WlDimens
+import com.nemanja.watchlog.ui.theme.WlShapes
+import com.nemanja.watchlog.ui.theme.wl
 import com.nemanja.watchlog.ui.watched.WatchEntrySheet
 import java.util.Locale
 
@@ -145,42 +157,45 @@ fun MovieDetailsScreen(
         )
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { _ ->
-        Box(modifier = Modifier.fillMaxSize()) {
-            when {
-                uiState.isLoading -> DetailsSkeleton()
+    Box(modifier = Modifier.fillMaxSize()) {
+        when {
+            uiState.isLoading -> DetailsSkeleton()
 
-                uiState.error != null -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        ErrorState(kind = uiState.error ?: ErrorKind.UNKNOWN, onRetry = viewModel::load)
-                    }
-                }
-
-                uiState.details != null -> {
-                    MovieDetailsContent(
-                        details = uiState.details!!,
-                        isInWatchlist = uiState.isInWatchlist,
-                        isFavorite = uiState.isFavorite,
-                        onMovieClick = onMovieClick,
-                        onToggleWatchlist = viewModel::toggleWatchlist,
-                        onToggleFavorite = viewModel::toggleFavorite,
-                        onMarkWatched = { showLogSheet = true },
-                        watches = uiState.watches,
-                        onEditWatch = { editingWatch = it }
-                    )
+            uiState.error != null -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    ErrorState(kind = uiState.error ?: ErrorKind.UNKNOWN, onRetry = viewModel::load)
                 }
             }
 
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .statusBarsPadding()
-                    .padding(8.dp)
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.4f), shape = CircleShape)
-            ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back), tint = MaterialTheme.colorScheme.onPrimary)
+            uiState.details != null -> {
+                MovieDetailsContent(
+                    details = uiState.details!!,
+                    isInWatchlist = uiState.isInWatchlist,
+                    isFavorite = uiState.isFavorite,
+                    onMovieClick = onMovieClick,
+                    onToggleWatchlist = viewModel::toggleWatchlist,
+                    onToggleFavorite = viewModel::toggleFavorite,
+                    onMarkWatched = { showLogSheet = true },
+                    watches = uiState.watches,
+                    onEditWatch = { editingWatch = it }
+                )
             }
         }
+
+        WlIconButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = stringResource(R.string.common_back),
+            onClick = onBack,
+            tint = MaterialTheme.wl.textPrimary,
+            filled = true,
+            modifier = Modifier.statusBarsPadding().padding(WlDimens.screenPadding)
+        )
+
+        WlSnackbarHost(
+            hostState = snackbarHostState,
+            icon = Icons.Outlined.CheckCircle,
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+        )
     }
 }
 
@@ -197,8 +212,10 @@ private fun MovieDetailsContent(
     onEditWatch: (WatchedEntry) -> Unit
 ) {
     val context = LocalContext.current
+    val c = MaterialTheme.wl
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // Hero: the backdrop with a scrim that darkens the top (for the back button) and melts into the background at the bottom.
         Box {
             AsyncImage(
                 model = rememberCrossfadeRequest(tmdbImageUrl(details.backdropPath, TmdbImageSize.BACKDROP)),
@@ -207,205 +224,226 @@ private fun MovieDetailsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .background(c.surface2)
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.35f),
+                            0.4f to Color.Transparent,
+                            1f to c.background
+                        )
+                    )
             )
         }
 
         val releaseDate = parseReleaseDate(details.releaseDate)
         val unreleased = isUnreleased(releaseDate)
 
-        Row(modifier = Modifier.padding(horizontal = 16.dp).offset(y = (-48).dp)) {
+        Row(modifier = Modifier.padding(horizontal = WlDimens.screenPadding).offset(y = (-48).dp)) {
             MoviePosterImage(
                 posterPath = details.posterPath,
                 contentDescription = details.title,
                 size = TmdbImageSize.POSTER_LARGE,
-                modifier = Modifier.width(120.dp)
+                modifier = Modifier.width(120.dp).shadow(elevation = 6.dp, shape = WlShapes.poster, clip = false)
             )
             Spacer(modifier = Modifier.width(16.dp))
             // The row is pulled up 48dp over the backdrop, so 48dp puts the title exactly on the backdrop's
             // bottom edge; the extra 48dp puts it well below the image, level with the middle of the poster.
             // A film that isn't out yet has an extra release-date line under the title, so it sits 24dp higher.
             Column(modifier = Modifier.padding(top = if (unreleased) 72.dp else 96.dp)) {
-                Text(details.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = details.title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.textPrimary
+                )
                 if (details.originalTitle.isNotBlank() && details.originalTitle != details.title) {
                     Text(
-                        details.originalTitle,
+                        text = details.originalTitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = c.textMuted,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
                 val dateFormatter = rememberDateFormatter()
                 // For a film that isn't out yet the exact day matters more than the year: it gets its own line.
                 val year = if (unreleased) "" else details.releaseDate?.take(4).orEmpty()
-                val runtimeText = details.runtime?.let { "${it / 60}h ${it % 60}min" }.orEmpty()
-                Text(
-                    listOf(year, runtimeText).filter { it.isNotBlank() }.joinToString("  •  "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val runtimeText = details.runtime?.let { "${it / 60}h ${it % 60}m" }.orEmpty()
+                val genres = details.genres.take(2).joinToString(", ") { it.name }
+                val meta = listOf(year, runtimeText, genres).filter { it.isNotBlank() }.joinToString("  •  ")
+                if (meta.isNotBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.textSecondary,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
                 if (unreleased && releaseDate != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                         Icon(
-                            Icons.Filled.CalendarMonth,
+                            Icons.Outlined.CalendarMonth,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = c.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.details_releases_on, dateFormatter.format(releaseDate)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.primary
                         )
                     }
                 }
             }
         }
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp).offset(y = (-32).dp)) {
+        Column(modifier = Modifier.padding(horizontal = WlDimens.screenPadding).offset(y = (-32).dp)) {
             if (details.tagline != null) {
                 Text(
-                    "“${details.tagline}”",
+                    text = "“${details.tagline}”",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontStyle = FontStyle.Italic,
+                    color = c.textMuted
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
 
+            // TMDB's rating, in the accent blue; the user's own rating further down uses a different blue on purpose.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Spacer(modifier = Modifier.width(4.dp))
+                Icon(Icons.Filled.Star, contentDescription = null, tint = c.primary, modifier = Modifier.size(22.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "TMDB ${String.format(Locale.US, "%.1f", details.voteAverage)}/10",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    text = String.format(Locale.US, "%.1f", details.voteAverage),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.primary
                 )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text(
-                    text = pluralStringResource(R.plurals.details_votes, details.voteCount, details.voteCount),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Text("TMDB", style = MaterialTheme.typography.labelMedium, color = c.textSecondary)
+                    Text(
+                        text = pluralStringResource(R.plurals.details_votes, details.voteCount, details.voteCount),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.textMuted
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isInWatchlist) {
-                    Button(onClick = onToggleWatchlist) {
-                        Icon(Icons.Filled.Bookmark, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.details_in_watchlist))
-                    }
-                } else {
-                    OutlinedButton(onClick = onToggleWatchlist) {
-                        Icon(Icons.Filled.BookmarkBorder, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(stringResource(R.string.details_add_watchlist))
-                    }
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                ActionTile(
+                    selected = isInWatchlist,
+                    onClick = onToggleWatchlist,
+                    label = stringResource(R.string.watchlist_title),
+                    description = stringResource(if (isInWatchlist) R.string.details_in_watchlist else R.string.details_add_watchlist),
+                    selectedContainer = c.primaryContainer,
+                    selectedContent = c.primary,
+                    modifier = Modifier.weight(1f)
+                ) { tint ->
+                    Icon(if (isInWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
                 }
                 // Nobody has watched a film that hasn't been released yet.
                 if (!unreleased) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    // Filled once the movie has been watched, like the watchlist button; tapping it logs another watch.
-                    if (watches.isNotEmpty()) {
-                        Button(onClick = onMarkWatched) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.watched_title))
-                        }
-                    } else {
-                        OutlinedButton(onClick = onMarkWatched) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.watched_title))
-                        }
+                    ActionTile(
+                        selected = watches.isNotEmpty(),
+                        onClick = onMarkWatched,
+                        label = stringResource(R.string.watched_title),
+                        description = stringResource(R.string.watched_title),
+                        selectedContainer = c.primaryContainer,
+                        selectedContent = c.primary,
+                        modifier = Modifier.weight(1f)
+                    ) { tint ->
+                        Icon(if (watches.isNotEmpty()) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircleOutline, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
                     }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                IconButton(onClick = onToggleFavorite) {
-                    HeartIcon(isFavorite)
-                }
+                ActionTile(
+                    selected = isFavorite,
+                    onClick = onToggleFavorite,
+                    label = stringResource(R.string.details_favorite),
+                    description = stringResource(if (isFavorite) R.string.favorites_remove else R.string.details_add_favorite),
+                    selectedContainer = c.offlineContainer,
+                    selectedContent = c.error,
+                    modifier = Modifier.weight(1f)
+                ) { tint -> HeartIcon(isFavorite, tint) }
             }
 
             if (watches.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(WlDimens.sectionGap))
                 Text(
-                    stringResource(R.string.details_your_watches),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    text = stringResource(R.string.details_your_watches),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.textPrimary
                 )
                 watches.forEach { entry -> WatchEntryCard(entry = entry, onClick = { onEditWatch(entry) }) }
             }
 
-            if (details.genres.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                LazyRow {
-                    items(details.genres, key = { it.id }) { genre ->
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(genre.name) },
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                    }
-                }
-            }
-
             if (details.trailerKey != null) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = {
+                Spacer(modifier = Modifier.height(24.dp))
+                WlTonalButton(onClick = {
                     val intent = Intent(
                         Intent.ACTION_VIEW,
                         Uri.parse("https://www.youtube.com/watch?v=${details.trailerKey}")
                     )
                     context.startActivity(intent)
                 }) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Icon(Icons.Outlined.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(stringResource(R.string.details_trailer))
                 }
             }
 
             if (details.overview.isNotBlank()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(stringResource(R.string.details_overview), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(details.overview, style = MaterialTheme.typography.bodyMedium)
+                DetailSection(stringResource(R.string.details_overview)) {
+                    Text(details.overview, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
+                }
             }
 
             if (details.directors.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(stringResource(R.string.details_director), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(details.directors.joinToString(", ") { it.name }, style = MaterialTheme.typography.bodyMedium)
+                DetailSection(stringResource(R.string.details_director)) {
+                    Text(
+                        details.directors.joinToString(", ") { it.name },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = c.textSecondary
+                    )
+                }
             }
 
             if (details.cast.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(stringResource(R.string.details_cast), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(8.dp))
-                LazyRow {
-                    items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast) }
+                DetailSection(stringResource(R.string.details_cast)) {
+                    LazyRow {
+                        items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast) }
+                    }
                 }
             }
 
             if (details.productionCompanies.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(stringResource(R.string.details_production), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(details.productionCompanies.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
+                DetailSection(stringResource(R.string.details_production)) {
+                    Text(
+                        details.productionCompanies.joinToString(", "),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = c.textSecondary
+                    )
+                }
             }
 
             if (details.similarMovies.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(20.dp))
-                Text(stringResource(R.string.details_similar), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(WlDimens.sectionGap))
+                Text(
+                    text = stringResource(R.string.details_similar),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = c.textPrimary
+                )
+                Spacer(modifier = Modifier.height(WlDimens.titleGap))
             }
         }
 
         if (details.similarMovies.isNotEmpty()) {
-            LazyRow(modifier = Modifier.padding(start = 16.dp, bottom = 24.dp)) {
+            LazyRow(
+                modifier = Modifier.offset(y = (-32).dp),
+                contentPadding = PaddingValues(start = WlDimens.screenPadding, end = WlDimens.screenPadding)
+            ) {
                 items(details.similarMovies, key = { it.id }) { movie ->
                     MoviePosterCard(
                         movie = movie,
@@ -414,13 +452,65 @@ private fun MovieDetailsContent(
                     )
                 }
             }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/** A heading and its content, separated from the previous section by whitespace rather than a card. */
+@Composable
+private fun DetailSection(title: String, content: @Composable () -> Unit) {
+    Spacer(modifier = Modifier.height(WlDimens.sectionGap))
+    Text(text = title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.wl.textPrimary)
+    Spacer(modifier = Modifier.height(WlDimens.titleGap))
+    content()
+}
+
+/** One of the three compact toggles under the rating: quiet when off, tinted container and content when on. */
+@Composable
+private fun ActionTile(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    description: String,
+    selectedContainer: Color,
+    selectedContent: Color,
+    modifier: Modifier = Modifier,
+    icon: @Composable (Color) -> Unit
+) {
+    val c = MaterialTheme.wl
+    val container by animateColorAsState(if (selected) selectedContainer else c.surface2, tween(180), label = "tileContainer")
+    val content by animateColorAsState(if (selected) selectedContent else c.textSecondary, tween(180), label = "tileContent")
+    Surface(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .semantics { contentDescription = description; this.selected = selected },
+        shape = WlShapes.input,
+        color = container,
+        border = BorderStroke(1.dp, if (selected) content.copy(alpha = 0.35f) else c.border),
+        onClick = onClick
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            icon(content)
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
 /** The heart pops when the movie becomes a favorite (not when the screen opens on one that already is). */
 @Composable
-private fun HeartIcon(isFavorite: Boolean) {
+private fun HeartIcon(isFavorite: Boolean, tint: Color) {
     val scale = remember { Animatable(1f) }
     var wasFavorite by remember { mutableStateOf(isFavorite) }
     LaunchedEffect(isFavorite) {
@@ -430,92 +520,96 @@ private fun HeartIcon(isFavorite: Boolean) {
         }
         wasFavorite = isFavorite
     }
-    val tint by animateColorAsState(
-        if (isFavorite) MaterialTheme.colorScheme.error else LocalContentColor.current,
-        label = "heartTint"
-    )
     Icon(
-        if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-        contentDescription = stringResource(if (isFavorite) R.string.favorites_remove else R.string.details_add_favorite),
+        if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+        contentDescription = null,
         tint = tint,
-        modifier = Modifier.scale(scale.value)
+        modifier = Modifier.size(20.dp).scale(scale.value)
     )
 }
 
-/** The user's own record of one watch; the star is tinted differently from the TMDB rating above on purpose. */
+/** The user's own record of one watch, on an elevated surface; its rating has its own blue, distinct from TMDB's. */
 @Composable
 private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
     val dateFormatter = rememberDateFormatter()
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            .clickable(onClick = onClick)
-            .padding(12.dp)
+    val c = MaterialTheme.wl
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        shape = WlShapes.card,
+        color = c.surface2,
+        border = BorderStroke(1.dp, c.border)
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = dateFormatter.formatMillis(entry.watchedAt),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
-                entry.session?.durationMinutes?.let { minutes ->
+        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "  \u2022  ${formatWatchMinutes(minutes)}",
+                        text = dateFormatter.formatMillis(entry.watchedAt),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.textPrimary
+                    )
+                    entry.session?.durationMinutes?.let { minutes ->
+                        Text(
+                            text = "  •  ${formatWatchMinutes(minutes)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textMuted
+                        )
+                    }
+                }
+                if (entry.rating != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "${entry.rating} / 10",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = c.personalRating
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.watch_sheet_rating),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.textMuted
+                        )
+                    }
+                }
+                entry.review?.takeIf { it.isNotBlank() }?.let { review ->
+                    Text(
+                        text = review,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.textSecondary,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                entry.notes?.takeIf { it.isNotBlank() }?.let { notes ->
+                    Text(
+                        text = notes,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        fontStyle = FontStyle.Italic,
+                        color = c.textMuted,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                 }
             }
-            if (entry.rating != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                    Icon(
-                        Icons.Filled.Star,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("${entry.rating}/10", style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            entry.review?.takeIf { it.isNotBlank() }?.let { review ->
-                Text(
-                    text = review,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
-            entry.notes?.takeIf { it.isNotBlank() }?.let { notes ->
-                Text(
-                    text = notes,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
+            Icon(
+                Icons.Outlined.EditNote,
+                contentDescription = stringResource(R.string.details_edit_watch),
+                tint = c.textMuted,
+                modifier = Modifier.padding(start = 8.dp).size(22.dp)
+            )
         }
-        Icon(
-            Icons.Filled.Edit,
-            contentDescription = stringResource(R.string.details_edit_watch),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
 @Composable
 private fun CastMemberItem(cast: CastMember) {
+    val c = MaterialTheme.wl
     Column(
-        modifier = Modifier.width(80.dp).padding(end = 12.dp),
+        modifier = Modifier.width(84.dp).padding(end = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AsyncImage(
@@ -524,22 +618,24 @@ private fun CastMemberItem(cast: CastMember) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(64.dp)
-                .clip(RoundedCornerShape(50))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clip(CircleShape)
+                .background(c.surface2)
         )
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             cast.name,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
+            color = c.textPrimary,
             maxLines = 2,
             textAlign = TextAlign.Center
         )
         if (cast.character != null) {
             Text(
                 cast.character,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                color = c.textMuted,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )
         }

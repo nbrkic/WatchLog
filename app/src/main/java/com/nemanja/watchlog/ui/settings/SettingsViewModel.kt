@@ -33,7 +33,7 @@ import java.io.IOException
 import javax.inject.Inject
 
 data class SettingsUiState(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val isOnline: Boolean = false,
     val hasApiToken: Boolean = false,

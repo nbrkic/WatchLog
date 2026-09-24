@@ -1,28 +1,20 @@
 package com.nemanja.watchlog.ui.watchlist
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,19 +24,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchlistItem
 import com.nemanja.watchlog.ui.common.MovieListRow
+import com.nemanja.watchlog.ui.common.MovieListSkeleton
+import androidx.compose.material3.Text
+import com.nemanja.watchlog.ui.designsystem.WlDropdownMenu
+import com.nemanja.watchlog.ui.designsystem.WlEmptyState
+import com.nemanja.watchlog.ui.designsystem.WlFilterChip
+import com.nemanja.watchlog.ui.designsystem.WlIconButton
+import com.nemanja.watchlog.ui.designsystem.WlMenuItem
+import com.nemanja.watchlog.ui.designsystem.WlTopBar
+import com.nemanja.watchlog.ui.theme.wl
 import com.nemanja.watchlog.ui.watched.WatchEntrySheet
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WatchlistScreen(
     onMovieClick: (Int) -> Unit,
+    onExplore: () -> Unit,
     viewModel: WatchlistViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -64,86 +64,87 @@ fun WatchlistScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.watchlist_title)) },
-                actions = {
-                    Box {
-                        IconButton(onClick = { sortMenuExpanded = true }) {
-                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
-                        }
-                        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.watchlist_sort_date_added)) },
-                                onClick = { viewModel.setSortOrder(WatchlistSortOrder.DATE_ADDED); sortMenuExpanded = false }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.discover_sort_release_date)) },
-                                onClick = { viewModel.setSortOrder(WatchlistSortOrder.RELEASE_DATE); sortMenuExpanded = false }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.common_rating)) },
-                                onClick = { viewModel.setSortOrder(WatchlistSortOrder.RATING); sortMenuExpanded = false }
-                            )
-                        }
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (uiState.availableGenres.isNotEmpty()) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-                ) {
-                    item {
-                        FilterChip(
-                            selected = uiState.selectedGenreId == null,
-                            onClick = { viewModel.setGenreFilter(null) },
-                            label = { Text(stringResource(R.string.common_all)) },
-                            modifier = Modifier.padding(horizontal = 4.dp)
+    Column(modifier = Modifier.fillMaxSize()) {
+        WlTopBar(
+            title = stringResource(R.string.watchlist_title),
+            actions = {
+                Box {
+                    WlIconButton(
+                        icon = Icons.AutoMirrored.Outlined.Sort,
+                        contentDescription = stringResource(R.string.common_sort),
+                        onClick = { sortMenuExpanded = true },
+                        tint = MaterialTheme.wl.textPrimary,
+                        filled = true
+                    )
+                    WlDropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                        WlMenuItem(
+                            text = stringResource(R.string.watchlist_sort_date_added),
+                            selected = uiState.sortOrder == WatchlistSortOrder.DATE_ADDED,
+                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.DATE_ADDED); sortMenuExpanded = false }
                         )
-                    }
-                    items(uiState.availableGenres, key = { it.first }) { (id, name) ->
-                        FilterChip(
-                            selected = uiState.selectedGenreId == id,
-                            onClick = { viewModel.setGenreFilter(if (uiState.selectedGenreId == id) null else id) },
-                            label = { Text(name) },
-                            modifier = Modifier.padding(horizontal = 4.dp)
+                        WlMenuItem(
+                            text = stringResource(R.string.discover_sort_release_date),
+                            selected = uiState.sortOrder == WatchlistSortOrder.RELEASE_DATE,
+                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.RELEASE_DATE); sortMenuExpanded = false }
+                        )
+                        WlMenuItem(
+                            text = stringResource(R.string.common_rating),
+                            selected = uiState.sortOrder == WatchlistSortOrder.RATING,
+                            onClick = { viewModel.setSortOrder(WatchlistSortOrder.RATING); sortMenuExpanded = false }
                         )
                     }
                 }
             }
+        )
 
-            when {
-                uiState.isLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
+        if (uiState.availableGenres.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 8.dp)
+            ) {
+                item {
+                    WlFilterChip(
+                        selected = uiState.selectedGenreId == null,
+                        onClick = { viewModel.setGenreFilter(null) },
+                        label = stringResource(R.string.common_all)
+                    )
                 }
+                items(uiState.availableGenres, key = { it.first }) { (id, name) ->
+                    WlFilterChip(
+                        selected = uiState.selectedGenreId == id,
+                        onClick = { viewModel.setGenreFilter(if (uiState.selectedGenreId == id) null else id) },
+                        label = name
+                    )
+                }
+            }
+        }
 
-                uiState.items.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.watchlist_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+        when {
+            uiState.isLoading -> MovieListSkeleton()
+
+            uiState.items.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    WlEmptyState(
+                        icon = Icons.Outlined.BookmarkBorder,
+                        title = stringResource(R.string.watchlist_empty_title),
+                        message = stringResource(R.string.watchlist_empty_message),
+                        actionLabel = stringResource(R.string.common_explore),
+                        onAction = onExplore
+                    )
+                }
+            }
+
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                    items(uiState.items, key = { it.movie.id }) { item ->
+                        WatchlistRow(
+                            item = item,
+                            onClick = { onMovieClick(item.movie.id) },
+                            onMarkWatched = { loggingItem = item },
+                            onRemove = { viewModel.remove(item.movie.id) },
+                            modifier = Modifier.animateItem()
                         )
-                    }
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(uiState.items, key = { it.movie.id }) { item ->
-                            WatchlistRow(
-                                item = item,
-                                onClick = { onMovieClick(item.movie.id) },
-                                onMarkWatched = { loggingItem = item },
-                                onRemove = { viewModel.remove(item.movie.id) },
-                                modifier = Modifier.animateItem()
-                            )
-                        }
                     }
                 }
             }
@@ -164,21 +165,22 @@ private fun WatchlistRow(
         onClick = onClick,
         modifier = modifier,
         trailingContent = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                IconButton(onClick = onMarkWatched) {
-                    Icon(
-                        Icons.Filled.CheckCircle,
-                        contentDescription = stringResource(R.string.watchlist_mark_watched),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-                IconButton(onClick = onRemove) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.common_remove),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+            // Compact actions instead of big buttons: mark as watched (accent) and remove (muted).
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                WlIconButton(
+                    icon = Icons.Outlined.CheckCircle,
+                    contentDescription = stringResource(R.string.watchlist_mark_watched),
+                    onClick = onMarkWatched,
+                    tint = MaterialTheme.wl.primary,
+                    filled = true
+                )
+                WlIconButton(
+                    icon = Icons.Outlined.Close,
+                    contentDescription = stringResource(R.string.common_remove),
+                    onClick = onRemove,
+                    tint = MaterialTheme.wl.textMuted,
+                    filled = true
+                )
             }
         }
     )

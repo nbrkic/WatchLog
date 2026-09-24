@@ -17,8 +17,6 @@
     <string name="collections_delete">Delete collection</string>
     <string name="collections_description_label">Description (optional)</string>
     <string name="collections_edit">Edit collection</string>
-    <string name="collections_empty">No collections yet.\nCreate your first one (e.g. \"Marvel\" or \"To rewatch\").</string>
-    <string name="collections_movies_empty">No movies in this collection.\nSearch above to add your first one.</string>
     <string name="collections_name_label">Name</string>
     <string name="collections_new">New collection</string>
     <string name="collections_remove_movie">Remove from collection</string>
@@ -61,7 +59,6 @@
     <string name="discover_min_rating">Minimum TMDB rating: %1$d+</string>
     <string name="discover_min_rating_any">Minimum TMDB rating: any</string>
     <string name="discover_no_filter_results">No movie matches these filters.</string>
-    <string name="discover_no_results_for">No results for \"%1$s\"</string>
     <string name="discover_release_year">Release year</string>
     <string name="discover_runtime">Runtime</string>
     <string name="discover_runtime_any">Any</string>
@@ -74,7 +71,6 @@
     <string name="discover_sort_rating">Rating</string>
     <string name="discover_sort_release_date">Release date</string>
     <string name="discover_year_hint">e.g. 1999</string>
-    <string name="favorites_empty">No favorite movies.\nAdd them from a movie\'s detail screen.</string>
     <string name="favorites_remove">Remove from favorites</string>
     <string name="favorites_title">Favorites</string>
     <string name="favorites_top_genres">Favorite genres</string>
@@ -116,7 +112,6 @@
     <string name="settings_export_subtitle">Save all your data to a JSON file</string>
     <string name="settings_exported">Data exported.</string>
     <string name="settings_file_error">couldn\'t access the file</string>
-    <string name="settings_follow_system">Follow system</string>
     <string name="settings_import">Import data</string>
     <string name="settings_import_confirm">Replace data</string>
     <string name="settings_import_dialog_title">Import data</string>
@@ -148,7 +143,6 @@
     <string name="stats_empty">Once you\'ve watched a few movies, statistics will show up here.</string>
     <string name="stats_genres">Genres</string>
     <string name="stats_ratings">Ratings</string>
-    <string name="stats_top_rated">Highest rated: %1$s (%2$d/10)</string>
     <string name="stats_watch_time">Watch time</string>
     <string name="watch_sheet_clear_times">Clear times</string>
     <string name="watch_sheet_date">Watched on</string>
@@ -162,7 +156,6 @@
     <string name="watch_sheet_title_new">Mark as watched</string>
     <string name="watched_delete_entry">Delete entry</string>
     <string name="watched_edit_entry">Edit rating/review</string>
-    <string name="watched_empty">No watched movies yet.</string>
     <string name="watched_filter_year">Year</string>
     <string name="watched_newest">Newest</string>
     <string name="watched_no_rating">No rating</string>
@@ -171,8 +164,6 @@
     <string name="watched_search_hint">Search watched…</string>
     <string name="watched_times">Watched %1$dx</string>
     <string name="watched_title">Watched</string>
-    <string name="watched_your_rating">Your rating: %1$d/10</string>
-    <string name="watchlist_empty">Your watchlist is empty.\nAdd movies from a movie\'s detail screen.</string>
     <string name="watchlist_mark_watched">Mark as watched</string>
     <string name="watchlist_sort_date_added">Date added</string>
     <string name="watchlist_title">Watchlist</string>
@@ -199,7 +190,7 @@
     <string name="error_not_found">This movie could not be found.</string>
     <string name="error_unauthorized">The TMDB access key is missing or not valid.</string>
     <string name="error_unknown">Something went wrong. Try again.</string>
-    <string name="offline_banner">You\'re offline. Your saved data is still available.</string>
+    <string name="offline_banner">You\'re offline</string>
 
     <string name="cat_trending">Trending</string>
     <string name="cat_today">Today</string>
@@ -211,7 +202,6 @@
 
     <string name="stats_rating_trend">Average rating over time</string>
     <string name="stats_per_year">Movies per year</string>
-    <string name="stats_lowest_rated">Lowest rated: %1$s (%2$d/10)</string>
 
     <string name="common_loading">Loading…</string>
 
@@ -220,13 +210,44 @@
     <string name="discover_status_upcoming">Coming soon</string>
     <string name="watch_notes_label">Notes (optional)</string>
 
+    <string name="error_title">Something went wrong</string>
+    <string name="home_welcome">Welcome back</string>
+    <string name="home_prompt">What are you watching?</string>
+    <string name="watchlist_empty_title">Your watchlist is empty</string>
+    <string name="watchlist_empty_message">Save movies here to watch later.</string>
+    <string name="common_explore">Explore movies</string>
+    <string name="watched_empty_title">No watched movies yet</string>
+    <string name="watched_empty_message">Movies you log will show up here.</string>
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_message">Tap the heart on a movie to keep it here.</string>
+    <string name="collections_empty_title">No collections yet</string>
+    <string name="collections_empty_message">Group movies into your own shelves, like \"Marvel\" or \"To rewatch\".</string>
+
+    <string name="discover_no_results_title">No results</string>
+    <string name="discover_no_results_message">We couldn\'t find anything for \"%1$s\".</string>
+    <string name="discover_no_filter_title">No matches</string>
+    <string name="recs_no_data_title">Not enough data yet</string>
+    <string name="collections_movies_empty_title">This collection is empty</string>
+    <string name="collections_movies_empty_message">Search above to add your first movie.</string>
+
+    <string name="watch_sheet_rating">Your rating</string>
+
+    <string name="details_favorite">Favorite</string>
+
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_highest_label">Highest rated</string>
+    <string name="stats_lowest_label">Lowest rated</string>
+
+    <string name="settings_system">System</string>
+    <string name="settings_theme">Theme</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>
     </plurals>
     <plurals name="details_votes">
-        <item quantity="one">(%d vote)</item>
-        <item quantity="other">(%d votes)</item>
+        <item quantity="one">%,d vote</item>
+        <item quantity="other">%,d votes</item>
     </plurals>
     <plurals name="home_movies_watched" tools:ignore="ImpliedQuantity">
         <item quantity="one">movie watched</item>

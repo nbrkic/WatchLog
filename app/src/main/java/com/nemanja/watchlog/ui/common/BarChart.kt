@@ -22,13 +22,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.ui.theme.wl
 
-/** Vertical bars for a short, ordered category axis (ratings 1-10, decades, months). */
+/** Vertical bars for a short, ordered category axis (ratings 1-10, decades, months). No grid, no value labels. */
 @Composable
 fun SimpleBarChart(
     data: List<Pair<String, Int>>,
     modifier: Modifier = Modifier,
-    barColor: Color = MaterialTheme.colorScheme.primary,
+    barColor: Color = MaterialTheme.wl.primary,
     barAreaHeight: Dp = 140.dp
 ) {
     if (data.isEmpty()) return
@@ -49,13 +50,14 @@ fun SimpleBarChart(
                             .fillMaxWidth(0.6f)
                             .fillMaxHeight(fraction.coerceIn(0.02f, 1f))
                             .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                            .background(if (value > 0) barColor else barColor.copy(alpha = 0.15f))
+                            .background(if (value > 0) barColor else MaterialTheme.wl.border)
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.wl.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center
@@ -65,38 +67,45 @@ fun SimpleBarChart(
     }
 }
 
-/** Horizontal bars for a category axis with longer text labels (genres). */
+/** Horizontal bars for a category axis with longer text labels (genres, people), each on a faint track. */
 @Composable
 fun HorizontalBarChart(
     data: List<Pair<String, Int>>,
     modifier: Modifier = Modifier,
-    barColor: Color = MaterialTheme.colorScheme.primary
+    barColor: Color = MaterialTheme.wl.primary
 ) {
     if (data.isEmpty()) return
     val maxValue = data.maxOf { it.second }.coerceAtLeast(1)
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         data.forEach { (label, value) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.wl.textSecondary,
                     modifier = Modifier.width(96.dp),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.width(8.dp))
-                Box(modifier = Modifier.weight(1f).height(16.dp)) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(MaterialTheme.wl.surface3)
+                ) {
                     val fraction = value.toFloat() / maxValue.toFloat()
                     Box(
                         modifier = Modifier
                             .fillMaxHeight()
                             .fillMaxWidth(fraction.coerceIn(0.03f, 1f))
-                            .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp))
+                            .clip(RoundedCornerShape(5.dp))
                             .background(barColor)
                     )
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(text = value.toString(), style = MaterialTheme.typography.bodySmall)
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(text = value.toString(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.wl.textMuted)
             }
         }
     }

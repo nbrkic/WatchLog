@@ -1,6 +1,7 @@
 package com.nemanja.watchlog
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -45,6 +46,8 @@ class MainActivity : AppCompatActivity() {
             // told otherwise, which would leave dark icons on a dark app (or the reverse) when the user
             // overrides the theme.
             DisposableEffect(darkTheme) {
+                // The window behind the first frame matches the theme instead of flashing the system default.
+                window.setBackgroundDrawable(ColorDrawable(if (darkTheme) DARK_WINDOW else LIGHT_WINDOW))
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
                     navigationBarStyle = SystemBarStyle.auto(LIGHT_SCRIM, DARK_SCRIM) { darkTheme }
@@ -61,5 +64,7 @@ class MainActivity : AppCompatActivity() {
     private companion object {
         val LIGHT_SCRIM = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
         val DARK_SCRIM = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
+        val DARK_WINDOW = Color.rgb(0x08, 0x0D, 0x14)
+        val LIGHT_WINDOW = Color.rgb(0xF4, 0xF7, 0xFA)
     }
 }

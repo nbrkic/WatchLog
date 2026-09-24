@@ -3,24 +3,13 @@ package com.nemanja.watchlog.ui.category
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -35,6 +24,13 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.MovieCategory
 import com.nemanja.watchlog.domain.model.UpcomingSort
 import com.nemanja.watchlog.ui.common.PagedMovieList
+import com.nemanja.watchlog.ui.designsystem.WlDropdownMenu
+import com.nemanja.watchlog.ui.designsystem.WlIconButton
+import com.nemanja.watchlog.ui.designsystem.WlMenuItem
+import com.nemanja.watchlog.ui.designsystem.WlTabRow
+import com.nemanja.watchlog.ui.designsystem.WlTopBar
+import com.nemanja.watchlog.ui.theme.WlDimens
+import com.nemanja.watchlog.ui.theme.wl
 
 @StringRes
 private fun MovieCategory.titleRes(): Int = when (this) {
@@ -46,7 +42,6 @@ private fun MovieCategory.titleRes(): Int = when (this) {
 }
 
 /** The full list behind a "see all" button, with a quick watchlist toggle on every row. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieCategoryScreen(
     onBack: () -> Unit,
@@ -57,79 +52,71 @@ fun MovieCategoryScreen(
     var sortMenuExpanded by remember { mutableStateOf(false) }
     val isUpcoming = uiState.category == MovieCategory.UPCOMING
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(uiState.category.titleRes())) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
-                actions = {
-                    if (isUpcoming) {
-                        Box {
-                            IconButton(onClick = { sortMenuExpanded = true }) {
-                                Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
-                            }
-                            DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.cat_sort_soonest)) },
-                                    onClick = { viewModel.setUpcomingSort(UpcomingSort.SOONEST); sortMenuExpanded = false }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.cat_sort_anticipated)) },
-                                    onClick = { viewModel.setUpcomingSort(UpcomingSort.MOST_ANTICIPATED); sortMenuExpanded = false }
-                                )
-                            }
+    Column(modifier = Modifier.fillMaxSize()) {
+        WlTopBar(
+            title = stringResource(uiState.category.titleRes()),
+            onBack = onBack,
+            actions = {
+                if (isUpcoming) {
+                    Box {
+                        WlIconButton(
+                            icon = Icons.AutoMirrored.Outlined.Sort,
+                            contentDescription = stringResource(R.string.common_sort),
+                            onClick = { sortMenuExpanded = true },
+                            tint = MaterialTheme.wl.textPrimary,
+                            filled = true
+                        )
+                        WlDropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                            WlMenuItem(
+                                text = stringResource(R.string.cat_sort_soonest),
+                                selected = uiState.upcomingSort == UpcomingSort.SOONEST,
+                                onClick = { viewModel.setUpcomingSort(UpcomingSort.SOONEST); sortMenuExpanded = false }
+                            )
+                            WlMenuItem(
+                                text = stringResource(R.string.cat_sort_anticipated),
+                                selected = uiState.upcomingSort == UpcomingSort.MOST_ANTICIPATED,
+                                onClick = { viewModel.setUpcomingSort(UpcomingSort.MOST_ANTICIPATED); sortMenuExpanded = false }
+                            )
                         }
                     }
                 }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            if (uiState.isTrending) {
-                Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    FilterChip(
-                        selected = uiState.category == MovieCategory.TRENDING_DAY,
-                        onClick = { viewModel.setCategory(MovieCategory.TRENDING_DAY) },
-                        label = { Text(stringResource(R.string.cat_today)) },
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                    FilterChip(
-                        selected = uiState.category == MovieCategory.TRENDING_WEEK,
-                        onClick = { viewModel.setCategory(MovieCategory.TRENDING_WEEK) },
-                        label = { Text(stringResource(R.string.cat_this_week)) },
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
             }
+        )
 
-            PagedMovieList(
-                movies = uiState.movies,
-                isLoading = uiState.isLoading,
-                isLoadingMore = uiState.isLoadingMore,
-                hasLoaded = !uiState.isLoading && uiState.error == null,
-                error = uiState.error,
-                emptyText = stringResource(R.string.cat_empty),
-                onRetry = viewModel::retry,
-                onLoadMore = viewModel::loadNextPage,
-                onMovieClick = onMovieClick,
-                showFullDate = isUpcoming,
-                trailingContent = { movie ->
-                    val inWatchlist = movie.id in uiState.watchlistIds
-                    IconButton(onClick = { viewModel.toggleWatchlist(movie) }) {
-                        Icon(
-                            imageVector = if (inWatchlist) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
-                            contentDescription = stringResource(
-                                if (inWatchlist) R.string.cat_remove_watchlist else R.string.details_add_watchlist
-                            ),
-                            tint = if (inWatchlist) MaterialTheme.colorScheme.primary else LocalContentColor.current
-                        )
-                    }
-                }
+        if (uiState.isTrending) {
+            WlTabRow(
+                labels = listOf(stringResource(R.string.cat_today), stringResource(R.string.cat_this_week)),
+                selectedIndex = if (uiState.category == MovieCategory.TRENDING_DAY) 0 else 1,
+                onSelect = { index ->
+                    viewModel.setCategory(if (index == 0) MovieCategory.TRENDING_DAY else MovieCategory.TRENDING_WEEK)
+                },
+                modifier = Modifier.padding(horizontal = WlDimens.screenPadding)
             )
         }
+
+        PagedMovieList(
+            movies = uiState.movies,
+            isLoading = uiState.isLoading,
+            isLoadingMore = uiState.isLoadingMore,
+            hasLoaded = !uiState.isLoading && uiState.error == null,
+            error = uiState.error,
+            emptyText = stringResource(R.string.cat_empty),
+            onRetry = viewModel::retry,
+            onLoadMore = viewModel::loadNextPage,
+            onMovieClick = onMovieClick,
+            showFullDate = isUpcoming,
+            trailingContent = { movie ->
+                val inWatchlist = movie.id in uiState.watchlistIds
+                WlIconButton(
+                    icon = if (inWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = stringResource(
+                        if (inWatchlist) R.string.cat_remove_watchlist else R.string.details_add_watchlist
+                    ),
+                    onClick = { viewModel.toggleWatchlist(movie) },
+                    tint = if (inWatchlist) MaterialTheme.wl.primary else MaterialTheme.wl.textSecondary,
+                    filled = true
+                )
+            }
+        )
     }
 }

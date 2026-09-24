@@ -1,4 +1,6 @@
 <resources>
     <!-- AppCompat parent is required by AppCompatActivity, which the per-app language switch depends on. -->
-    <style name="Theme.WatchLog" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <style name="Theme.WatchLog" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/wl_window_background</item>
+    </style>
 </resources>

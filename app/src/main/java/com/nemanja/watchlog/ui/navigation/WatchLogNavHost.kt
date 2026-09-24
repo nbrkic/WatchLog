@@ -3,37 +3,56 @@ package com.nemanja.watchlog.ui.navigation
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
@@ -55,16 +74,23 @@ import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.settings.SettingsScreen
+import com.nemanja.watchlog.ui.theme.WlShapes
+import com.nemanja.watchlog.ui.theme.wl
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
 
-private data class BottomTab(val route: Any, @StringRes val labelRes: Int, val icon: ImageVector)
+private data class BottomTab(
+    val route: Any,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector
+)
 
 private val bottomTabs = listOf(
-    BottomTab(HomeRoute, R.string.nav_home, Icons.Filled.Home),
-    BottomTab(DiscoverRoute, R.string.nav_discover, Icons.Filled.Search),
-    BottomTab(WatchlistRoute, R.string.watchlist_title, Icons.Filled.Bookmark),
-    BottomTab(LibraryRoute, R.string.library_title, Icons.Filled.VideoLibrary),
-    BottomTab(ProfileRoute, R.string.profile_title, Icons.Filled.Person)
+    BottomTab(HomeRoute, R.string.nav_home, Icons.Outlined.Home, Icons.Filled.Home),
+    BottomTab(DiscoverRoute, R.string.nav_discover, Icons.Outlined.Search, Icons.Filled.Search),
+    BottomTab(WatchlistRoute, R.string.watchlist_title, Icons.Outlined.BookmarkBorder, Icons.Filled.Bookmark),
+    BottomTab(LibraryRoute, R.string.library_title, Icons.Outlined.VideoLibrary, Icons.Filled.VideoLibrary),
+    BottomTab(ProfileRoute, R.string.profile_title, Icons.Outlined.PersonOutline, Icons.Filled.Person)
 )
 
 private const val TAB_FADE_MS = 180
@@ -84,33 +110,25 @@ fun WatchLogNavHost() {
     val connectivity: ConnectivityViewModel = hiltViewModel()
     val isOnline by connectivity.isOnline.collectAsState()
 
+    // The same navigation the bottom bar does, for buttons elsewhere that lead to a tab.
+    val openTab: (Any) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            val onTab = bottomTabs.any { tab ->
-                currentDestination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
-            }
-            if (onTab) {
-                Column {
-                    if (!isOnline) OfflineBanner()
-                    NavigationBar {
-                        bottomTabs.forEach { tab ->
-                            val selected = currentDestination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    navController.navigate(tab.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                                label = { Text(stringResource(tab.labelRes)) }
-                            )
-                        }
-                    }
-                }
+            if (currentDestination.isTab()) {
+                WlBottomBar(
+                    isOnline = isOnline,
+                    isSelected = { tab -> currentDestination?.hierarchy?.any { it.hasRoute(tab.route::class) } == true },
+                    onSelect = { tab -> openTab(tab.route) }
+                )
             }
         }
     ) { padding ->
@@ -134,7 +152,8 @@ fun WatchLogNavHost() {
                 HomeScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onOpenRecommendations = { navController.navigate(RecommendationsRoute) },
-                    onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) }
+                    onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) },
+                    onOpenProfile = { openTab(ProfileRoute) }
                 )
             }
             composable<DiscoverRoute> {
@@ -144,12 +163,16 @@ fun WatchLogNavHost() {
                 )
             }
             composable<WatchlistRoute> {
-                WatchlistScreen(onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) })
+                WatchlistScreen(
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onExplore = { openTab(DiscoverRoute) }
+                )
             }
             composable<LibraryRoute> {
                 LibraryScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
-                    onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) }
+                    onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) },
+                    onExplore = { openTab(DiscoverRoute) }
                 )
             }
             composable<ProfileRoute> {
@@ -186,28 +209,93 @@ fun WatchLogNavHost() {
     }
 }
 
-/** Shown above the bottom bar while there is no connection; personal data keeps working, only TMDB does not. */
+/**
+ * A floating navigation bar: it hovers above the bottom edge on a slightly lighter surface with a thin border.
+ * The offline notice sits in the same floating group, just above it.
+ */
 @Composable
-private fun OfflineBanner() {
-    Row(
+private fun WlBottomBar(
+    isOnline: Boolean,
+    isSelected: (BottomTab) -> Boolean,
+    onSelect: (BottomTab) -> Unit
+) {
+    val c = MaterialTheme.wl
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .navigationBarsPadding()
+            .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 12.dp)
     ) {
-        Icon(
-            Icons.Filled.CloudOff,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.size(16.dp)
-        )
-        Text(
-            text = stringResource(R.string.offline_banner),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(start = 8.dp)
-        )
+        AnimatedVisibility(
+            visible = !isOnline,
+            enter = fadeIn(tween(180)) + expandVertically(tween(220)),
+            exit = fadeOut(tween(150)) + shrinkVertically(tween(200))
+        ) {
+            Column {
+                OfflineNotice()
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            color = c.surface2,
+            border = BorderStroke(1.dp, c.border),
+            shadowElevation = 10.dp
+        ) {
+            Row(modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) {
+                bottomTabs.forEach { tab ->
+                    val selected = isSelected(tab)
+                    val tint by animateColorAsState(if (selected) c.primary else c.textMuted, tween(180), label = "navTint")
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(WlShapes.card)
+                            .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
+                            .padding(top = 6.dp, bottom = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Icon(
+                            imageVector = if (selected) tab.selectedIcon else tab.icon,
+                            contentDescription = null,
+                            tint = tint,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = tint,
+                            maxLines = 1,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Shown while there is no connection; personal data keeps working, only TMDB does not. */
+@Composable
+private fun OfflineNotice() {
+    val c = MaterialTheme.wl
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(WlShapes.card)
+            .background(c.offlineContainer)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(Icons.Outlined.CloudOff, contentDescription = null, tint = c.error, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.offline_banner),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.offlineText
+            )
+        }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nemanja.watchlog.ui.theme.wl
 import java.util.Locale
 
 /**
@@ -53,12 +54,12 @@ internal fun ratingAxisRange(values: List<Double>): Pair<Double, Double> {
 fun RatingLineChart(
     points: List<Pair<String, Double>>,
     modifier: Modifier = Modifier,
-    lineColor: Color = MaterialTheme.colorScheme.primary,
+    lineColor: Color = MaterialTheme.wl.primary,
     chartHeight: Dp = 120.dp
 ) {
     if (points.size < 2) return
     val (low, high) = ratingAxisRange(points.map { it.second })
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val gridColor = MaterialTheme.wl.border
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(modifier = Modifier.fillMaxWidth().height(chartHeight)) {
@@ -66,8 +67,8 @@ fun RatingLineChart(
                 modifier = Modifier.fillMaxHeight().width(32.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(String.format(Locale.US, "%.1f", high), style = MaterialTheme.typography.labelSmall)
-                Text(String.format(Locale.US, "%.1f", low), style = MaterialTheme.typography.labelSmall)
+                Text(String.format(Locale.US, "%.1f", high), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.wl.textMuted)
+                Text(String.format(Locale.US, "%.1f", low), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.wl.textMuted)
             }
             Canvas(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 val inset = 4.dp.toPx()
@@ -93,8 +94,8 @@ fun RatingLineChart(
             modifier = Modifier.fillMaxWidth().padding(start = 32.dp, top = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(points.first().first, style = MaterialTheme.typography.labelSmall)
-            Text(points.last().first, style = MaterialTheme.typography.labelSmall)
+            Text(points.first().first, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.wl.textMuted)
+            Text(points.last().first, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.wl.textMuted)
         }
     }
 }

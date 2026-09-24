@@ -2,31 +2,22 @@ package com.nemanja.watchlog.ui.collections
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
@@ -44,8 +34,16 @@ import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieListRow
+import com.nemanja.watchlog.ui.common.MovieListSkeleton
+import com.nemanja.watchlog.ui.designsystem.WlDropdownMenu
+import com.nemanja.watchlog.ui.designsystem.WlEmptyState
+import com.nemanja.watchlog.ui.designsystem.WlIconButton
+import com.nemanja.watchlog.ui.designsystem.WlMenuItem
+import com.nemanja.watchlog.ui.designsystem.WlSearchField
+import com.nemanja.watchlog.ui.designsystem.WlTopBar
+import com.nemanja.watchlog.ui.theme.WlDimens
+import com.nemanja.watchlog.ui.theme.wl
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CollectionDetailScreen(
     onBack: () -> Unit,
@@ -72,81 +70,69 @@ fun CollectionDetailScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(collection?.name ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
-                actions = {
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.common_options))
-                        }
-                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.common_edit)) },
-                                leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
-                                onClick = { menuExpanded = false; showRenameDialog = true }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.collections_delete)) },
-                                leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
-                                onClick = { menuExpanded = false; viewModel.delete(onBack) }
-                            )
-                        }
+    Column(modifier = Modifier.fillMaxSize()) {
+        WlTopBar(
+            title = collection?.name ?: "",
+            onBack = onBack,
+            actions = {
+                Box {
+                    WlIconButton(
+                        icon = Icons.Outlined.MoreVert,
+                        contentDescription = stringResource(R.string.common_options),
+                        onClick = { menuExpanded = true },
+                        tint = MaterialTheme.wl.textPrimary,
+                        filled = true
+                    )
+                    WlDropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                        WlMenuItem(
+                            text = stringResource(R.string.common_edit),
+                            leadingIcon = Icons.Outlined.Edit,
+                            onClick = { menuExpanded = false; showRenameDialog = true }
+                        )
+                        WlMenuItem(
+                            text = stringResource(R.string.collections_delete),
+                            leadingIcon = Icons.Outlined.Delete,
+                            destructive = true,
+                            onClick = { menuExpanded = false; viewModel.delete(onBack) }
+                        )
                     }
                 }
+            }
+        )
+
+        if (!collection?.description.isNullOrBlank()) {
+            Text(
+                text = collection.description.orEmpty(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.wl.textSecondary,
+                modifier = Modifier.padding(horizontal = WlDimens.screenPadding).padding(bottom = 12.dp)
             )
         }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (!collection?.description.isNullOrBlank()) {
-                Text(
-                    text = collection.description.orEmpty(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)
-                )
-            }
 
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onSearchQueryChanged,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text(stringResource(R.string.collections_search_hint)) },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
-                        }
-                    }
-                }
+        WlSearchField(
+            value = uiState.searchQuery,
+            onValueChange = viewModel::onSearchQueryChanged,
+            placeholder = stringResource(R.string.collections_search_hint),
+            modifier = Modifier.padding(start = WlDimens.screenPadding, end = WlDimens.screenPadding, bottom = 8.dp)
+        )
+
+        if (uiState.isSearchActive) {
+            SearchResultsContent(
+                isSearching = uiState.isSearching,
+                error = uiState.searchError,
+                onRetry = viewModel::retrySearch,
+                results = uiState.searchResults,
+                addedMovieIds = addedMovieIds,
+                onMovieClick = onMovieClick,
+                onAddMovie = viewModel::addMovie
             )
-
-            if (uiState.isSearchActive) {
-                SearchResultsContent(
-                    isSearching = uiState.isSearching,
-                    error = uiState.searchError,
-                    onRetry = viewModel::retrySearch,
-                    results = uiState.searchResults,
-                    addedMovieIds = addedMovieIds,
-                    onMovieClick = onMovieClick,
-                    onAddMovie = viewModel::addMovie
-                )
-            } else {
-                CollectionMoviesContent(
-                    isLoading = uiState.isLoading,
-                    movies = uiState.movies,
-                    onMovieClick = onMovieClick,
-                    onRemoveMovie = viewModel::removeMovie
-                )
-            }
+        } else {
+            CollectionMoviesContent(
+                isLoading = uiState.isLoading,
+                movies = uiState.movies,
+                onMovieClick = onMovieClick,
+                onRemoveMovie = viewModel::removeMovie
+            )
         }
     }
 }
@@ -159,34 +145,33 @@ private fun CollectionMoviesContent(
     onRemoveMovie: (Int) -> Unit
 ) {
     when {
-        isLoading -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-        }
+        isLoading -> MovieListSkeleton()
 
         movies.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(R.string.collections_movies_empty),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 32.dp)
+                WlEmptyState(
+                    icon = Icons.Outlined.Movie,
+                    title = stringResource(R.string.collections_movies_empty_title),
+                    message = stringResource(R.string.collections_movies_empty_message)
                 )
             }
         }
 
         else -> {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(movies, key = { it.id }) { movie ->
                     MovieListRow(
                         movie = movie,
                         onClick = { onMovieClick(movie.id) },
                         modifier = Modifier.animateItem(),
                         trailingContent = {
-                            IconButton(onClick = { onRemoveMovie(movie.id) }) {
-                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.collections_remove_movie))
-                            }
+                            WlIconButton(
+                                icon = Icons.Outlined.Close,
+                                contentDescription = stringResource(R.string.collections_remove_movie),
+                                onClick = { onRemoveMovie(movie.id) },
+                                tint = MaterialTheme.wl.textMuted,
+                                filled = true
+                            )
                         }
                     )
                 }
@@ -206,11 +191,7 @@ private fun SearchResultsContent(
     onAddMovie: (Movie) -> Unit
 ) {
     when {
-        isSearching && results.isEmpty() -> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-        }
+        isSearching && results.isEmpty() -> MovieListSkeleton()
 
         error != null && results.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -220,12 +201,12 @@ private fun SearchResultsContent(
 
         results.isEmpty() -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.common_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                WlEmptyState(icon = Icons.Outlined.SearchOff, title = stringResource(R.string.common_no_results))
             }
         }
 
         else -> {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 items(results, key = { it.id }) { movie ->
                     val alreadyAdded = movie.id in addedMovieIds
                     MovieListRow(
@@ -234,15 +215,21 @@ private fun SearchResultsContent(
                         modifier = Modifier.animateItem(),
                         trailingContent = {
                             if (alreadyAdded) {
-                                Icon(
-                                    Icons.Filled.CheckCircle,
+                                WlIconButton(
+                                    icon = Icons.Outlined.CheckCircle,
                                     contentDescription = stringResource(R.string.collections_already_added),
-                                    tint = MaterialTheme.colorScheme.primary
+                                    onClick = {},
+                                    tint = MaterialTheme.wl.primary,
+                                    enabled = false
                                 )
                             } else {
-                                IconButton(onClick = { onAddMovie(movie) }) {
-                                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.collections_add_movie))
-                                }
+                                WlIconButton(
+                                    icon = Icons.Outlined.Add,
+                                    contentDescription = stringResource(R.string.collections_add_movie),
+                                    onClick = { onAddMovie(movie) },
+                                    tint = MaterialTheme.wl.primary,
+                                    filled = true
+                                )
                             }
                         }
                     )

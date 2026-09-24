@@ -25,5 +25,5 @@ class SettingsRepositoryImpl @Inject constructor(
     }
 
     private fun UserPreferenceEntity?.toThemeMode(): ThemeMode =
-        this?.let { runCatching { ThemeMode.valueOf(it.themeMode) }.getOrNull() } ?: ThemeMode.SYSTEM
+        this?.let { runCatching { ThemeMode.valueOf(it.themeMode) }.getOrNull() } ?: ThemeMode.DARK
 }

@@ -37,11 +37,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.ui.theme.WlShapes
+import com.nemanja.watchlog.ui.theme.wl
 
 /** A soft highlight that sweeps across the element, so a placeholder reads as "loading" rather than "broken". */
 @Composable
 fun Modifier.shimmer(): Modifier {
-    val highlight = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+    val highlight = MaterialTheme.wl.skeletonHighlight
     val progress by rememberInfiniteTransition(label = "shimmer").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -64,7 +66,7 @@ fun Modifier.shimmer(): Modifier {
 
 @Composable
 fun SkeletonBox(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(6.dp)) {
-    Box(modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant).shimmer())
+    Box(modifier = modifier.clip(shape).background(MaterialTheme.wl.skeletonBase).shimmer())
 }
 
 /** Announces "loading" once for the whole placeholder instead of exposing its empty shapes one by one. */
@@ -77,9 +79,9 @@ private fun Modifier.loadingSemantics(): Modifier {
 @Composable
 private fun MovieRowSkeleton() {
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        SkeletonBox(Modifier.width(64.dp).aspectRatio(2f / 3f), RoundedCornerShape(8.dp))
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.height(96.dp)) {
+        SkeletonBox(Modifier.width(68.dp).aspectRatio(2f / 3f), WlShapes.poster)
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.height(102.dp)) {
             SkeletonBox(Modifier.fillMaxWidth(0.7f).height(16.dp))
             Spacer(modifier = Modifier.height(10.dp))
             SkeletonBox(Modifier.fillMaxWidth(0.3f).height(12.dp))
@@ -108,8 +110,8 @@ fun CarouselSkeleton(modifier: Modifier = Modifier) {
             userScrollEnabled = false
         ) {
             items(6) {
-                Column(modifier = Modifier.width(120.dp)) {
-                    SkeletonBox(Modifier.fillMaxWidth().aspectRatio(2f / 3f), RoundedCornerShape(8.dp))
+                Column(modifier = Modifier.width(124.dp)) {
+                    SkeletonBox(Modifier.fillMaxWidth().aspectRatio(2f / 3f), WlShapes.poster)
                     Spacer(modifier = Modifier.height(6.dp))
                     SkeletonBox(Modifier.fillMaxWidth(0.8f).height(14.dp))
                 }
@@ -132,7 +134,7 @@ fun DetailsSkeleton(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize().loadingSemantics()) {
         SkeletonBox(Modifier.fillMaxWidth().height(220.dp), RectangleShape)
         Row(modifier = Modifier.padding(horizontal = 16.dp).offset(y = (-48).dp)) {
-            SkeletonBox(Modifier.width(120.dp).aspectRatio(2f / 3f), RoundedCornerShape(8.dp))
+            SkeletonBox(Modifier.width(120.dp).aspectRatio(2f / 3f), WlShapes.poster)
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.padding(top = 96.dp)) {
                 SkeletonBox(Modifier.width(180.dp).height(22.dp))

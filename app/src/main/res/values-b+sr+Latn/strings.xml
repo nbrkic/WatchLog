@@ -15,8 +15,6 @@
     <string name="collections_delete">Obriši kolekciju</string>
     <string name="collections_description_label">Opis (opciono)</string>
     <string name="collections_edit">Izmeni kolekciju</string>
-    <string name="collections_empty">Još nema kolekcija.\nNapravi svoju prvu kolekciju (npr. \"Marvel\" ili \"Za ponovno gledanje\").</string>
-    <string name="collections_movies_empty">Nema filmova u ovoj kolekciji.\nPretraži iznad da dodaš prvi film.</string>
     <string name="collections_name_label">Naziv</string>
     <string name="collections_new">Nova kolekcija</string>
     <string name="collections_remove_movie">Ukloni iz kolekcije</string>
@@ -59,7 +57,6 @@
     <string name="discover_min_rating">Minimalna TMDB ocena: %1$d+</string>
     <string name="discover_min_rating_any">Minimalna TMDB ocena: bilo koja</string>
     <string name="discover_no_filter_results">Nijedan film ne odgovara ovim filterima.</string>
-    <string name="discover_no_results_for">Nema rezultata za \"%1$s\"</string>
     <string name="discover_release_year">Godina izlaska</string>
     <string name="discover_runtime">Trajanje</string>
     <string name="discover_runtime_any">Bilo koje</string>
@@ -72,7 +69,6 @@
     <string name="discover_sort_rating">Ocena</string>
     <string name="discover_sort_release_date">Datum izlaska</string>
     <string name="discover_year_hint">npr. 1999</string>
-    <string name="favorites_empty">Nema omiljenih filmova.\nDodaj ih sa ekrana detalja filma.</string>
     <string name="favorites_remove">Ukloni iz omiljenih</string>
     <string name="favorites_title">Omiljeno</string>
     <string name="favorites_top_genres">Najdraži žanrovi</string>
@@ -114,7 +110,6 @@
     <string name="settings_export_subtitle">Sačuvaj sve svoje podatke u JSON fajl</string>
     <string name="settings_exported">Podaci su izvezeni.</string>
     <string name="settings_file_error">ne mogu da pristupim fajlu</string>
-    <string name="settings_follow_system">Prati sistem</string>
     <string name="settings_import">Uvezi podatke</string>
     <string name="settings_import_confirm">Zameni podatke</string>
     <string name="settings_import_dialog_title">Uvoz podataka</string>
@@ -146,7 +141,6 @@
     <string name="stats_empty">Kad odgledaš par filmova, ovde ćeš videti statistiku.</string>
     <string name="stats_genres">Žanrovi</string>
     <string name="stats_ratings">Ocene</string>
-    <string name="stats_top_rated">Najbolje ocenjen: %1$s (%2$d/10)</string>
     <string name="stats_watch_time">Vreme gledanja</string>
     <string name="watch_sheet_clear_times">Ukloni vreme</string>
     <string name="watch_sheet_date">Datum gledanja</string>
@@ -160,7 +154,6 @@
     <string name="watch_sheet_title_new">Označi kao odgledano</string>
     <string name="watched_delete_entry">Obriši unos</string>
     <string name="watched_edit_entry">Uredi ocenu/recenziju</string>
-    <string name="watched_empty">Još nema odgledanih filmova.</string>
     <string name="watched_filter_year">Godina</string>
     <string name="watched_newest">Najnovije</string>
     <string name="watched_no_rating">Bez ocene</string>
@@ -169,8 +162,6 @@
     <string name="watched_search_hint">Pretraži odgledano…</string>
     <string name="watched_times">Gledano %1$dx</string>
     <string name="watched_title">Odgledano</string>
-    <string name="watched_your_rating">Tvoja ocena: %1$d/10</string>
-    <string name="watchlist_empty">Watchlist je prazan.\nDodaj filmove sa ekrana detalja filma.</string>
     <string name="watchlist_mark_watched">Označi kao odgledano</string>
     <string name="watchlist_sort_date_added">Datum dodavanja</string>
     <string name="watchlist_title">Watchlist</string>
@@ -197,7 +188,7 @@
     <string name="error_not_found">Ovaj film nije pronađen.</string>
     <string name="error_unauthorized">TMDB pristupni ključ nedostaje ili nije ispravan.</string>
     <string name="error_unknown">Nešto nije u redu. Pokušaj ponovo.</string>
-    <string name="offline_banner">Nisi na mreži. Tvoji sačuvani podaci su i dalje dostupni.</string>
+    <string name="offline_banner">Nisi na mreži</string>
 
     <string name="cat_trending">Trendovi</string>
     <string name="cat_today">Danas</string>
@@ -209,7 +200,6 @@
 
     <string name="stats_rating_trend">Prosečna ocena kroz vreme</string>
     <string name="stats_per_year">Filmova po godini</string>
-    <string name="stats_lowest_rated">Najniže ocenjen: %1$s (%2$d/10)</string>
 
     <string name="common_loading">Učitavanje…</string>
 
@@ -218,15 +208,46 @@
     <string name="discover_status_upcoming">Uskoro</string>
     <string name="watch_notes_label">Beleške (opciono)</string>
 
+    <string name="error_title">Nešto nije u redu</string>
+    <string name="home_welcome">Dobrodošli nazad</string>
+    <string name="home_prompt">Šta gledaš?</string>
+    <string name="watchlist_empty_title">Tvoj watchlist je prazan</string>
+    <string name="watchlist_empty_message">Sačuvaj filmove ovde da ih pogledaš kasnije.</string>
+    <string name="common_explore">Istraži filmove</string>
+    <string name="watched_empty_title">Još nema odgledanih filmova</string>
+    <string name="watched_empty_message">Filmovi koje zabeležiš pojaviće se ovde.</string>
+    <string name="favorites_empty_title">Još nema omiljenih</string>
+    <string name="favorites_empty_message">Dodirni srce na filmu da ga sačuvaš ovde.</string>
+    <string name="collections_empty_title">Još nema kolekcija</string>
+    <string name="collections_empty_message">Grupiši filmove u svoje police, npr. \"Marvel\" ili \"Za ponovno gledanje\".</string>
+
+    <string name="discover_no_results_title">Nema rezultata</string>
+    <string name="discover_no_results_message">Nismo našli ništa za \"%1$s\".</string>
+    <string name="discover_no_filter_title">Nema poklapanja</string>
+    <string name="recs_no_data_title">Još nema dovoljno podataka</string>
+    <string name="collections_movies_empty_title">Kolekcija je prazna</string>
+    <string name="collections_movies_empty_message">Pretraži iznad da dodaš prvi film.</string>
+
+    <string name="watch_sheet_rating">Tvoja ocena</string>
+
+    <string name="details_favorite">Omiljeno</string>
+
+    <string name="stats_empty_title">Još nema statistike</string>
+    <string name="stats_highest_label">Najbolje ocenjen</string>
+    <string name="stats_lowest_label">Najniže ocenjen</string>
+
+    <string name="settings_system">Sistem</string>
+    <string name="settings_theme">Tema</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>
         <item quantity="other">%d filmova</item>
     </plurals>
     <plurals name="details_votes">
-        <item quantity="one">(%d glas)</item>
-        <item quantity="few">(%d glasa)</item>
-        <item quantity="other">(%d glasova)</item>
+        <item quantity="one">%,d glas</item>
+        <item quantity="few">%,d glasa</item>
+        <item quantity="other">%,d glasova</item>
     </plurals>
     <plurals name="home_movies_watched" tools:ignore="ImpliedQuantity">
         <item quantity="one">odgledan film</item>
