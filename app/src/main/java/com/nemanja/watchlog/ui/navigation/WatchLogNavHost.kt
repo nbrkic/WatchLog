@@ -66,6 +66,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.category.MovieCategoryScreen
+import com.nemanja.watchlog.ui.category.TvCategoryScreen
 import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
 import com.nemanja.watchlog.ui.discover.DiscoverScreen
@@ -77,6 +78,7 @@ import com.nemanja.watchlog.ui.settings.SettingsScreen
 import com.nemanja.watchlog.ui.streak.StreakScreen
 import com.nemanja.watchlog.ui.theme.WlShapes
 import com.nemanja.watchlog.ui.theme.wl
+import com.nemanja.watchlog.ui.tvdetails.TvDetailsScreen
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
 
 private data class BottomTab(
@@ -152,26 +154,32 @@ fun WatchLogNavHost() {
             composable<HomeRoute> {
                 HomeScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
                     onOpenRecommendations = { navController.navigate(RecommendationsRoute) },
                     onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) },
+                    onOpenShowCategory = { category -> navController.navigate(TvCategoryRoute(category.name)) },
                     onOpenStreak = { navController.navigate(StreakRoute) }
                 )
             }
             composable<DiscoverRoute> {
                 DiscoverScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
-                    onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) }
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
+                    onOpenCategory = { category -> navController.navigate(CategoryRoute(category.name)) },
+                    onOpenShowCategory = { category -> navController.navigate(TvCategoryRoute(category.name)) }
                 )
             }
             composable<WatchlistRoute> {
                 WatchlistScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
                     onExplore = { openTab(DiscoverRoute) }
                 )
             }
             composable<LibraryRoute> {
                 LibraryScreen(
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
                     onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) },
                     onExplore = { openTab(DiscoverRoute) }
                 )
@@ -183,6 +191,18 @@ fun WatchLogNavHost() {
                 MovieCategoryScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+                )
+            }
+            composable<TvCategoryRoute> {
+                TvCategoryScreen(
+                    onBack = { navController.popBackStack() },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
+                )
+            }
+            composable<TvDetailsRoute> {
+                TvDetailsScreen(
+                    onBack = { navController.popBackStack() },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
             composable<RecommendationsRoute> {

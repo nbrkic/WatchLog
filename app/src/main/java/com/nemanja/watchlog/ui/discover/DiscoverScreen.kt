@@ -1,5 +1,7 @@
 package com.nemanja.watchlog.ui.discover
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,8 +38,11 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.MovieCategory
+import com.nemanja.watchlog.domain.model.TvCategory
 import com.nemanja.watchlog.ui.common.CarouselsSkeleton
 import com.nemanja.watchlog.ui.common.ErrorState
+import com.nemanja.watchlog.ui.common.MediaKind
+import com.nemanja.watchlog.ui.common.MediaKindSwitch
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
 import com.nemanja.watchlog.ui.common.PagedMovieList
 import com.nemanja.watchlog.ui.common.SectionHeader
@@ -49,8 +55,30 @@ import com.nemanja.watchlog.ui.theme.WlDimens
 import com.nemanja.watchlog.ui.theme.wl
 import androidx.compose.material3.MaterialTheme
 
+/** Exploring the catalog: movies or shows, switched at the top, each with its own search, filters and rows. */
 @Composable
 fun DiscoverScreen(
+    onMovieClick: (Int) -> Unit,
+    onShowClick: (Int) -> Unit,
+    onOpenCategory: (MovieCategory) -> Unit,
+    onOpenShowCategory: (TvCategory) -> Unit
+) {
+    var kind by rememberSaveable { mutableStateOf(MediaKind.MOVIES) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        WlTopBar(title = stringResource(R.string.nav_discover))
+        MediaKindSwitch(selected = kind, onSelect = { kind = it })
+        Crossfade(targetState = kind, modifier = Modifier.weight(1f), animationSpec = tween(200), label = "discoverKind") { current ->
+            when (current) {
+                MediaKind.MOVIES -> DiscoverMoviesContent(onMovieClick = onMovieClick, onOpenCategory = onOpenCategory)
+                MediaKind.SHOWS -> DiscoverShowsContent(onShowClick = onShowClick, onOpenCategory = onOpenShowCategory)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscoverMoviesContent(
     onMovieClick: (Int) -> Unit,
     onOpenCategory: (MovieCategory) -> Unit,
     viewModel: DiscoverViewModel = hiltViewModel()
@@ -71,7 +99,6 @@ fun DiscoverScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        WlTopBar(title = stringResource(R.string.nav_discover))
         val filterCount = uiState.filters.activeCount
         WlSearchField(
             value = uiState.query,
@@ -128,7 +155,7 @@ fun DiscoverScreen(
 
 /** The filter button that lives inside the search field, at its far right; a small badge shows how many filters are on. */
 @Composable
-private fun FilterButton(activeCount: Int, onClick: () -> Unit) {
+internal fun FilterButton(activeCount: Int, onClick: () -> Unit) {
     val c = MaterialTheme.wl
     Box {
         WlIconButton(
@@ -155,7 +182,7 @@ private fun FilterButton(activeCount: Int, onClick: () -> Unit) {
 
 /** Shown under the search field only while filters are on, so they can be switched off without opening the sheet. */
 @Composable
-private fun ActiveFiltersRow(activeCount: Int, onClear: () -> Unit) {
+internal fun ActiveFiltersRow(activeCount: Int, onClear: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = WlDimens.screenPadding + 4.dp, end = WlDimens.screenPadding),
         verticalAlignment = Alignment.CenterVertically
@@ -224,7 +251,7 @@ private fun BrowseContent(
 
 /** Tapping a genre jumps straight into the filtered list for it; the filter bar then offers to reset. */
 @Composable
-private fun GenreChips(genres: List<Genre>, onGenreClick: (Genre) -> Unit) {
+internal fun GenreChips(genres: List<Genre>, onGenreClick: (Genre) -> Unit) {
     if (genres.isEmpty()) return
     Column(modifier = Modifier.padding(top = 8.dp)) {
         SectionHeader(title = stringResource(R.string.discover_browse_genres))

@@ -24,3 +24,42 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         )
     }
 }
+
+/**
+ * Adds shows: their cache, watchlist, favorites, watched episodes and the user's rating/review per show. Nothing
+ * is copied over - shows are a separate world from movies (TMDB numbers them separately), so every table starts
+ * empty and no movie data is touched.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_shows` (`tmdbId` INTEGER NOT NULL, `name` TEXT NOT NULL, `posterPath` TEXT, " +
+                "`backdropPath` TEXT, `firstAirDate` TEXT, `voteAverage` REAL NOT NULL, `genreIds` TEXT NOT NULL, " +
+                "`cachedAt` INTEGER NOT NULL, `originalLanguage` TEXT, `episodeRuntime` INTEGER, `seasonCounts` TEXT, " +
+                "`lastAiredSeason` INTEGER, `lastAiredEpisode` INTEGER, PRIMARY KEY(`tmdbId`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_watchlist` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`showId` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_tv_watchlist_showId` ON `tv_watchlist` (`showId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_favorites` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`showId` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_tv_favorites_showId` ON `tv_favorites` (`showId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_episode_watches` (`showId` INTEGER NOT NULL, `seasonNumber` INTEGER NOT NULL, " +
+                "`episodeNumber` INTEGER NOT NULL, `watchedAt` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`showId`, `seasonNumber`, `episodeNumber`), " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_show_notes` (`showId` INTEGER NOT NULL, `rating` INTEGER, `review` TEXT, " +
+                "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`showId`), " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+}

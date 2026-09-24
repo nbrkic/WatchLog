@@ -2,6 +2,7 @@ package com.nemanja.watchlog.domain.usecase
 
 import com.nemanja.watchlog.domain.model.StreakState
 import com.nemanja.watchlog.domain.model.computeStreak
+import com.nemanja.watchlog.domain.repository.TvProgressRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -26,16 +27,22 @@ fun todayFlow(zone: ZoneId = ZoneId.systemDefault()): Flow<LocalDate> = flow {
     }
 }
 
-/** The streak is derived from the watch history, so logging, editing or deleting a watch updates it by itself. */
+/**
+ * The streak is derived from the watch history - movies and episodes alike - so logging, editing or deleting a
+ * watch updates it by itself.
+ */
 class ObserveStreakUseCase @Inject constructor(
-    private val watchedRepository: WatchedRepository
+    private val watchedRepository: WatchedRepository,
+    private val tvProgressRepository: TvProgressRepository
 ) {
     operator fun invoke(zone: ZoneId = ZoneId.systemDefault()): Flow<StreakState> =
         combine(
-            watchedRepository.observeHistory().map { history ->
-                history.mapTo(HashSet()) { Instant.ofEpochMilli(it.watchedAt).atZone(zone).toLocalDate() }
-            },
+            watchedRepository.observeHistory().map { history -> history.map { it.watchedAt } },
+            tvProgressRepository.observeWatchTimes(),
             todayFlow(zone)
-        ) { days, today -> computeStreak(days, today) }
-            .distinctUntilChanged()
+        ) { movieTimes, episodeTimes, today ->
+            val days = (movieTimes.asSequence() + episodeTimes.asSequence())
+                .mapTo(HashSet()) { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+            computeStreak(days, today)
+        }.distinctUntilChanged()
 }

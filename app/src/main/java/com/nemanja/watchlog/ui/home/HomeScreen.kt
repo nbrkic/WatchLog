@@ -19,6 +19,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -28,9 +29,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.MovieCategory
 import com.nemanja.watchlog.domain.model.StreakLevel
+import com.nemanja.watchlog.domain.model.TvCategory
 import com.nemanja.watchlog.ui.common.CarouselsSkeleton
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MovieCarouselSection
+import com.nemanja.watchlog.ui.common.asListItem
 import com.nemanja.watchlog.ui.designsystem.WlCard
 import com.nemanja.watchlog.ui.streak.StreakBadge
 import com.nemanja.watchlog.ui.theme.WlDimens
@@ -40,12 +43,16 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     onMovieClick: (Int) -> Unit,
+    onShowClick: (Int) -> Unit,
     onOpenRecommendations: () -> Unit,
     onOpenCategory: (MovieCategory) -> Unit,
+    onOpenShowCategory: (TvCategory) -> Unit,
     onOpenStreak: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    showsViewModel: HomeShowsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val showsState by showsViewModel.uiState.collectAsState()
 
     if (uiState.isLoading) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -57,6 +64,9 @@ fun HomeScreen(
 
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { HomeHeader(uiState.streakDays, uiState.streakLevel, onOpenStreak) }
+
+        // Personal, and independent of movie history: someone who only follows shows has this and nothing else.
+        item { ContinueWatchingSection(items = showsState.continueWatching, onShowClick = onShowClick) }
 
         if (!uiState.isNewUser) {
             item {
@@ -118,6 +128,15 @@ fun HomeScreen(
                     onSeeAll = { onOpenCategory(MovieCategory.POPULAR) }
                 )
             }
+        }
+        item {
+            val trendingShows = remember(showsState.trending) { showsState.trending.map { it.asListItem() } }
+            MovieCarouselSection(
+                title = stringResource(R.string.home_trending_shows),
+                movies = trendingShows,
+                onMovieClick = onShowClick,
+                onSeeAll = { onOpenShowCategory(TvCategory.TRENDING_DAY) }
+            )
         }
     }
 }

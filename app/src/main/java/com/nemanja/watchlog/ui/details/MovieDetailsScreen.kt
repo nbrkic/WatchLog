@@ -459,7 +459,7 @@ private fun MovieDetailsContent(
 
 /** A heading and its content, separated from the previous section by whitespace rather than a card. */
 @Composable
-private fun DetailSection(title: String, content: @Composable () -> Unit) {
+internal fun DetailSection(title: String, content: @Composable () -> Unit) {
     Spacer(modifier = Modifier.height(WlDimens.sectionGap))
     Text(text = title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.wl.textPrimary)
     Spacer(modifier = Modifier.height(WlDimens.titleGap))
@@ -468,7 +468,7 @@ private fun DetailSection(title: String, content: @Composable () -> Unit) {
 
 /** One of the three compact toggles under the rating: quiet when off, tinted container and content when on. */
 @Composable
-private fun ActionTile(
+internal fun ActionTile(
     selected: Boolean,
     onClick: () -> Unit,
     label: String,
@@ -510,7 +510,7 @@ private fun ActionTile(
 
 /** The heart pops when the movie becomes a favorite (not when the screen opens on one that already is). */
 @Composable
-private fun HeartIcon(isFavorite: Boolean, tint: Color) {
+internal fun HeartIcon(isFavorite: Boolean, tint: Color) {
     val scale = remember { Animatable(1f) }
     var wasFavorite by remember { mutableStateOf(isFavorite) }
     LaunchedEffect(isFavorite) {
@@ -606,7 +606,7 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
 }
 
 @Composable
-private fun CastMemberItem(cast: CastMember) {
+internal fun CastMemberItem(cast: CastMember) {
     val c = MaterialTheme.wl
     Column(
         modifier = Modifier.width(84.dp).padding(end = 12.dp),

@@ -244,9 +244,9 @@
     <string name="streak_current">Trenutni streak</string>
     <string name="streak_best">Najduži streak: %1$s</string>
     <string name="streak_top_level">Dostigao si najviši nivo.</string>
-    <string name="streak_done_today">Danas si već gledao film. Bravo!</string>
-    <string name="streak_at_risk">Pogledaj film danas da sačuvaš streak.</string>
-    <string name="streak_start">Pogledaj film danas da započneš streak.</string>
+    <string name="streak_done_today">Danas si već nešto gledao. Bravo!</string>
+    <string name="streak_at_risk">Pogledaj film ili epizodu danas da sačuvaš streak.</string>
+    <string name="streak_start">Pogledaj film ili epizodu danas da započneš streak.</string>
     <string name="streak_status_current">Trenutni</string>
     <string name="streak_status_reached">Dostignut</string>
     <string name="streak_status_locked">Zaključan</string>
@@ -257,6 +257,56 @@
     <string name="streak_level_blaze">Vatra</string>
     <string name="streak_level_inferno">Inferno</string>
     <string name="streak_level_legend">Legenda</string>
+
+    <string name="media_movies">Filmovi</string>
+    <string name="media_shows">Serije</string>
+    <string name="tv_explore">Istraži serije</string>
+    <string name="discover_search_shows_hint">Naziv serije…</string>
+    <string name="discover_new_shows">Nove serije</string>
+    <string name="discover_upcoming_shows">Serije uskoro</string>
+    <string name="discover_top_rated_shows">Najbolje ocenjene serije</string>
+    <string name="cat_trending_shows">Serije u trendu</string>
+    <string name="home_popular_shows">Popularne serije</string>
+    <string name="home_trending_shows">Serije u trendu</string>
+    <string name="home_continue_watching">Nastavi gledanje</string>
+    <string name="tv_premieres_on">Premijera %1$s</string>
+    <string name="tv_status_returning">Emituje se</string>
+    <string name="tv_status_ended">Završena</string>
+    <string name="tv_status_canceled">Otkazana</string>
+    <string name="tv_status_in_production">U produkciji</string>
+    <string name="tv_status_planned">Planirana</string>
+    <string name="tv_status_pilot">Pilot</string>
+    <string name="tv_rate">Oceni</string>
+    <string name="tv_edit_rating">Izmeni ocenu i recenziju</string>
+    <string name="tv_your_note">Tvoja ocena i recenzija</string>
+    <string name="tv_progress_title">Tvoj napredak</string>
+    <string name="tv_not_aired_yet">Još nijedna epizoda nije emitovana.</string>
+    <string name="tv_mark_next">Označi S%1$d E%2$d kao pogledanu</string>
+    <string name="tv_caught_up">Pogledao si sve što je emitovano.</string>
+    <string name="tv_next_airs">Sledeća epizoda, S%1$d E%2$d, izlazi %3$s</string>
+    <string name="tv_next_episode">Sledeće: S%1$d E%2$d</string>
+    <string name="tv_seasons">Sezone</string>
+    <string name="tv_season_fallback">Sezona %1$d</string>
+    <string name="tv_season_airs">Izlazi %1$s</string>
+    <string name="tv_season_mark_watched">Označi sezonu kao pogledanu</string>
+    <string name="tv_season_mark_unwatched">Poništi gledanje sezone</string>
+    <string name="tv_episode_fallback">Epizoda %1$d</string>
+    <string name="tv_episode_not_aired">Još nije emitovana</string>
+    <string name="tv_episode_mark_watched">Označi epizodu kao pogledanu</string>
+    <string name="tv_episode_mark_unwatched">Poništi gledanje epizode</string>
+    <string name="tv_mark_up_to">Označi sve do ove epizode kao pogledano</string>
+    <string name="tv_created_by">Kreatori</string>
+    <string name="tv_network">Mreža</string>
+    <string name="tv_similar">Slične serije</string>
+    <string name="tv_watchlist_empty_title">Nema serija na tvom watchlistu</string>
+    <string name="tv_watchlist_empty_message">Sačuvaj serije ovde da ih gledaš kasnije.</string>
+    <string name="tv_favorites_empty_title">Još nema omiljenih serija</string>
+    <string name="tv_favorites_empty_message">Dodirni srce na seriji da je sačuvaš ovde.</string>
+    <string name="tv_watched_empty_title">Još nisi počeo nijednu seriju</string>
+    <string name="tv_watched_empty_message">Označi epizodu kao pogledanu i serija će se pojaviti ovde sa tvojim napretkom.</string>
+    <string name="tv_watched_filter_empty">Nema serija</string>
+    <string name="tv_filter_in_progress">U toku</string>
+    <string name="tv_completed">Završeno</string>
 
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
@@ -292,5 +342,30 @@
         <item quantity="one">Još %1$d dan do nivoa %2$s</item>
         <item quantity="few">Još %1$d dana do nivoa %2$s</item>
         <item quantity="other">Još %1$d dana do nivoa %2$s</item>
+    </plurals>
+    <plurals name="tv_season_count">
+        <item quantity="one">%d sezona</item>
+        <item quantity="few">%d sezone</item>
+        <item quantity="other">%d sezona</item>
+    </plurals>
+    <plurals name="tv_episode_count">
+        <item quantity="one">%d epizoda</item>
+        <item quantity="few">%d epizode</item>
+        <item quantity="other">%d epizoda</item>
+    </plurals>
+    <plurals name="tv_episodes_watched">
+        <item quantity="one">Pogledano %1$d od %2$d epizode</item>
+        <item quantity="few">Pogledano %1$d od %2$d epizode</item>
+        <item quantity="other">Pogledano %1$d od %2$d epizoda</item>
+    </plurals>
+    <plurals name="tv_season_progress">
+        <item quantity="one">%1$d / %2$d epizoda</item>
+        <item quantity="few">%1$d / %2$d epizode</item>
+        <item quantity="other">%1$d / %2$d epizoda</item>
+    </plurals>
+    <plurals name="tv_watched_count">
+        <item quantity="one">%d pogledana epizoda</item>
+        <item quantity="few">%d pogledane epizode</item>
+        <item quantity="other">%d pogledanih epizoda</item>
     </plurals>
 </resources>

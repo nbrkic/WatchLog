@@ -6,6 +6,10 @@ import com.nemanja.watchlog.data.repository.FavoriteRepositoryImpl
 import com.nemanja.watchlog.data.repository.MovieRepositoryImpl
 import com.nemanja.watchlog.data.repository.PeopleRepositoryImpl
 import com.nemanja.watchlog.data.repository.SettingsRepositoryImpl
+import com.nemanja.watchlog.data.repository.TvFavoriteRepositoryImpl
+import com.nemanja.watchlog.data.repository.TvProgressRepositoryImpl
+import com.nemanja.watchlog.data.repository.TvRepositoryImpl
+import com.nemanja.watchlog.data.repository.TvWatchlistRepositoryImpl
 import com.nemanja.watchlog.data.repository.WatchedRepositoryImpl
 import com.nemanja.watchlog.data.repository.WatchlistRepositoryImpl
 import com.nemanja.watchlog.domain.repository.BackupRepository
@@ -14,6 +18,10 @@ import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.PeopleRepository
 import com.nemanja.watchlog.domain.repository.SettingsRepository
+import com.nemanja.watchlog.domain.repository.TvFavoriteRepository
+import com.nemanja.watchlog.domain.repository.TvProgressRepository
+import com.nemanja.watchlog.domain.repository.TvRepository
+import com.nemanja.watchlog.domain.repository.TvWatchlistRepository
 import com.nemanja.watchlog.domain.repository.WatchedRepository
 import com.nemanja.watchlog.domain.repository.WatchlistRepository
 import dagger.Binds
@@ -57,4 +65,20 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTvRepository(impl: TvRepositoryImpl): TvRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTvWatchlistRepository(impl: TvWatchlistRepositoryImpl): TvWatchlistRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTvFavoriteRepository(impl: TvFavoriteRepositoryImpl): TvFavoriteRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTvProgressRepository(impl: TvProgressRepositoryImpl): TvProgressRepository
 }

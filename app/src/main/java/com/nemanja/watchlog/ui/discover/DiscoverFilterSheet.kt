@@ -54,14 +54,18 @@ private val releaseStatusOptions = listOf(
     ReleaseStatus.UPCOMING to R.string.discover_status_upcoming
 )
 
-/** Every discovery filter in one sheet; nothing takes effect until "Apply", and "Reset" only clears the draft. */
+/**
+ * Every discovery filter in one sheet; nothing takes effect until "Apply", and "Reset" only clears the draft.
+ * Shows have no runtime or release-status filter, so with [forShows] those two sections are left out.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DiscoverFilterSheet(
     genres: List<Genre>,
     current: DiscoverFilters,
     onApply: (DiscoverFilters) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    forShows: Boolean = false
 ) {
     var draft by remember { mutableStateOf(current) }
     var yearText by remember { mutableStateOf(current.year?.toString().orEmpty()) }
@@ -148,25 +152,27 @@ fun DiscoverFilterSheet(
             }
         }
 
-        SectionTitle(stringResource(R.string.discover_release_status))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            releaseStatusOptions.forEach { (status, labelRes) ->
-                WlFilterChip(
-                    selected = draft.releaseStatus == status,
-                    onClick = { draft = draft.copy(releaseStatus = status) },
-                    label = stringResource(labelRes)
-                )
+        if (!forShows) {
+            SectionTitle(stringResource(R.string.discover_release_status))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                releaseStatusOptions.forEach { (status, labelRes) ->
+                    WlFilterChip(
+                        selected = draft.releaseStatus == status,
+                        onClick = { draft = draft.copy(releaseStatus = status) },
+                        label = stringResource(labelRes)
+                    )
+                }
             }
-        }
 
-        SectionTitle(stringResource(R.string.discover_runtime))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            runtimeBuckets.forEach { bucket ->
-                WlFilterChip(
-                    selected = draft.minRuntime == bucket.min && draft.maxRuntime == bucket.max,
-                    onClick = { draft = draft.copy(minRuntime = bucket.min, maxRuntime = bucket.max) },
-                    label = stringResource(bucket.labelRes)
-                )
+            SectionTitle(stringResource(R.string.discover_runtime))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                runtimeBuckets.forEach { bucket ->
+                    WlFilterChip(
+                        selected = draft.minRuntime == bucket.min && draft.maxRuntime == bucket.max,
+                        onClick = { draft = draft.copy(minRuntime = bucket.min, maxRuntime = bucket.max) },
+                        label = stringResource(bucket.labelRes)
+                    )
+                }
             }
         }
     }

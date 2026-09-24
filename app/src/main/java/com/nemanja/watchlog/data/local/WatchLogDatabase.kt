@@ -10,6 +10,11 @@ import com.nemanja.watchlog.data.local.dao.MovieDao
 import com.nemanja.watchlog.data.local.dao.PeopleDao
 import com.nemanja.watchlog.data.local.dao.RatingDao
 import com.nemanja.watchlog.data.local.dao.ReviewDao
+import com.nemanja.watchlog.data.local.dao.TvFavoriteDao
+import com.nemanja.watchlog.data.local.dao.TvProgressDao
+import com.nemanja.watchlog.data.local.dao.TvShowDao
+import com.nemanja.watchlog.data.local.dao.TvShowNoteDao
+import com.nemanja.watchlog.data.local.dao.TvWatchlistDao
 import com.nemanja.watchlog.data.local.dao.UserPreferenceDao
 import com.nemanja.watchlog.data.local.dao.WatchEntryDao
 import com.nemanja.watchlog.data.local.dao.WatchSessionDao
@@ -21,6 +26,11 @@ import com.nemanja.watchlog.data.local.entity.MovieEntity
 import com.nemanja.watchlog.data.local.entity.MoviePersonEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
+import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
+import com.nemanja.watchlog.data.local.entity.TvFavoriteEntity
+import com.nemanja.watchlog.data.local.entity.TvShowEntity
+import com.nemanja.watchlog.data.local.entity.TvShowNoteEntity
+import com.nemanja.watchlog.data.local.entity.TvWatchlistEntity
 import com.nemanja.watchlog.data.local.entity.UserPreferenceEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
 import com.nemanja.watchlog.data.local.entity.WatchSessionEntity
@@ -38,9 +48,14 @@ import com.nemanja.watchlog.data.local.entity.WatchlistEntryEntity
         FavoriteEntity::class,
         CollectionEntity::class,
         CollectionMovieEntity::class,
-        UserPreferenceEntity::class
+        UserPreferenceEntity::class,
+        TvShowEntity::class,
+        TvWatchlistEntity::class,
+        TvFavoriteEntity::class,
+        TvEpisodeWatchEntity::class,
+        TvShowNoteEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -56,4 +71,9 @@ abstract class WatchLogDatabase : RoomDatabase() {
     abstract fun collectionDao(): CollectionDao
     abstract fun userPreferenceDao(): UserPreferenceDao
     abstract fun backupDao(): BackupDao
+    abstract fun tvShowDao(): TvShowDao
+    abstract fun tvWatchlistDao(): TvWatchlistDao
+    abstract fun tvFavoriteDao(): TvFavoriteDao
+    abstract fun tvProgressDao(): TvProgressDao
+    abstract fun tvShowNoteDao(): TvShowNoteDao
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.nemanja.watchlog.data.local.MIGRATION_2_3
 import com.nemanja.watchlog.data.local.MIGRATION_3_4
+import com.nemanja.watchlog.data.local.MIGRATION_4_5
 import com.nemanja.watchlog.data.local.WatchLogDatabase
 import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
@@ -12,6 +13,11 @@ import com.nemanja.watchlog.data.local.dao.MovieDao
 import com.nemanja.watchlog.data.local.dao.PeopleDao
 import com.nemanja.watchlog.data.local.dao.RatingDao
 import com.nemanja.watchlog.data.local.dao.ReviewDao
+import com.nemanja.watchlog.data.local.dao.TvFavoriteDao
+import com.nemanja.watchlog.data.local.dao.TvProgressDao
+import com.nemanja.watchlog.data.local.dao.TvShowDao
+import com.nemanja.watchlog.data.local.dao.TvShowNoteDao
+import com.nemanja.watchlog.data.local.dao.TvWatchlistDao
 import com.nemanja.watchlog.data.local.dao.UserPreferenceDao
 import com.nemanja.watchlog.data.local.dao.WatchEntryDao
 import com.nemanja.watchlog.data.local.dao.WatchSessionDao
@@ -31,7 +37,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
         Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 
@@ -67,4 +73,19 @@ object DatabaseModule {
 
     @Provides
     fun provideBackupDao(db: WatchLogDatabase): BackupDao = db.backupDao()
+
+    @Provides
+    fun provideTvShowDao(db: WatchLogDatabase): TvShowDao = db.tvShowDao()
+
+    @Provides
+    fun provideTvWatchlistDao(db: WatchLogDatabase): TvWatchlistDao = db.tvWatchlistDao()
+
+    @Provides
+    fun provideTvFavoriteDao(db: WatchLogDatabase): TvFavoriteDao = db.tvFavoriteDao()
+
+    @Provides
+    fun provideTvProgressDao(db: WatchLogDatabase): TvProgressDao = db.tvProgressDao()
+
+    @Provides
+    fun provideTvShowNoteDao(db: WatchLogDatabase): TvShowNoteDao = db.tvShowNoteDao()
 }

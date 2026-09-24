@@ -4,6 +4,9 @@ import com.nemanja.watchlog.data.remote.dto.GenreListResponseDto
 import com.nemanja.watchlog.data.remote.dto.MovieDetailsDto
 import com.nemanja.watchlog.data.remote.dto.MovieDto
 import com.nemanja.watchlog.data.remote.dto.PagedResponseDto
+import com.nemanja.watchlog.data.remote.dto.TvSeasonDetailsDto
+import com.nemanja.watchlog.data.remote.dto.TvShowDetailsDto
+import com.nemanja.watchlog.data.remote.dto.TvShowDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -58,4 +61,52 @@ interface TmdbApiService {
 
     @GET("genre/movie/list")
     suspend fun getGenres(): GenreListResponseDto
+
+    @GET("search/tv")
+    suspend fun searchShows(
+        @Query("query") query: String,
+        @Query("page") page: Int = 1,
+        @Query("include_adult") includeAdult: Boolean = false
+    ): PagedResponseDto<TvShowDto>
+
+    @GET("tv/{showId}")
+    suspend fun getShowDetails(
+        @Path("showId") showId: Int,
+        @Query("append_to_response") appendToResponse: String = "aggregate_credits,videos,similar"
+    ): TvShowDetailsDto
+
+    @GET("tv/{showId}/season/{seasonNumber}")
+    suspend fun getSeason(
+        @Path("showId") showId: Int,
+        @Path("seasonNumber") seasonNumber: Int
+    ): TvSeasonDetailsDto
+
+    @GET("tv/popular")
+    suspend fun getPopularShows(@Query("page") page: Int = 1): PagedResponseDto<TvShowDto>
+
+    @GET("tv/top_rated")
+    suspend fun getTopRatedShows(@Query("page") page: Int = 1): PagedResponseDto<TvShowDto>
+
+    /** timeWindow: "day" or "week" */
+    @GET("trending/tv/{timeWindow}")
+    suspend fun getTrendingShows(
+        @Path("timeWindow") timeWindow: String,
+        @Query("page") page: Int = 1
+    ): PagedResponseDto<TvShowDto>
+
+    @GET("discover/tv")
+    suspend fun discoverShows(
+        @Query("page") page: Int = 1,
+        @Query("with_genres") withGenres: String? = null,
+        @Query("first_air_date_year") firstAirYear: Int? = null,
+        @Query("sort_by") sortBy: String? = null,
+        @Query("vote_average.gte") minRating: Double? = null,
+        @Query("with_original_language") originalLanguage: String? = null,
+        @Query("vote_count.gte") minVotes: Int? = null,
+        @Query("first_air_date.gte") airedFrom: String? = null,
+        @Query("first_air_date.lte") airedBefore: String? = null
+    ): PagedResponseDto<TvShowDto>
+
+    @GET("genre/tv/list")
+    suspend fun getShowGenres(): GenreListResponseDto
 }

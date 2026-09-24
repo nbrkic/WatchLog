@@ -37,3 +37,10 @@ data class CategoryRoute(val category: String)
 
 @Serializable
 object StreakRoute
+
+@Serializable
+data class TvDetailsRoute(val showId: Int)
+
+/** [category] is a [TvCategory] name; typed routes can't carry an enum directly. */
+@Serializable
+data class TvCategoryRoute(val category: String)

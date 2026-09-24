@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +30,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchlistItem
+import com.nemanja.watchlog.ui.common.MediaKind
+import com.nemanja.watchlog.ui.common.MediaKindSwitch
 import com.nemanja.watchlog.ui.common.MovieListRow
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
 import androidx.compose.material3.Text
@@ -44,10 +47,12 @@ import com.nemanja.watchlog.ui.watched.WatchEntrySheet
 @Composable
 fun WatchlistScreen(
     onMovieClick: (Int) -> Unit,
+    onShowClick: (Int) -> Unit,
     onExplore: () -> Unit,
     viewModel: WatchlistViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var kind by rememberSaveable { mutableStateOf(MediaKind.MOVIES) }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var loggingItem by remember { mutableStateOf<WatchlistItem?>(null) }
 
@@ -68,7 +73,7 @@ fun WatchlistScreen(
         WlTopBar(
             title = stringResource(R.string.watchlist_title),
             actions = {
-                Box {
+                if (kind == MediaKind.MOVIES) Box {
                     WlIconButton(
                         icon = Icons.AutoMirrored.Outlined.Sort,
                         contentDescription = stringResource(R.string.common_sort),
@@ -96,6 +101,12 @@ fun WatchlistScreen(
                 }
             }
         )
+        MediaKindSwitch(selected = kind, onSelect = { kind = it })
+
+        if (kind == MediaKind.SHOWS) {
+            TvWatchlistContent(onShowClick = onShowClick, onExplore = onExplore)
+            return@Column
+        }
 
         if (uiState.availableGenres.isNotEmpty()) {
             LazyRow(

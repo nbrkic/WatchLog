@@ -247,8 +247,8 @@
     <string name="streak_best">Longest streak: %1$s</string>
     <string name="streak_top_level">You\'ve reached the top level.</string>
     <string name="streak_done_today">You\'ve watched something today. Nice!</string>
-    <string name="streak_at_risk">Watch a movie today to keep your streak alive.</string>
-    <string name="streak_start">Watch a movie today to start a streak.</string>
+    <string name="streak_at_risk">Watch a movie or an episode today to keep your streak alive.</string>
+    <string name="streak_start">Watch a movie or an episode today to start a streak.</string>
     <string name="streak_status_current">Current</string>
     <string name="streak_status_reached">Reached</string>
     <string name="streak_status_locked">Locked</string>
@@ -259,6 +259,56 @@
     <string name="streak_level_blaze">Blaze</string>
     <string name="streak_level_inferno">Inferno</string>
     <string name="streak_level_legend">Legend</string>
+
+    <string name="media_movies">Movies</string>
+    <string name="media_shows">Shows</string>
+    <string name="tv_explore">Explore shows</string>
+    <string name="discover_search_shows_hint">TV show title…</string>
+    <string name="discover_new_shows">New shows</string>
+    <string name="discover_upcoming_shows">Upcoming shows</string>
+    <string name="discover_top_rated_shows">Top rated shows</string>
+    <string name="cat_trending_shows">Trending shows</string>
+    <string name="home_popular_shows">Popular shows</string>
+    <string name="home_trending_shows">Trending shows</string>
+    <string name="home_continue_watching">Continue watching</string>
+    <string name="tv_premieres_on">Premieres %1$s</string>
+    <string name="tv_status_returning">Returning</string>
+    <string name="tv_status_ended">Ended</string>
+    <string name="tv_status_canceled">Canceled</string>
+    <string name="tv_status_in_production">In production</string>
+    <string name="tv_status_planned">Planned</string>
+    <string name="tv_status_pilot">Pilot</string>
+    <string name="tv_rate">Rate</string>
+    <string name="tv_edit_rating">Edit rating and review</string>
+    <string name="tv_your_note">Your rating and review</string>
+    <string name="tv_progress_title">Your progress</string>
+    <string name="tv_not_aired_yet">No episodes have aired yet.</string>
+    <string name="tv_mark_next">Mark S%1$d E%2$d as watched</string>
+    <string name="tv_caught_up">You\'re all caught up.</string>
+    <string name="tv_next_airs">Next episode, S%1$d E%2$d, airs %3$s</string>
+    <string name="tv_next_episode">Next: S%1$d E%2$d</string>
+    <string name="tv_seasons">Seasons</string>
+    <string name="tv_season_fallback">Season %1$d</string>
+    <string name="tv_season_airs">Airs %1$s</string>
+    <string name="tv_season_mark_watched">Mark season as watched</string>
+    <string name="tv_season_mark_unwatched">Mark season as not watched</string>
+    <string name="tv_episode_fallback">Episode %1$d</string>
+    <string name="tv_episode_not_aired">Not aired yet</string>
+    <string name="tv_episode_mark_watched">Mark episode as watched</string>
+    <string name="tv_episode_mark_unwatched">Mark episode as not watched</string>
+    <string name="tv_mark_up_to">Mark everything up to here as watched</string>
+    <string name="tv_created_by">Created by</string>
+    <string name="tv_network">Network</string>
+    <string name="tv_similar">Similar shows</string>
+    <string name="tv_watchlist_empty_title">No shows on your watchlist</string>
+    <string name="tv_watchlist_empty_message">Save shows here to watch later.</string>
+    <string name="tv_favorites_empty_title">No favorite shows yet</string>
+    <string name="tv_favorites_empty_message">Tap the heart on a show to keep it here.</string>
+    <string name="tv_watched_empty_title">No shows started yet</string>
+    <string name="tv_watched_empty_message">Mark an episode as watched and the show will appear here with your progress.</string>
+    <string name="tv_watched_filter_empty">No shows here</string>
+    <string name="tv_filter_in_progress">In progress</string>
+    <string name="tv_completed">Completed</string>
 
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
@@ -287,5 +337,25 @@
     <plurals name="streak_to_next">
         <item quantity="one">%1$d more day to reach %2$s</item>
         <item quantity="other">%1$d more days to reach %2$s</item>
+    </plurals>
+    <plurals name="tv_season_count">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
+    <plurals name="tv_episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="tv_episodes_watched">
+        <item quantity="one">%1$d of %2$d episode watched</item>
+        <item quantity="other">%1$d of %2$d episodes watched</item>
+    </plurals>
+    <plurals name="tv_season_progress">
+        <item quantity="one">%1$d / %2$d episode</item>
+        <item quantity="other">%1$d / %2$d episodes</item>
+    </plurals>
+    <plurals name="tv_watched_count">
+        <item quantity="one">%d episode watched</item>
+        <item quantity="other">%d episodes watched</item>
     </plurals>
 </resources>
