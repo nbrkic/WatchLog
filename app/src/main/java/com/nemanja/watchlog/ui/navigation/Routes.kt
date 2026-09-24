@@ -39,6 +39,10 @@ data class CategoryRoute(val category: String)
 @Serializable
 object StreakRoute
 
+/** [date] is an ISO local date (2026-09-24); typed routes can't carry a LocalDate directly. */
+@Serializable
+data class DayWatchesRoute(val date: String)
+
 @Serializable
 data class TvDetailsRoute(val showId: Int)
 

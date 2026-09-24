@@ -73,6 +73,7 @@ import com.nemanja.watchlog.ui.common.DiscoverKindRequests
 import com.nemanja.watchlog.ui.common.MediaKind
 import com.nemanja.watchlog.ui.category.TvCategoryScreen
 import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
+import com.nemanja.watchlog.ui.daywatches.DayWatchesScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
 import com.nemanja.watchlog.ui.discover.DiscoverScreen
 import com.nemanja.watchlog.ui.home.HomeScreen
@@ -228,7 +229,17 @@ fun WatchLogNavHost() {
                 )
             }
             pushed<StreakRoute> {
-                StreakScreen(onBack = { navController.popBackStack() })
+                StreakScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenDay = { date -> navController.navigate(DayWatchesRoute(date.toString())) }
+                )
+            }
+            pushed<DayWatchesRoute> {
+                DayWatchesScreen(
+                    onBack = { navController.popBackStack() },
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
+                )
             }
             pushed<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() })

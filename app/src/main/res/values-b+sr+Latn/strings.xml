@@ -326,6 +326,10 @@
     <string name="recs_no_data_shows">Još nemamo dovoljno podataka o tvom ukusu.\nPogledaj, oceni ili dodaj u omiljene bar 3 serije pa se vrati.</string>
     <string name="home_recommended_shows">Preporučene serije</string>
 
+    <string name="day_empty">Tog dana ništa nije gledano.</string>
+    <string name="tv_episode_run_single">S%1$d E%2$d</string>
+    <string name="tv_episode_run">S%1$d E%2$d–%3$d</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>

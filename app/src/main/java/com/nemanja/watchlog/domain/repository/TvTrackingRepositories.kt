@@ -1,6 +1,7 @@
 package com.nemanja.watchlog.domain.repository
 
 import com.nemanja.watchlog.domain.model.EpisodeRef
+import com.nemanja.watchlog.domain.model.EpisodeWatch
 import com.nemanja.watchlog.domain.model.TvFavoriteItem
 import com.nemanja.watchlog.domain.model.TvLibraryItem
 import com.nemanja.watchlog.domain.model.TvShow
@@ -30,6 +31,9 @@ interface TvProgressRepository {
 
     /** Every show with at least one watched episode, most recently watched first. */
     fun observeLibrary(): Flow<List<TvLibraryItem>>
+
+    /** Every watched episode of every show, with its show and the moment it was watched; feeds the day view. */
+    fun observeEpisodeWatches(): Flow<List<EpisodeWatch>>
 
     /** When each watched episode was marked, epoch millis; feeds the streak. */
     fun observeWatchTimes(): Flow<List<Long>>

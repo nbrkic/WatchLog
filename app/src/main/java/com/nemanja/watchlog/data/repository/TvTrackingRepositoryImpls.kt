@@ -15,6 +15,7 @@ import com.nemanja.watchlog.data.local.structure
 import com.nemanja.watchlog.data.local.toDomain
 import com.nemanja.watchlog.data.local.toEntity
 import com.nemanja.watchlog.domain.model.EpisodeRef
+import com.nemanja.watchlog.domain.model.EpisodeWatch
 import com.nemanja.watchlog.domain.model.TvFavoriteItem
 import com.nemanja.watchlog.domain.model.TvLibraryItem
 import com.nemanja.watchlog.domain.model.TvShow
@@ -101,6 +102,16 @@ class TvProgressRepositoryImpl @Inject constructor(
                     episodeRuntime = show.episodeRuntime
                 )
             }.sortedByDescending { it.lastWatchedAt }
+        }
+
+    override fun observeEpisodeWatches(): Flow<List<EpisodeWatch>> =
+        combine(showDao.observeStartedShows(), progressDao.observeAll()) { shows, rows ->
+            val showsById = shows.associateBy { it.tmdbId }
+            rows.mapNotNull { row ->
+                showsById[row.showId]?.let {
+                    EpisodeWatch(it.toDomain(), EpisodeRef(row.seasonNumber, row.episodeNumber), row.watchedAt)
+                }
+            }
         }
 
     override fun observeWatchTimes(): Flow<List<Long>> = progressDao.observeWatchTimes()

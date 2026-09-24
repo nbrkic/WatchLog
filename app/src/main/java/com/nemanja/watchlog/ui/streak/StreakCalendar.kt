@@ -2,6 +2,7 @@ package com.nemanja.watchlog.ui.streak
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +51,7 @@ import java.time.temporal.WeekFields
 fun StreakCalendar(
     watchedDays: Set<LocalDate>,
     today: LocalDate,
+    onDayClick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = MaterialTheme.wl
@@ -112,6 +115,7 @@ fun StreakCalendar(
                                 watched = date in watchedDays,
                                 isToday = date == today,
                                 isFuture = date.isAfter(today),
+                                onClick = { onDayClick(date) },
                                 modifier = Modifier.weight(1f)
                             )
                         } else {
@@ -125,7 +129,14 @@ fun StreakCalendar(
 }
 
 @Composable
-private fun DayCell(date: LocalDate, watched: Boolean, isToday: Boolean, isFuture: Boolean, modifier: Modifier = Modifier) {
+private fun DayCell(
+    date: LocalDate,
+    watched: Boolean,
+    isToday: Boolean,
+    isFuture: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val c = MaterialTheme.wl
     val textColor = when {
         watched -> c.onPrimary
@@ -140,6 +151,8 @@ private fun DayCell(date: LocalDate, watched: Boolean, isToday: Boolean, isFutur
                 .clip(CircleShape)
                 .then(if (watched) Modifier.background(c.primary) else Modifier)
                 .then(if (isToday && !watched) Modifier.border(1.5.dp, c.primary, CircleShape) else Modifier)
+                // Only a day with something watched leads anywhere: it opens what was watched that day.
+                .then(if (watched) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
                 .semantics { contentDescription = date.toString() },
             contentAlignment = Alignment.Center
         ) {

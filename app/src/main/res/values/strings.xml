@@ -328,6 +328,10 @@
     <string name="recs_no_data_shows">We don\'t know enough about your taste yet.\nWatch, rate or favorite at least 3 shows, then come back.</string>
     <string name="home_recommended_shows">Recommended shows</string>
 
+    <string name="day_empty">Nothing was watched on this day.</string>
+    <string name="tv_episode_run_single">S%1$d E%2$d</string>
+    <string name="tv_episode_run">S%1$d E%2$d–%3$d</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>

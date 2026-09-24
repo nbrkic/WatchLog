@@ -43,20 +43,22 @@ import com.nemanja.watchlog.ui.designsystem.WlTopBar
 import com.nemanja.watchlog.ui.theme.WlDimens
 import com.nemanja.watchlog.ui.theme.WlShapes
 import com.nemanja.watchlog.ui.theme.wl
+import java.time.LocalDate
 
 /** The calendar on top, then where you stand, then the whole ladder of levels and what each one takes. */
 @Composable
 fun StreakScreen(
     onBack: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     viewModel: StreakViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    StreakContent(streak = state, onBack = onBack)
+    StreakContent(streak = state, onBack = onBack, onOpenDay = onOpenDay)
 }
 
 /** The screen itself, apart from the view model, so it can be previewed with any streak. */
 @Composable
-internal fun StreakContent(streak: StreakState?, onBack: () -> Unit) {
+internal fun StreakContent(streak: StreakState?, onBack: () -> Unit, onOpenDay: (LocalDate) -> Unit) {
     Column(modifier = Modifier.fillMaxSize()) {
         WlTopBar(title = stringResource(R.string.streak_title), onBack = onBack)
         streak?.let {
@@ -68,7 +70,7 @@ internal fun StreakContent(streak: StreakState?, onBack: () -> Unit) {
                     .padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StreakCalendar(watchedDays = it.watchedDays, today = it.today)
+                StreakCalendar(watchedDays = it.watchedDays, today = it.today, onDayClick = onOpenDay)
                 CurrentStreakCard(it)
                 Text(
                     text = stringResource(R.string.streak_levels_title),
