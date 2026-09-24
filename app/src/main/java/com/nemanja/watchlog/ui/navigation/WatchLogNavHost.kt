@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -199,25 +201,25 @@ fun WatchLogNavHost() {
             composable<ProfileRoute> {
                 ProfileScreen(onOpenSettings = { navController.navigate(SettingsRoute) })
             }
-            composable<CategoryRoute> {
+            pushed<CategoryRoute> {
                 MovieCategoryScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
                 )
             }
-            composable<TvCategoryRoute> {
+            pushed<TvCategoryRoute> {
                 TvCategoryScreen(
                     onBack = { navController.popBackStack() },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
-            composable<TvDetailsRoute> {
+            pushed<TvDetailsRoute> {
                 TvDetailsScreen(
                     onBack = { navController.popBackStack() },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
-            composable<RecommendationsRoute> { entry ->
+            pushed<RecommendationsRoute> { entry ->
                 RecommendationsScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
@@ -225,26 +227,38 @@ fun WatchLogNavHost() {
                     initialKind = MediaKind.valueOf(entry.toRoute<RecommendationsRoute>().kind)
                 )
             }
-            composable<StreakRoute> {
+            pushed<StreakRoute> {
                 StreakScreen(onBack = { navController.popBackStack() })
             }
-            composable<SettingsRoute> {
+            pushed<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() })
             }
-            composable<CollectionDetailRoute> {
+            pushed<CollectionDetailRoute> {
                 CollectionDetailScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
-            composable<MovieDetailsRoute> {
+            pushed<MovieDetailsRoute> {
                 MovieDetailsScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
                 )
             }
         }
+    }
+}
+
+/**
+ * A screen opened on top of a tab. It has no bottom bar, so nothing else keeps it clear of the system navigation
+ * bar (the three buttons or the gesture line): it pads itself, and its own content stays above it.
+ */
+private inline fun <reified T : Any> NavGraphBuilder.pushed(
+    noinline content: @Composable (NavBackStackEntry) -> Unit
+) {
+    composable<T> { entry ->
+        Box(modifier = Modifier.fillMaxSize().navigationBarsPadding()) { content(entry) }
     }
 }
 

@@ -2,4 +2,6 @@
 <resources>
     <!-- The dark WatchLog background, so the window is already the right color before the first frame is drawn. -->
     <color name="wl_window_background">#FF080D14</color>
+    <!-- Behind the launcher icon's clapperboard: the app's accent blue. -->
+    <color name="ic_launcher_background">#FF63BFF5</color>
 </resources>
