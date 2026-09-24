@@ -69,7 +69,7 @@ object TasteProfileBuilder {
     private const val SEED_MIN_AFFINITY = 0.5
     private const val MAX_SEEDS = 3
 
-    private class MovieSignal(val movie: Movie, var affinity: Double, val rating: Int?)
+    private class MovieSignal(val movie: Movie, var affinity: Double, val rating: Double?)
 
     fun build(
         watched: List<WatchedEntry>,

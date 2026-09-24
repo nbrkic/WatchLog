@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.ui.common.HorizontalBarChart
 import com.nemanja.watchlog.ui.common.RatingLineChart
 import com.nemanja.watchlog.ui.common.SimpleBarChart
@@ -136,10 +137,10 @@ private fun SummaryGrid(uiState: StatisticsUiState) {
             WlCard(modifier = Modifier.fillMaxWidth(), shape = WlShapes.card) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     uiState.highestRated?.let { best ->
-                        RatedLine(stringResource(R.string.stats_highest_label), best.movie.title, best.rating ?: 0)
+                        RatedLine(stringResource(R.string.stats_highest_label), best.movie.title, best.rating ?: 0.0)
                     }
                     uiState.lowestRated?.let { worst ->
-                        RatedLine(stringResource(R.string.stats_lowest_label), worst.movie.title, worst.rating ?: 0)
+                        RatedLine(stringResource(R.string.stats_lowest_label), worst.movie.title, worst.rating ?: 0.0)
                     }
                 }
             }
@@ -148,7 +149,7 @@ private fun SummaryGrid(uiState: StatisticsUiState) {
 }
 
 @Composable
-internal fun RatedLine(label: String, title: String, rating: Int) {
+internal fun RatedLine(label: String, title: String, rating: Double) {
     val c = MaterialTheme.wl
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
@@ -157,7 +158,7 @@ internal fun RatedLine(label: String, title: String, rating: Int) {
         }
         Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(14.dp))
         Text(
-            text = " $rating/10",
+            text = " ${formatRating(rating)}/10",
             style = MaterialTheme.typography.labelLarge,
             color = c.personalRating
         )

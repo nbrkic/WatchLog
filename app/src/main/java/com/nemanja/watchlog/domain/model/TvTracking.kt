@@ -12,7 +12,7 @@ data class TvFavoriteItem(
 
 /** The user's own verdict on a show; both parts are optional. */
 data class TvShowNote(
-    val rating: Int?,
+    val rating: Double?,
     val review: String?
 )
 

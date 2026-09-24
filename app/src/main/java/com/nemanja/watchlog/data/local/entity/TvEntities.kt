@@ -86,7 +86,7 @@ data class TvEpisodeWatchEntity(
     val watchedAt: Long
 )
 
-/** The user's own verdict on a show as a whole: a 1-10 rating and/or a review, both optional. */
+/** The user's own verdict on a show as a whole: a 0.5-10 rating and/or a review, both optional. */
 @Entity(
     tableName = "tv_show_notes",
     foreignKeys = [
@@ -100,7 +100,7 @@ data class TvEpisodeWatchEntity(
 )
 data class TvShowNoteEntity(
     @PrimaryKey val showId: Int,
-    val rating: Int?,
+    val rating: Double?,
     val review: String?,
     val updatedAt: Long
 )

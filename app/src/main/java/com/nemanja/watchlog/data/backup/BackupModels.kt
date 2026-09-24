@@ -6,8 +6,9 @@ const val BACKUP_APP_NAME = "WatchLog"
 /**
  * 1 = movies only. 2 = adds shows (with their watchlist, favorites, watched episodes, notes and collection
  * membership). A version-1 file says nothing about shows, so restoring one leaves the shows alone.
+ * 3 = ratings are half-point decimals (8.5); older files hold whole numbers, which read as the same ratings.
  */
-const val BACKUP_FORMAT_VERSION = 2
+const val BACKUP_FORMAT_VERSION = 3
 
 /**
  * On-disk backup format. Ratings, reviews and watch sessions are nested inside their watch entry
@@ -61,7 +62,7 @@ data class BackupWatchEntry(
 )
 
 @Serializable
-data class BackupRating(val value: Int, val updatedAt: Long)
+data class BackupRating(val value: Double, val updatedAt: Long)
 
 @Serializable
 data class BackupReview(val text: String, val updatedAt: Long)
@@ -106,4 +107,4 @@ data class BackupSavedShow(val showId: Int, val addedAt: Long)
 data class BackupEpisodeWatch(val showId: Int, val seasonNumber: Int, val episodeNumber: Int, val watchedAt: Long)
 
 @Serializable
-data class BackupShowNote(val showId: Int, val rating: Int? = null, val review: String? = null, val updatedAt: Long = 0)
+data class BackupShowNote(val showId: Int, val rating: Double? = null, val review: String? = null, val updatedAt: Long = 0)

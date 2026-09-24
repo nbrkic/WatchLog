@@ -73,7 +73,7 @@ class WatchedViewModel @Inject constructor(
             filtered = filtered.filter { it.movie.releaseDate?.take(4) == f.year }
         }
         if (f.minRating != null) {
-            filtered = filtered.filter { (it.rating ?: -1) >= f.minRating }
+            filtered = filtered.filter { (it.rating ?: -1.0) >= f.minRating }
         }
 
         val sorted = when (f.sortOrder) {

@@ -92,7 +92,7 @@
     <string name="reason_liked_language">In a language you often watch (%1$s)</string>
     <string name="reason_similar_favorites">Similar to your favorite movies</string>
     <string name="reason_similar_liked">Similar to “%1$s”, which you like</string>
-    <string name="reason_similar_rated">Similar to “%1$s”, which you rated %2$d/10</string>
+    <string name="reason_similar_rated">Similar to “%1$s”, which you rated %2$s/10</string>
     <string name="reason_trending">Trending right now</string>
     <string name="recs_empty">We have no new recommendations for you right now.</string>
     <string name="recs_no_data">We don\'t know enough about your taste yet.\nRate or favorite at least 3 movies, then come back.</string>

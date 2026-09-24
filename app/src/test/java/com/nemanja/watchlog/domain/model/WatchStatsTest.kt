@@ -18,7 +18,7 @@ class WatchStatsTest {
     private var nextId = 1L
 
     private fun watch(movieId: Int, on: Long, rating: Int?) =
-        WatchedEntry(id = nextId++, movie = movie(movieId), watchedAt = on, notes = null, rating = rating, review = null)
+        WatchedEntry(id = nextId++, movie = movie(movieId), watchedAt = on, notes = null, rating = rating?.toDouble(), review = null)
 
     private val months = listOf(YearMonth.of(2026, 7), YearMonth.of(2026, 8), YearMonth.of(2026, 9))
 

@@ -118,7 +118,7 @@ class TasteProfileBuilderTest {
             )
         )
         assertEquals(listOf(1, 2, 3), profile.seeds.map { it.movieId })
-        assertEquals(10, profile.seeds.first().rating)
+        assertEquals(10.0, profile.seeds.first().rating)
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.model.highestRated
 import com.nemanja.watchlog.domain.model.lowestRated
 import com.nemanja.watchlog.domain.model.monthlyAverageRatings
+import com.nemanja.watchlog.domain.model.ratingDistribution
 import com.nemanja.watchlog.domain.model.topPeople
 import com.nemanja.watchlog.domain.model.watchMinutes
 import com.nemanja.watchlog.domain.model.watchesPerYear
@@ -74,11 +75,9 @@ class StatisticsViewModel @Inject constructor(
             .take(8)
 
         val best = highestRated(history)
-        val worst = lowestRated(history)?.takeIf { (it.rating ?: 0) < (best?.rating ?: 0) }
+        val worst = lowestRated(history)?.takeIf { (it.rating ?: 0.0) < (best?.rating ?: 0.0) }
 
         val totalWatchTimeMinutes = history.sumOf { it.watchMinutes }
-
-        val ratingDistribution = (1..10).map { r -> r.toString() to history.count { it.rating == r } }
 
         val decadeDistribution = history
             .mapNotNull { it.movie.releaseDate?.take(4)?.toIntOrNull() }
@@ -107,7 +106,7 @@ class StatisticsViewModel @Inject constructor(
             lowestRated = worst,
             ratingTrend = ratingTrend,
             yearlyActivity = yearlyActivity,
-            ratingDistribution = ratingDistribution,
+            ratingDistribution = ratingDistribution(ratings),
             genreDistribution = genreDistribution,
             decadeDistribution = decadeDistribution,
             topDirector = directors.firstOrNull(),

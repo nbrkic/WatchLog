@@ -30,6 +30,7 @@ import com.nemanja.watchlog.domain.model.episodesPerMonth
 import com.nemanja.watchlog.domain.model.episodesPerYear
 import com.nemanja.watchlog.domain.model.highestRatedShow
 import com.nemanja.watchlog.domain.model.lowestRatedShow
+import com.nemanja.watchlog.domain.model.ratingDistribution
 import com.nemanja.watchlog.domain.model.watchMinutes
 import com.nemanja.watchlog.domain.repository.TvProgressRepository
 import com.nemanja.watchlog.domain.repository.TvRepository
@@ -61,9 +62,9 @@ data class TvStatisticsUiState(
     val totalWatchTimeMinutes: Int = 0,
     val averageRating: Double? = null,
     val favoriteGenre: String? = null,
-    val highestRated: Pair<String, Int>? = null,
+    val highestRated: Pair<String, Double>? = null,
     /** Only set when it really is lower than the best one, so a single rating doesn't appear twice. */
-    val lowestRated: Pair<String, Int>? = null,
+    val lowestRated: Pair<String, Double>? = null,
     val ratingDistribution: List<Pair<String, Int>> = emptyList(),
     val genreDistribution: List<Pair<String, Int>> = emptyList(),
     val decadeDistribution: List<Pair<String, Int>> = emptyList(),
@@ -104,7 +105,7 @@ class TvStatisticsViewModel @Inject constructor(
         val favoriteGenreId = genreCounts.maxByOrNull { it.value }?.key
 
         val best = highestRatedShow(library)
-        val worst = lowestRatedShow(library)?.takeIf { (it.note?.rating ?: 0) < (best?.note?.rating ?: 0) }
+        val worst = lowestRatedShow(library)?.takeIf { (it.note?.rating ?: 0.0) < (best?.note?.rating ?: 0.0) }
 
         return TvStatisticsUiState(
             showsStarted = library.size,
@@ -113,9 +114,9 @@ class TvStatisticsViewModel @Inject constructor(
             totalWatchTimeMinutes = library.sumOf { it.watchMinutes() },
             averageRating = ratings.takeIf { it.isNotEmpty() }?.average(),
             favoriteGenre = favoriteGenreId?.let { names[it] },
-            highestRated = best?.let { it.show.name to (it.note?.rating ?: 0) },
-            lowestRated = worst?.let { it.show.name to (it.note?.rating ?: 0) },
-            ratingDistribution = (1..10).map { r -> r.toString() to ratings.count { it == r } },
+            highestRated = best?.let { it.show.name to (it.note?.rating ?: 0.0) },
+            lowestRated = worst?.let { it.show.name to (it.note?.rating ?: 0.0) },
+            ratingDistribution = ratingDistribution(ratings),
             genreDistribution = genreCounts.entries
                 .mapNotNull { (id, count) -> names[id]?.let { it to count } }
                 .sortedByDescending { it.second }

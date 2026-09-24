@@ -1,6 +1,7 @@
 package com.nemanja.watchlog.data.backup
 
 import com.nemanja.watchlog.domain.model.BackupSummary
+import com.nemanja.watchlog.domain.model.isValidRating
 import kotlinx.serialization.json.Json
 
 /** What is wrong with a backup file; the UI maps each one to a message in the user's language. */
@@ -57,7 +58,7 @@ object BackupCodec {
             if (!entryIds.add(entry.id)) throw BackupFormatException(BackupProblem.DUPLICATE_ENTRIES)
             if (entry.movieId !in movieIds) throw BackupFormatException(BackupProblem.ENTRY_MISSING_MOVIE)
             entry.rating?.let {
-                if (it.value !in 1..10) throw BackupFormatException(BackupProblem.RATING_OUT_OF_RANGE)
+                if (!isValidRating(it.value)) throw BackupFormatException(BackupProblem.RATING_OUT_OF_RANGE)
             }
         }
 
@@ -82,7 +83,7 @@ object BackupCodec {
         }
         file.showNotes.forEach { note ->
             if (note.showId !in showIds) throw BackupFormatException(BackupProblem.SAVED_SHOW_MISSING)
-            note.rating?.let { if (it !in 1..10) throw BackupFormatException(BackupProblem.RATING_OUT_OF_RANGE) }
+            note.rating?.let { if (!isValidRating(it)) throw BackupFormatException(BackupProblem.RATING_OUT_OF_RANGE) }
         }
         file.collections.forEach { collection ->
             collection.shows.forEach {

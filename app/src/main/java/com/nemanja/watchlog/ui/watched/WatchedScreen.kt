@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.ui.common.MovieListRow
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
 import com.nemanja.watchlog.ui.common.formatMillis
@@ -250,7 +251,7 @@ private fun WatchedRow(
                             modifier = Modifier.size(14.dp).padding(end = 0.dp)
                         )
                         Text(
-                            text = "${entry.rating}/10",
+                            text = "${formatRating(entry.rating)}/10",
                             style = MaterialTheme.typography.labelLarge,
                             color = c.personalRating,
                             modifier = Modifier.padding(start = 4.dp)

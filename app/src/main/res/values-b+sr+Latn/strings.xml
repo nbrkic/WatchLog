@@ -90,7 +90,7 @@
     <string name="reason_liked_language">Na jeziku koji često gledaš (%1$s)</string>
     <string name="reason_similar_favorites">Slično tvojim omiljenim filmovima</string>
     <string name="reason_similar_liked">Slično filmu „%1$s” koji ti se sviđa</string>
-    <string name="reason_similar_rated">Slično filmu „%1$s” koji si ocenio %2$d/10</string>
+    <string name="reason_similar_rated">Slično filmu „%1$s” koji si ocenio %2$s/10</string>
     <string name="reason_trending">Trenutno popularno</string>
     <string name="recs_empty">Trenutno nemamo novih preporuka za tebe.</string>
     <string name="recs_no_data">Još nemamo dovoljno podataka o tvom ukusu.\nOceni ili dodaj u omiljene bar 3 filma pa se vrati.</string>

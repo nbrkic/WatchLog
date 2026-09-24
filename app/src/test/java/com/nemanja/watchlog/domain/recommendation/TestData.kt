@@ -29,7 +29,7 @@ internal fun movie(
 )
 
 internal fun watched(movie: Movie, rating: Int?, at: Long = 1_000L, entryId: Long = movie.id.toLong() * 100 + at) =
-    WatchedEntry(id = entryId, movie = movie, watchedAt = at, notes = null, rating = rating, review = null)
+    WatchedEntry(id = entryId, movie = movie, watchedAt = at, notes = null, rating = rating?.toDouble(), review = null)
 
 internal fun favorite(movie: Movie) = FavoriteItem(movie = movie, addedAt = 0L)
 

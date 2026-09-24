@@ -77,8 +77,10 @@ import com.nemanja.watchlog.domain.model.TvEpisode
 import com.nemanja.watchlog.domain.model.TvSeason
 import com.nemanja.watchlog.domain.model.TvShowDetails
 import com.nemanja.watchlog.domain.model.TvShowNote
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.model.isUnreleased
 import com.nemanja.watchlog.domain.model.parseReleaseDate
+import com.nemanja.watchlog.domain.model.ratingFromSlider
 import com.nemanja.watchlog.ui.common.DetailsSkeleton
 import com.nemanja.watchlog.ui.common.ErrorState
 import com.nemanja.watchlog.ui.common.MoviePosterCard
@@ -342,7 +344,7 @@ private fun TvDetailsContent(
                 ActionTile(
                     selected = note?.rating != null || note?.review != null,
                     onClick = onEditNote,
-                    label = note?.rating?.let { "$it/10" } ?: stringResource(R.string.tv_rate),
+                    label = note?.rating?.let { "${formatRating(it)}/10" } ?: stringResource(R.string.tv_rate),
                     description = stringResource(R.string.tv_edit_rating),
                     selectedContainer = c.primaryContainer,
                     selectedContent = c.personalRating,
@@ -548,7 +550,7 @@ private fun NoteCard(note: TvShowNote, onClick: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                         Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("$rating / 10", style = MaterialTheme.typography.labelLarge, color = c.personalRating)
+                        Text("${formatRating(rating)} / 10", style = MaterialTheme.typography.labelLarge, color = c.personalRating)
                     }
                 }
                 note.review?.takeIf { it.isNotBlank() }?.let { review ->
@@ -767,12 +769,12 @@ private fun EpisodeRow(
     }
 }
 
-/** A rating from 1 to 10 and a review for the show as a whole; saving with neither removes the note. */
+/** A rating from 0.5 to 10 and a review for the show as a whole; saving with neither removes the note. */
 @Composable
 private fun TvNoteSheet(
     title: String,
     initial: TvShowNote?,
-    onSave: (Int?, String?) -> Unit,
+    onSave: (Double?, String?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var rating by remember { mutableStateOf(initial?.rating) }
@@ -799,17 +801,17 @@ private fun TvNoteSheet(
         )
 
         WlFieldLabel(text = stringResource(R.string.watch_sheet_rating), modifier = Modifier.padding(top = 20.dp))
-        val value = rating ?: 0
+        val value = rating ?: 0.0
         Text(
-            text = if (value > 0) "$value / 10" else stringResource(R.string.watched_no_rating),
+            text = if (value > 0) "${formatRating(value)} / 10" else stringResource(R.string.watched_no_rating),
             style = MaterialTheme.typography.headlineSmall,
             color = if (value > 0) c.personalRating else c.textMuted
         )
         WlSlider(
             value = value.toFloat(),
-            onValueChange = { rating = it.toInt().takeIf { v -> v > 0 } },
+            onValueChange = { rating = ratingFromSlider(it) },
             valueRange = 0f..10f,
-            steps = 9
+            steps = 19
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("0", style = MaterialTheme.typography.labelSmall, color = c.textMuted)

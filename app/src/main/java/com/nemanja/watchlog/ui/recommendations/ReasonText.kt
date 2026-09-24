@@ -3,6 +3,7 @@ package com.nemanja.watchlog.ui.recommendations
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.recommendation.Recommendation
 import com.nemanja.watchlog.domain.recommendation.RecommendationReason
 import com.nemanja.watchlog.ui.common.languageLabel
@@ -12,7 +13,7 @@ import java.util.Locale
 @Composable
 fun RecommendationReason.toDisplayText(forShows: Boolean = false): String = when (this) {
     is RecommendationReason.SimilarToRated ->
-        if (rating != null) stringResource(R.string.reason_similar_rated, title, rating)
+        if (rating != null) stringResource(R.string.reason_similar_rated, title, formatRating(rating))
         else stringResource(R.string.reason_similar_liked, title)
 
     is RecommendationReason.LikedGenres -> stringResource(R.string.reason_liked_genres, genreNames.joinToString(", "))

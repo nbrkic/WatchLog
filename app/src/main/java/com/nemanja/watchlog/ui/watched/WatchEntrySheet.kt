@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
+import com.nemanja.watchlog.domain.model.formatRating
+import com.nemanja.watchlog.domain.model.ratingFromSlider
 import com.nemanja.watchlog.ui.common.formatWatchMinutes
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.rememberTimeFormatter
@@ -111,20 +113,20 @@ fun WatchEntrySheet(
             Text(dateFormatter.format(draft.watchedOn))
         }
 
-        val rating = draft.rating ?: 0
+        val rating = draft.rating ?: 0.0
         SectionLabel(stringResource(R.string.watch_sheet_rating))
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = if (rating > 0) "$rating / 10" else stringResource(R.string.watched_no_rating),
+                text = if (rating > 0) "${formatRating(rating)} / 10" else stringResource(R.string.watched_no_rating),
                 style = MaterialTheme.typography.headlineSmall,
                 color = if (rating > 0) c.personalRating else c.textMuted
             )
         }
         WlSlider(
             value = rating.toFloat(),
-            onValueChange = { draft = draft.copy(rating = it.toInt().takeIf { value -> value > 0 }) },
+            onValueChange = { draft = draft.copy(rating = ratingFromSlider(it)) },
             valueRange = 0f..10f,
-            steps = 9
+            steps = 19
         )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("0", style = MaterialTheme.typography.labelSmall, color = c.textMuted)

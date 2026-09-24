@@ -97,12 +97,12 @@ class WatchEntryDraftTest {
         val session = WatchSession(startAt = millis(day, 23), endAt = millis(day.plusDays(1), 1))
         val entry = WatchedEntry(
             id = 1, movie = movie(1), watchedAt = session.startAt!!, notes = null,
-            rating = 8, review = "Great", session = session
+            rating = 8.0, review = "Great", session = session
         )
         val draft = WatchEntryDraft.from(entry, zone)
 
         assertEquals(day, draft.watchedOn)
-        assertEquals(8, draft.rating)
+        assertEquals(8.0, draft.rating)
         assertEquals("Great", draft.review)
         assertEquals(entry.watchedAt, draft.watchedAt(original = entry.watchedAt, zone = zone, now = now))
         assertEquals(session, draft.session(zone))

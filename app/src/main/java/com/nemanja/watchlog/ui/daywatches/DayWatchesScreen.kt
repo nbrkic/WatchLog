@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.DayItem
 import com.nemanja.watchlog.domain.model.EpisodeRun
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.ui.common.MovieListRow
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
@@ -123,7 +124,7 @@ private fun MovieWatchRow(item: DayItem.MovieWatch, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(14.dp))
                     Text(
-                        text = "$rating/10",
+                        text = "${formatRating(rating)}/10",
                         style = MaterialTheme.typography.labelLarge,
                         color = c.personalRating,
                         modifier = Modifier.padding(start = 4.dp)

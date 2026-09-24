@@ -53,5 +53,5 @@ interface TvProgressRepository {
     suspend fun setEpisodeWatchedAt(details: TvShowDetails, episode: EpisodeRef, watchedAt: Long)
 
     /** Saves the user's rating and review; with neither, the note is removed. */
-    suspend fun saveNote(details: TvShowDetails, rating: Int?, review: String?)
+    suspend fun saveNote(details: TvShowDetails, rating: Double?, review: String?)
 }

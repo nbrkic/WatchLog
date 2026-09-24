@@ -84,6 +84,7 @@ import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.model.isUnreleased
 import com.nemanja.watchlog.domain.model.parseReleaseDate
 import com.nemanja.watchlog.ui.common.DetailsSkeleton
@@ -561,7 +562,7 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
                         Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "${entry.rating} / 10",
+                            text = "${formatRating(entry.rating)} / 10",
                             style = MaterialTheme.typography.labelLarge,
                             color = c.personalRating
                         )

@@ -147,7 +147,7 @@ class TvProgressRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun saveNote(details: TvShowDetails, rating: Int?, review: String?) {
+    override suspend fun saveNote(details: TvShowDetails, rating: Double?, review: String?) {
         val cleanedReview = review?.trim()?.takeIf { it.isNotEmpty() }
         database.withTransaction {
             showDao.upsert(details.toEntity())

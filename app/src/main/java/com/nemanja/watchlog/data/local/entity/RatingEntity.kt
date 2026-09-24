@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Personal rating (1-10), tied to a specific watch entry so rewatches can be
+ * Personal rating (0.5-10 in half points), tied to a specific watch entry so rewatches can be
  * rated independently and rating trends over time can use the watch date.
  * Always kept separate from TMDB's own rating.
  */
@@ -25,6 +25,6 @@ import androidx.room.PrimaryKey
 data class RatingEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val watchEntryId: Long,
-    val value: Int,
+    val value: Double,
     val updatedAt: Long
 )

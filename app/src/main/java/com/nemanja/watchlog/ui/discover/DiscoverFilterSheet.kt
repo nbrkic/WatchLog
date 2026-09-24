@@ -32,6 +32,7 @@ import com.nemanja.watchlog.ui.designsystem.WlSlider
 import com.nemanja.watchlog.ui.designsystem.WlTextButton
 import com.nemanja.watchlog.ui.designsystem.WlTextField
 import com.nemanja.watchlog.ui.theme.wl
+import kotlin.math.roundToInt
 
 private data class RuntimeBucket(@StringRes val labelRes: Int, val min: Int?, val max: Int?)
 
@@ -136,7 +137,7 @@ fun DiscoverFilterSheet(
         )
         WlSlider(
             value = (draft.minRating ?: 0).toFloat(),
-            onValueChange = { value -> draft = draft.copy(minRating = value.toInt().takeIf { it > 0 }) },
+            onValueChange = { value -> draft = draft.copy(minRating = value.roundToInt().takeIf { it > 0 }) },
             valueRange = 0f..9f,
             steps = 8
         )

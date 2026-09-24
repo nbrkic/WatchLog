@@ -11,7 +11,7 @@ data class Recommendation(
 
 /** Why a movie was recommended. Kept structural (no display text) so the UI layer owns wording and language. */
 sealed interface RecommendationReason {
-    data class SimilarToRated(val title: String, val rating: Int?) : RecommendationReason
+    data class SimilarToRated(val title: String, val rating: Double?) : RecommendationReason
     data class LikedGenres(val genreNames: List<String>) : RecommendationReason
     data object SimilarToFavorites : RecommendationReason
     data class HighlyRated(val tmdbRating: Double) : RecommendationReason
@@ -23,7 +23,7 @@ sealed interface RecommendationReason {
 }
 
 /** A movie the user already rated/favorited highly, used to seed TMDB's "similar movies" lookups. */
-data class Seed(val movieId: Int, val title: String, val rating: Int?, val affinity: Double)
+data class Seed(val movieId: Int, val title: String, val rating: Double?, val affinity: Double)
 
 sealed interface CandidateSource {
     data class SimilarTo(val seed: Seed) : CandidateSource

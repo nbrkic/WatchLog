@@ -141,7 +141,7 @@ class TvDetailsViewModel @Inject constructor(
         toggleEpisode(next)
     }
 
-    fun saveNote(rating: Int?, review: String?) {
+    fun saveNote(rating: Double?, review: String?) {
         val details = _uiState.value.details ?: return
         viewModelScope.launch { progressRepository.saveNote(details, rating, review) }
     }

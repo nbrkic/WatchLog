@@ -5,7 +5,7 @@ data class WatchedEntry(
     val movie: Movie,
     val watchedAt: Long,
     val notes: String?,
-    val rating: Int?,
+    val rating: Double?,
     val review: String?,
     val session: WatchSession? = null
 )

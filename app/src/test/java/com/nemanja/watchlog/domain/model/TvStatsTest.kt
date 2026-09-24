@@ -30,7 +30,7 @@ class TvStatsTest {
         structure = null,
         watched = (1..episodes).map { EpisodeRef(1, it) }.toSet(),
         lastWatchedAt = lastWatchedAt,
-        note = rating?.let { TvShowNote(it, null) },
+        note = rating?.let { TvShowNote(it.toDouble(), null) },
         episodeRuntime = runtime
     )
 

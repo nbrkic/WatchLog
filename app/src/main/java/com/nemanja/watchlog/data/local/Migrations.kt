@@ -77,3 +77,36 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_collection_shows_showId` ON `collection_shows` (`showId`)")
     }
 }
+
+/**
+ * Personal ratings become half-point decimals (8.5): the rating columns change from INTEGER to REAL. SQLite cannot
+ * change a column's type in place, so both tables are rebuilt with their rows copied over (8 becomes 8.0).
+ */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ratings_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`watchEntryId` INTEGER NOT NULL, `value` REAL NOT NULL, `updatedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`watchEntryId`) REFERENCES `watch_entries`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "INSERT INTO `ratings_new` (`id`, `watchEntryId`, `value`, `updatedAt`) " +
+                "SELECT `id`, `watchEntryId`, CAST(`value` AS REAL), `updatedAt` FROM `ratings`"
+        )
+        db.execSQL("DROP TABLE `ratings`")
+        db.execSQL("ALTER TABLE `ratings_new` RENAME TO `ratings`")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_ratings_watchEntryId` ON `ratings` (`watchEntryId`)")
+
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `tv_show_notes_new` (`showId` INTEGER NOT NULL, `rating` REAL, `review` TEXT, " +
+                "`updatedAt` INTEGER NOT NULL, PRIMARY KEY(`showId`), " +
+                "FOREIGN KEY(`showId`) REFERENCES `tv_shows`(`tmdbId`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "INSERT INTO `tv_show_notes_new` (`showId`, `rating`, `review`, `updatedAt`) " +
+                "SELECT `showId`, CAST(`rating` AS REAL), `review`, `updatedAt` FROM `tv_show_notes`"
+        )
+        db.execSQL("DROP TABLE `tv_show_notes`")
+        db.execSQL("ALTER TABLE `tv_show_notes_new` RENAME TO `tv_show_notes`")
+    }
+}

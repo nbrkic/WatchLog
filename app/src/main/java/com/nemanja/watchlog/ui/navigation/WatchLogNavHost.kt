@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -111,6 +113,12 @@ private fun NavDestination?.isTab(): Boolean =
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
     initialState.destination.isTab() && targetState.destination.isTab()
 
+/** The screen underneath fades back in while the one on top slides away to the right. */
+private fun popEnter(): EnterTransition = fadeIn(tween(SLIDE_MS))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.popExit(): ExitTransition =
+    slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS), targetOffset = { it / 6 }) + fadeOut(tween(200))
+
 @Composable
 fun WatchLogNavHost() {
     val navController = rememberNavController()
@@ -158,10 +166,12 @@ fun WatchLogNavHost() {
                 else slideIntoContainer(SlideDirection.Start, tween(SLIDE_MS), initialOffset = { it / 6 }) + fadeIn(tween(SLIDE_MS))
             },
             exitTransition = { fadeOut(tween(if (isTabSwitch()) TAB_FADE_MS else 200)) },
-            popEnterTransition = { fadeIn(tween(SLIDE_MS)) },
-            popExitTransition = {
-                slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS), targetOffset = { it / 6 }) + fadeOut(tween(200))
-            }
+            popEnterTransition = { popEnter() },
+            popExitTransition = { popExit() },
+            // The system back button and gesture go through the "predictive back" transitions, whose default is
+            // to shrink and fade the screen you are leaving. Going back must look the same however it is done.
+            predictivePopEnterTransition = { _ -> popEnter() },
+            predictivePopExitTransition = { _ -> popExit() }
         ) {
             composable<HomeRoute> {
                 HomeScreen(

@@ -36,7 +36,7 @@ class BackupCodecTest {
             WatchEntryEntity(id = 11, movieId = 1, watchedAt = 9_000, notes = null, createdAt = 9_001),
             WatchEntryEntity(id = 12, movieId = 2, watchedAt = 7_000, notes = null, createdAt = 7_001)
         ),
-        ratings = listOf(RatingEntity(id = 1, watchEntryId = 10, value = 9, updatedAt = 5_500)),
+        ratings = listOf(RatingEntity(id = 1, watchEntryId = 10, value = 9.0, updatedAt = 5_500)),
         reviews = listOf(ReviewEntity(id = 1, watchEntryId = 10, text = "Sjajno", updatedAt = 5_600)),
         sessions = listOf(WatchSessionEntity(id = 1, watchEntryId = 11, startAt = 8_000, endAt = 8_900)),
         watchlist = listOf(WatchlistEntryEntity(id = 1, movieId = 3, addedAt = 1_000)),
@@ -63,7 +63,7 @@ class BackupCodecTest {
             TvEpisodeWatchEntity(showId = 100, seasonNumber = 1, episodeNumber = 1, watchedAt = 6_000),
             TvEpisodeWatchEntity(showId = 100, seasonNumber = 1, episodeNumber = 2, watchedAt = 6_100)
         ),
-        showNotes = listOf(TvShowNoteEntity(showId = 100, rating = 9, review = "Odlicna", updatedAt = 6_200)),
+        showNotes = listOf(TvShowNoteEntity(showId = 100, rating = 9.0, review = "Odlicna", updatedAt = 6_200)),
         collectionShows = listOf(CollectionShowEntity(id = 1, collectionId = 4, showId = 100, addedAt = 3_200))
     )
 
@@ -143,7 +143,7 @@ class BackupCodecTest {
             base.copy(showWatchlist = listOf(TvWatchlistEntity(showId = 999, addedAt = 1))),
             base.copy(showFavorites = listOf(TvFavoriteEntity(showId = 999, addedAt = 1))),
             base.copy(episodeWatches = listOf(TvEpisodeWatchEntity(showId = 999, seasonNumber = 1, episodeNumber = 1, watchedAt = 1))),
-            base.copy(showNotes = listOf(TvShowNoteEntity(showId = 999, rating = 5, review = null, updatedAt = 1)))
+            base.copy(showNotes = listOf(TvShowNoteEntity(showId = 999, rating = 5.0, review = null, updatedAt = 1)))
         ).forEach { broken ->
             val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }
             assertEquals(BackupProblem.SAVED_SHOW_MISSING, error.problem)
@@ -156,11 +156,30 @@ class BackupCodecTest {
     @Test
     fun `a show rating outside 1 to 10 is rejected`() {
         val base = snapshotWithShows()
-        listOf(0, 11).forEach { badValue ->
+        listOf(0.0, 11.0, 8.3, 0.25).forEach { badValue ->
             val broken = base.copy(showNotes = listOf(TvShowNoteEntity(showId = 100, rating = badValue, review = null, updatedAt = 1)))
             val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }
             assertEquals(BackupProblem.RATING_OUT_OF_RANGE, error.problem)
         }
+    }
+
+    @Test
+    fun `a half point rating survives export then import`() {
+        val original = snapshotWithShows().copy(
+            ratings = listOf(RatingEntity(id = 1, watchEntryId = 10, value = 8.5, updatedAt = 5_500)),
+            showNotes = listOf(TvShowNoteEntity(showId = 100, rating = 7.5, review = null, updatedAt = 6_200))
+        )
+        val restored = BackupCodec.decode(BackupCodec.encode(original.toBackupFile(1L))).toSnapshot()
+        assertEquals(8.5, restored.ratings.single().value, 0.0)
+        assertEquals(7.5, restored.showNotes.single().rating!!, 0.0)
+    }
+
+    @Test
+    fun `a file from before half points still reads its whole number ratings`() {
+        val json = """{"app":"WatchLog","formatVersion":2,"exportedAt":1,
+            "movies":[{"tmdbId":1,"title":"A"}],
+            "watchEntries":[{"id":1,"movieId":1,"watchedAt":1,"createdAt":1,"rating":{"value":8,"updatedAt":1}}]}"""
+        assertEquals(8.0, BackupCodec.decode(json).toSnapshot().ratings.single().value, 0.0)
     }
 
     @Test
@@ -239,7 +258,7 @@ class BackupCodecTest {
     @Test
     fun `a rating outside 1 to 10 is rejected`() {
         val base = snapshot()
-        listOf(0, 11, -3).forEach { badValue ->
+        listOf(0.0, 11.0, -3.0, 8.3).forEach { badValue ->
             val broken = base.copy(ratings = listOf(RatingEntity(watchEntryId = 10, value = badValue, updatedAt = 1)))
             val error = assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }
             assertEquals(BackupProblem.RATING_OUT_OF_RANGE, error.problem)

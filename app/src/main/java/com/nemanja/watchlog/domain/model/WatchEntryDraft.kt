@@ -11,7 +11,7 @@ import java.time.ZoneId
  */
 data class WatchEntryDraft(
     val watchedOn: LocalDate,
-    val rating: Int? = null,
+    val rating: Double? = null,
     val review: String? = null,
     val notes: String? = null,
     val sessionStart: LocalTime? = null,

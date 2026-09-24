@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.TvLibraryItem
+import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.repository.TvProgressRepository
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
 import com.nemanja.watchlog.ui.common.MoviePosterImage
@@ -193,7 +194,7 @@ private fun TvProgressRow(item: TvLibraryItem, onClick: () -> Unit, modifier: Mo
                     Spacer(modifier = Modifier.weight(1f))
                     Icon(Icons.Filled.Star, contentDescription = null, tint = c.personalRating, modifier = Modifier.size(14.dp))
                     Text(
-                        text = "$rating/10",
+                        text = "${formatRating(rating)}/10",
                         style = MaterialTheme.typography.labelLarge,
                         color = c.personalRating,
                         modifier = Modifier.padding(start = 4.dp)
