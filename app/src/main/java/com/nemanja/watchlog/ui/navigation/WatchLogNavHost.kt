@@ -48,16 +48,13 @@ import androidx.navigation.compose.rememberNavController
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.category.MovieCategoryScreen
 import com.nemanja.watchlog.ui.collections.CollectionDetailScreen
-import com.nemanja.watchlog.ui.collections.CollectionsScreen
 import com.nemanja.watchlog.ui.details.MovieDetailsScreen
 import com.nemanja.watchlog.ui.discover.DiscoverScreen
-import com.nemanja.watchlog.ui.favorites.FavoritesScreen
 import com.nemanja.watchlog.ui.home.HomeScreen
 import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.settings.SettingsScreen
-import com.nemanja.watchlog.ui.watched.WatchedScreen
 import com.nemanja.watchlog.ui.watchlist.WatchlistScreen
 
 private data class BottomTab(val route: Any, @StringRes val labelRes: Int, val icon: ImageVector)
@@ -151,9 +148,8 @@ fun WatchLogNavHost() {
             }
             composable<LibraryRoute> {
                 LibraryScreen(
-                    onOpenWatched = { navController.navigate(WatchedRoute) },
-                    onOpenFavorites = { navController.navigate(FavoritesRoute) },
-                    onOpenCollections = { navController.navigate(CollectionsRoute) }
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) }
                 )
             }
             composable<ProfileRoute> {
@@ -173,24 +169,6 @@ fun WatchLogNavHost() {
             }
             composable<SettingsRoute> {
                 SettingsScreen(onBack = { navController.popBackStack() })
-            }
-            composable<WatchedRoute> {
-                WatchedScreen(
-                    onBack = { navController.popBackStack() },
-                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
-                )
-            }
-            composable<FavoritesRoute> {
-                FavoritesScreen(
-                    onBack = { navController.popBackStack() },
-                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
-                )
-            }
-            composable<CollectionsRoute> {
-                CollectionsScreen(
-                    onBack = { navController.popBackStack() },
-                    onCollectionClick = { collectionId -> navController.navigate(CollectionDetailRoute(collectionId)) }
-                )
             }
             composable<CollectionDetailRoute> {
                 CollectionDetailScreen(

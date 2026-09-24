@@ -49,11 +49,10 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WatchedScreen(
-    onBack: () -> Unit,
+fun WatchedContent(
     onMovieClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: WatchedViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -80,119 +79,105 @@ fun WatchedScreen(
         )
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.watched_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
-                actions = {
-                    Box {
-                        IconButton(onClick = { sortMenuExpanded = true }) {
-                            Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
-                        }
-                        DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.watched_newest)) },
-                                onClick = { viewModel.setSortOrder(WatchedSortOrder.NEWEST); sortMenuExpanded = false }
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.watched_oldest)) },
-                                onClick = { viewModel.setSortOrder(WatchedSortOrder.OLDEST); sortMenuExpanded = false }
-                            )
-                        }
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = viewModel::onQueryChanged,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text(stringResource(R.string.watched_search_hint)) },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.onQueryChanged("") }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
-                        }
-                    }
-                }
-            )
-
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-                Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                    TextButton(onClick = { genreMenuExpanded = true }) {
-                        Text(uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second ?: stringResource(R.string.discover_genre))
-                    }
-                    DropdownMenu(expanded = genreMenuExpanded, onDismissRequest = { genreMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false })
-                        uiState.availableGenres.forEach { (id, name) ->
-                            DropdownMenuItem(text = { Text(name) }, onClick = { viewModel.setGenreFilter(id); genreMenuExpanded = false })
-                        }
-                    }
-                }
-                Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                    TextButton(onClick = { yearMenuExpanded = true }) {
-                        Text(uiState.selectedYear ?: stringResource(R.string.watched_filter_year))
-                    }
-                    DropdownMenu(expanded = yearMenuExpanded, onDismissRequest = { yearMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false })
-                        uiState.availableYears.forEach { year ->
-                            DropdownMenuItem(text = { Text(year) }, onClick = { viewModel.setYearFilter(year); yearMenuExpanded = false })
-                        }
-                    }
-                }
-                Box(modifier = Modifier.padding(horizontal = 4.dp)) {
-                    TextButton(onClick = { ratingMenuExpanded = true }) {
-                        Text(uiState.minRating?.let { "$it+" } ?: stringResource(R.string.common_rating))
-                    }
-                    DropdownMenu(expanded = ratingMenuExpanded, onDismissRequest = { ratingMenuExpanded = false }) {
-                        DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false })
-                        listOf(9, 7, 5, 3).forEach { threshold ->
-                            DropdownMenuItem(
-                                text = { Text("$threshold+") },
-                                onClick = { viewModel.setMinRatingFilter(threshold); ratingMenuExpanded = false }
-                            )
-                        }
+    Column(modifier = modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = uiState.searchQuery,
+            onValueChange = viewModel::onQueryChanged,
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            placeholder = { Text(stringResource(R.string.watched_search_hint)) },
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+            trailingIcon = {
+                if (uiState.searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { viewModel.onQueryChanged("") }) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.common_clear))
                     }
                 }
             }
+        )
 
-            when {
-                uiState.isLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
+                TextButton(onClick = { genreMenuExpanded = true }) {
+                    Text(uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second ?: stringResource(R.string.discover_genre))
+                }
+                DropdownMenu(expanded = genreMenuExpanded, onDismissRequest = { genreMenuExpanded = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false })
+                    uiState.availableGenres.forEach { (id, name) ->
+                        DropdownMenuItem(text = { Text(name) }, onClick = { viewModel.setGenreFilter(id); genreMenuExpanded = false })
                     }
                 }
-
-                uiState.items.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.watched_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+            }
+            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
+                TextButton(onClick = { yearMenuExpanded = true }) {
+                    Text(uiState.selectedYear ?: stringResource(R.string.watched_filter_year))
+                }
+                DropdownMenu(expanded = yearMenuExpanded, onDismissRequest = { yearMenuExpanded = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false })
+                    uiState.availableYears.forEach { year ->
+                        DropdownMenuItem(text = { Text(year) }, onClick = { viewModel.setYearFilter(year); yearMenuExpanded = false })
+                    }
+                }
+            }
+            Box(modifier = Modifier.padding(horizontal = 4.dp)) {
+                TextButton(onClick = { ratingMenuExpanded = true }) {
+                    Text(uiState.minRating?.let { "$it+" } ?: stringResource(R.string.common_rating))
+                }
+                DropdownMenu(expanded = ratingMenuExpanded, onDismissRequest = { ratingMenuExpanded = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.common_all)) }, onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false })
+                    listOf(9, 7, 5, 3).forEach { threshold ->
+                        DropdownMenuItem(
+                            text = { Text("$threshold+") },
+                            onClick = { viewModel.setMinRatingFilter(threshold); ratingMenuExpanded = false }
                         )
                     }
                 }
+            }
+            Box(modifier = Modifier.weight(1f))
+            Box {
+                IconButton(onClick = { sortMenuExpanded = true }) {
+                    Icon(Icons.AutoMirrored.Filled.Sort, contentDescription = stringResource(R.string.common_sort))
+                }
+                DropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.watched_newest)) },
+                        onClick = { viewModel.setSortOrder(WatchedSortOrder.NEWEST); sortMenuExpanded = false }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.watched_oldest)) },
+                        onClick = { viewModel.setSortOrder(WatchedSortOrder.OLDEST); sortMenuExpanded = false }
+                    )
+                }
+            }
+        }
 
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(uiState.items, key = { it.id }) { entry ->
-                            WatchedRow(
-                                entry = entry,
-                                rewatchCount = uiState.rewatchCounts[entry.movie.id] ?: 1,
-                                onClick = { onMovieClick(entry.movie.id) },
-                                onEdit = { editingEntry = entry },
-                                modifier = Modifier.animateItem()
-                            )
-                        }
+        when {
+            uiState.isLoading -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            uiState.items.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.watched_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(uiState.items, key = { it.id }) { entry ->
+                        WatchedRow(
+                            entry = entry,
+                            rewatchCount = uiState.rewatchCounts[entry.movie.id] ?: 1,
+                            onClick = { onMovieClick(entry.movie.id) },
+                            onEdit = { editingEntry = entry },
+                            modifier = Modifier.animateItem()
+                        )
                     }
                 }
             }

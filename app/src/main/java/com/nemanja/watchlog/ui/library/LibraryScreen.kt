@@ -1,88 +1,74 @@
 package com.nemanja.watchlog.ui.library
 
-import androidx.compose.foundation.clickable
+import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
+import com.nemanja.watchlog.ui.collections.CollectionsContent
+import com.nemanja.watchlog.ui.favorites.FavoritesContent
+import com.nemanja.watchlog.ui.watched.WatchedContent
 
+private data class LibraryTab(@StringRes val titleRes: Int, val count: Int)
+
+/** Watched, Favorites and Collections as three tabs of one screen; the choice survives opening a movie and coming back. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibraryScreen(
-    onOpenWatched: () -> Unit,
-    onOpenFavorites: () -> Unit,
-    onOpenCollections: () -> Unit,
+    onMovieClick: (Int) -> Unit,
+    onCollectionClick: (Long) -> Unit,
     viewModel: LibraryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val tabs = listOf(
+        LibraryTab(R.string.watched_title, uiState.watchedCount),
+        LibraryTab(R.string.favorites_title, uiState.favoritesCount),
+        LibraryTab(R.string.collections_title, uiState.collectionsCount)
+    )
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.library_title)) }) }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            LibraryRow(
-                icon = Icons.Filled.History,
-                title = stringResource(R.string.watched_title),
-                count = uiState.watchedCount,
-                onClick = onOpenWatched
-            )
-            LibraryRow(
-                icon = Icons.Filled.Favorite,
-                title = stringResource(R.string.favorites_title),
-                count = uiState.favoritesCount,
-                onClick = onOpenFavorites
-            )
-            LibraryRow(
-                icon = Icons.Filled.Collections,
-                title = stringResource(R.string.collections_title),
-                count = uiState.collectionsCount,
-                onClick = onOpenCollections
-            )
+        Column(modifier = Modifier.padding(padding)) {
+            PrimaryTabRow(selectedTabIndex = selectedTab) {
+                tabs.forEachIndexed { index, tab ->
+                    Tab(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        text = {
+                            Text(
+                                text = "${stringResource(tab.titleRes)} (${tab.count})",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    )
+                }
+            }
+            Crossfade(targetState = selectedTab, modifier = Modifier.weight(1f), label = "libraryTab") { tab ->
+                when (tab) {
+                    0 -> WatchedContent(onMovieClick = onMovieClick)
+                    1 -> FavoritesContent(onMovieClick = onMovieClick)
+                    else -> CollectionsContent(onCollectionClick = onCollectionClick)
+                }
+            }
         }
-    }
-}
-
-@Composable
-private fun LibraryRow(icon: ImageVector, title: String, count: Int, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = "$count",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
     }
 }

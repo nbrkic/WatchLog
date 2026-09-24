@@ -32,73 +32,59 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.common.MovieListRow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FavoritesScreen(
-    onBack: () -> Unit,
+fun FavoritesContent(
     onMovieClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: FavoritesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.favorites_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
+    Column(modifier = modifier.fillMaxSize()) {
+        when {
+            uiState.isLoading -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
                 }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            when {
-                uiState.isLoading -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
-                    }
-                }
+            }
 
-                uiState.items.isEmpty() -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(R.string.favorites_empty),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+            uiState.items.isEmpty() -> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(R.string.favorites_empty),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            else -> {
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    item {
+                        ChipSection(
+                            title = stringResource(R.string.favorites_top_genres),
+                            labels = uiState.topGenres.map { (name, count) -> "$name ($count)" }
+                        )
+                        ChipSection(
+                            title = stringResource(R.string.favorites_directors),
+                            labels = uiState.topDirectors.map { "${it.person.name} (${it.movieCount})" }
+                        )
+                        ChipSection(
+                            title = stringResource(R.string.favorites_actors),
+                            labels = uiState.topActors.map { "${it.person.name} (${it.movieCount})" }
                         )
                     }
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        item {
-                            ChipSection(
-                                title = stringResource(R.string.favorites_top_genres),
-                                labels = uiState.topGenres.map { (name, count) -> "$name ($count)" }
-                            )
-                            ChipSection(
-                                title = stringResource(R.string.favorites_directors),
-                                labels = uiState.topDirectors.map { "${it.person.name} (${it.movieCount})" }
-                            )
-                            ChipSection(
-                                title = stringResource(R.string.favorites_actors),
-                                labels = uiState.topActors.map { "${it.person.name} (${it.movieCount})" }
-                            )
-                        }
-                        items(uiState.items, key = { it.movie.id }) { item ->
-                            MovieListRow(
-                                movie = item.movie,
-                                onClick = { onMovieClick(item.movie.id) },
-                                modifier = Modifier.animateItem(),
-                                trailingContent = {
-                                    IconButton(onClick = { viewModel.remove(item.movie.id) }) {
-                                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.favorites_remove))
-                                    }
+                    items(uiState.items, key = { it.movie.id }) { item ->
+                        MovieListRow(
+                            movie = item.movie,
+                            onClick = { onMovieClick(item.movie.id) },
+                            modifier = Modifier.animateItem(),
+                            trailingContent = {
+                                IconButton(onClick = { viewModel.remove(item.movie.id) }) {
+                                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.favorites_remove))
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }

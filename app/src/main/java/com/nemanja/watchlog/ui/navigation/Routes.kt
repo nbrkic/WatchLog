@@ -20,15 +20,6 @@ object ProfileRoute
 
 // Pushed on top of a tab
 @Serializable
-object WatchedRoute
-
-@Serializable
-object FavoritesRoute
-
-@Serializable
-object CollectionsRoute
-
-@Serializable
 object RecommendationsRoute
 
 @Serializable
