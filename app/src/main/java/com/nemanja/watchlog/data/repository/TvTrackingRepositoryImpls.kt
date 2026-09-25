@@ -7,6 +7,7 @@ import com.nemanja.watchlog.data.local.dao.TvProgressDao
 import com.nemanja.watchlog.data.local.dao.TvShowDao
 import com.nemanja.watchlog.data.local.dao.TvShowNoteDao
 import com.nemanja.watchlog.data.local.dao.TvWatchlistDao
+import com.nemanja.watchlog.data.local.entity.LEGACY_WATCHED_AT
 import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
 import com.nemanja.watchlog.data.local.entity.TvFavoriteEntity
 import com.nemanja.watchlog.data.local.entity.TvShowNoteEntity
@@ -16,6 +17,7 @@ import com.nemanja.watchlog.data.local.toDomain
 import com.nemanja.watchlog.data.local.toEntity
 import com.nemanja.watchlog.domain.model.EpisodeRef
 import com.nemanja.watchlog.domain.model.EpisodeWatch
+import com.nemanja.watchlog.domain.model.EpisodeWatches
 import com.nemanja.watchlog.domain.model.TvFavoriteItem
 import com.nemanja.watchlog.domain.model.TvLibraryItem
 import com.nemanja.watchlog.domain.model.TvShow
@@ -82,9 +84,12 @@ class TvProgressRepositoryImpl @Inject constructor(
     private val watchlistDao: TvWatchlistDao
 ) : TvProgressRepository {
 
-    override fun observeWatchedEpisodes(showId: Int): Flow<Map<EpisodeRef, Long>> =
+    override fun observeWatchedEpisodes(showId: Int): Flow<EpisodeWatches> =
         progressDao.observeForShow(showId).map { rows ->
-            rows.associate { EpisodeRef(it.seasonNumber, it.episodeNumber) to it.watchedAt }
+            EpisodeWatches(
+                dated = rows.filter { !it.isLegacy }.associate { EpisodeRef(it.seasonNumber, it.episodeNumber) to it.watchedAt },
+                legacy = rows.filter { it.isLegacy }.mapTo(HashSet()) { EpisodeRef(it.seasonNumber, it.episodeNumber) }
+            )
         }
 
     override fun observeLibrary(): Flow<List<TvLibraryItem>> =
@@ -97,7 +102,8 @@ class TvProgressRepositoryImpl @Inject constructor(
                     show = show.toDomain(),
                     structure = show.structure(),
                     watched = rows.mapTo(HashSet()) { EpisodeRef(it.seasonNumber, it.episodeNumber) },
-                    lastWatchedAt = rows.maxOfOrNull { it.watchedAt } ?: 0L,
+                    // A legacy watch is watched (it counts for progress) but has no moment to be "last".
+                    lastWatchedAt = rows.filter { !it.isLegacy }.maxOfOrNull { it.watchedAt } ?: 0L,
                     note = notesByShow[show.tmdbId]?.let { TvShowNote(it.rating, it.review) },
                     episodeRuntime = show.episodeRuntime
                 )
@@ -107,9 +113,10 @@ class TvProgressRepositoryImpl @Inject constructor(
     override fun observeEpisodeWatches(): Flow<List<EpisodeWatch>> =
         combine(showDao.observeStartedShows(), progressDao.observeAll()) { shows, rows ->
             val showsById = shows.associateBy { it.tmdbId }
-            rows.mapNotNull { row ->
+            // Legacy watches have no date, so no day or month has them.
+            rows.filter { !it.isLegacy }.mapNotNull { row ->
                 showsById[row.showId]?.let {
-                    EpisodeWatch(it.toDomain(), EpisodeRef(row.seasonNumber, row.episodeNumber), row.watchedAt)
+                    EpisodeWatch(it.toDomain(), EpisodeRef(row.seasonNumber, row.episodeNumber), row.watchedAt, it.episodeRuntime)
                 }
             }
         }
@@ -123,14 +130,25 @@ class TvProgressRepositoryImpl @Inject constructor(
         if (showDao.exists(details.id)) showDao.upsert(details.toEntity())
     }
 
-    override suspend fun setEpisodesWatched(details: TvShowDetails, episodes: Collection<EpisodeRef>, watched: Boolean) {
+    override suspend fun setEpisodesWatched(
+        details: TvShowDetails,
+        episodes: Collection<EpisodeRef>,
+        watched: Boolean,
+        legacy: Boolean
+    ) {
         if (episodes.isEmpty()) return
         database.withTransaction {
             showDao.upsert(details.toEntity())
             if (watched) {
                 val now = System.currentTimeMillis()
                 progressDao.insertAll(
-                    episodes.map { TvEpisodeWatchEntity(details.id, it.season, it.episode, watchedAt = now) }
+                    episodes.map {
+                        TvEpisodeWatchEntity(
+                            details.id, it.season, it.episode,
+                            watchedAt = if (legacy) LEGACY_WATCHED_AT else now,
+                            isLegacy = legacy
+                        )
+                    }
                 )
                 watchlistDao.deleteByShowId(details.id)
             } else {

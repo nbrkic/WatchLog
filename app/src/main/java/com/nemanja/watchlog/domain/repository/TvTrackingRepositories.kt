@@ -2,6 +2,7 @@ package com.nemanja.watchlog.domain.repository
 
 import com.nemanja.watchlog.domain.model.EpisodeRef
 import com.nemanja.watchlog.domain.model.EpisodeWatch
+import com.nemanja.watchlog.domain.model.EpisodeWatches
 import com.nemanja.watchlog.domain.model.TvFavoriteItem
 import com.nemanja.watchlog.domain.model.TvLibraryItem
 import com.nemanja.watchlog.domain.model.TvShow
@@ -26,8 +27,8 @@ interface TvFavoriteRepository {
 
 /** Which episodes of which shows were watched, and the user's rating and review of a show. */
 interface TvProgressRepository {
-    /** The watched episodes of one show and when each was watched, epoch millis. */
-    fun observeWatchedEpisodes(showId: Int): Flow<Map<EpisodeRef, Long>>
+    /** The watched episodes of one show: those with a date (and when, epoch millis) and the legacy ones without. */
+    fun observeWatchedEpisodes(showId: Int): Flow<EpisodeWatches>
 
     /** Every show with at least one watched episode, most recently watched first. */
     fun observeLibrary(): Flow<List<TvLibraryItem>>
@@ -45,9 +46,15 @@ interface TvProgressRepository {
 
     /**
      * Marks [episodes] watched (now) or not, in one transaction. Watching anything takes the show off the
-     * watchlist. An episode that is already marked keeps its original date.
+     * watchlist. An episode that is already marked keeps its original date. With [legacy] the episodes are marked as
+     * watched a while ago, with no date (they do not count toward the streak); ignored when unmarking.
      */
-    suspend fun setEpisodesWatched(details: TvShowDetails, episodes: Collection<EpisodeRef>, watched: Boolean)
+    suspend fun setEpisodesWatched(
+        details: TvShowDetails,
+        episodes: Collection<EpisodeRef>,
+        watched: Boolean,
+        legacy: Boolean = false
+    )
 
     /** Marks one episode watched at [watchedAt], or moves the date of one that already is. Takes the show off the watchlist. */
     suspend fun setEpisodeWatchedAt(details: TvShowDetails, episode: EpisodeRef, watchedAt: Long)

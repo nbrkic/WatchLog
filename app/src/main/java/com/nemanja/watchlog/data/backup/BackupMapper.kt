@@ -67,7 +67,8 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
                 createdAt = entry.createdAt,
                 rating = ratingsByEntry[entry.id]?.let { BackupRating(it.value, it.updatedAt) },
                 review = reviewsByEntry[entry.id]?.let { BackupReview(it.text, it.updatedAt) },
-                session = sessionsByEntry[entry.id]?.let { BackupSession(it.startAt, it.endAt) }
+                session = sessionsByEntry[entry.id]?.let { BackupSession(it.startAt, it.endAt) },
+                legacy = entry.isLegacy
             )
         },
         watchlist = watchlist.map { BackupSavedMovie(it.movieId, it.addedAt) },
@@ -101,7 +102,7 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
         },
         showWatchlist = showWatchlist.map { BackupSavedShow(it.showId, it.addedAt) },
         showFavorites = showFavorites.map { BackupSavedShow(it.showId, it.addedAt) },
-        episodeWatches = episodeWatches.map { BackupEpisodeWatch(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt) },
+        episodeWatches = episodeWatches.map { BackupEpisodeWatch(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt, it.isLegacy) },
         showNotes = showNotes.map { BackupShowNote(it.showId, it.rating, it.review, it.updatedAt) }
     )
 }
@@ -126,7 +127,10 @@ fun BackupFile.toSnapshot(): BackupSnapshot = BackupSnapshot(
         )
     },
     watchEntries = watchEntries.map {
-        WatchEntryEntity(id = it.id, movieId = it.movieId, watchedAt = it.watchedAt, notes = it.notes, createdAt = it.createdAt)
+        WatchEntryEntity(
+            id = it.id, movieId = it.movieId, watchedAt = it.watchedAt, notes = it.notes, createdAt = it.createdAt,
+            isLegacy = it.legacy
+        )
     },
     ratings = watchEntries.mapNotNull { entry ->
         entry.rating?.let { RatingEntity(watchEntryId = entry.id, value = it.value, updatedAt = it.updatedAt) }
@@ -164,7 +168,7 @@ fun BackupFile.toSnapshot(): BackupSnapshot = BackupSnapshot(
     },
     showWatchlist = showWatchlist.map { TvWatchlistEntity(showId = it.showId, addedAt = it.addedAt) },
     showFavorites = showFavorites.map { TvFavoriteEntity(showId = it.showId, addedAt = it.addedAt) },
-    episodeWatches = episodeWatches.map { TvEpisodeWatchEntity(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt) },
+    episodeWatches = episodeWatches.map { TvEpisodeWatchEntity(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt, it.legacy) },
     showNotes = showNotes.map { TvShowNoteEntity(showId = it.showId, rating = it.rating, review = it.review, updatedAt = it.updatedAt) },
     collectionShows = collections.flatMap { collection ->
         collection.shows.map { CollectionShowEntity(collectionId = collection.id, showId = it.showId, addedAt = it.addedAt) }

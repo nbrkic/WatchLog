@@ -47,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -68,6 +69,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import java.time.YearMonth
 import androidx.navigation.toRoute
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.ui.category.MovieCategoryScreen
@@ -81,6 +83,8 @@ import com.nemanja.watchlog.ui.discover.DiscoverScreen
 import com.nemanja.watchlog.ui.home.HomeScreen
 import com.nemanja.watchlog.ui.library.LibraryScreen
 import com.nemanja.watchlog.ui.profile.ProfileScreen
+import com.nemanja.watchlog.ui.recap.RecapScreen
+import com.nemanja.watchlog.ui.recap.RecapsScreen
 import com.nemanja.watchlog.ui.recommendations.RecommendationsScreen
 import com.nemanja.watchlog.ui.settings.SettingsScreen
 import com.nemanja.watchlog.ui.streak.StreakScreen
@@ -120,7 +124,11 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.popExit(): ExitTra
     slideOutOfContainer(SlideDirection.End, tween(SLIDE_MS), targetOffset = { it / 6 }) + fadeOut(tween(200))
 
 @Composable
-fun WatchLogNavHost() {
+fun WatchLogNavHost(
+    /** A recap notification was tapped: open that month's recap once, then call [onRecapOpened]. */
+    pendingRecapMonth: YearMonth? = null,
+    onRecapOpened: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -133,6 +141,14 @@ fun WatchLogNavHost() {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    // A tapped recap notification opens that month's recap, once.
+    LaunchedEffect(pendingRecapMonth) {
+        pendingRecapMonth?.let { month ->
+            navController.navigate(RecapRoute(month.toString()))
+            onRecapOpened()
         }
     }
 
@@ -210,7 +226,10 @@ fun WatchLogNavHost() {
                 )
             }
             composable<ProfileRoute> {
-                ProfileScreen(onOpenSettings = { navController.navigate(SettingsRoute) })
+                ProfileScreen(
+                    onOpenSettings = { navController.navigate(SettingsRoute) },
+                    onOpenRecaps = { navController.navigate(RecapsRoute) }
+                )
             }
             pushed<CategoryRoute> {
                 MovieCategoryScreen(
@@ -242,6 +261,19 @@ fun WatchLogNavHost() {
                 StreakScreen(
                     onBack = { navController.popBackStack() },
                     onOpenDay = { date -> navController.navigate(DayWatchesRoute(date.toString())) }
+                )
+            }
+            pushed<RecapsRoute> {
+                RecapsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenRecap = { month -> navController.navigate(RecapRoute(month.toString())) }
+                )
+            }
+            pushed<RecapRoute> {
+                RecapScreen(
+                    onBack = { navController.popBackStack() },
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
             pushed<DayWatchesRoute> {

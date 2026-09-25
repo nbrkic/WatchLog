@@ -1,7 +1,9 @@
 package com.nemanja.watchlog.ui.watched
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
@@ -48,6 +51,7 @@ import com.nemanja.watchlog.ui.designsystem.WlFieldLabel
 import com.nemanja.watchlog.ui.designsystem.WlIconButton
 import com.nemanja.watchlog.ui.designsystem.WlOutlinedButton
 import com.nemanja.watchlog.ui.designsystem.WlSlider
+import com.nemanja.watchlog.ui.designsystem.WlSwitch
 import com.nemanja.watchlog.ui.designsystem.WlTextButton
 import com.nemanja.watchlog.ui.designsystem.WlTextField
 import com.nemanja.watchlog.ui.theme.WlShapes
@@ -106,11 +110,27 @@ fun WatchEntrySheet(
             modifier = Modifier.padding(top = 4.dp)
         )
 
-        SectionLabel(stringResource(R.string.watch_sheet_date))
-        WlOutlinedButton(onClick = { pickingDate = true }) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(dateFormatter.format(draft.watchedOn))
+        LegacyToggle(
+            checked = draft.isLegacy,
+            onCheckedChange = { on ->
+                draft = if (on) draft.copy(isLegacy = true, sessionStart = null, sessionEnd = null) else draft.copy(isLegacy = false)
+            }
+        )
+
+        if (draft.isLegacy) {
+            Text(
+                text = stringResource(R.string.watch_sheet_legacy_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = c.textMuted,
+                modifier = Modifier.padding(top = 10.dp)
+            )
+        } else {
+            SectionLabel(stringResource(R.string.watch_sheet_date))
+            WlOutlinedButton(onClick = { pickingDate = true }) {
+                Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(dateFormatter.format(draft.watchedOn))
+            }
         }
 
         val rating = draft.rating ?: 0.0
@@ -148,35 +168,37 @@ fun WatchEntrySheet(
             minLines = 2
         )
 
-        SectionLabel(stringResource(R.string.watch_sheet_session))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WlOutlinedButton(onClick = { pickingTime = TimeTarget.START }) {
-                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+        if (!draft.isLegacy) {
+            SectionLabel(stringResource(R.string.watch_sheet_session))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WlOutlinedButton(onClick = { pickingTime = TimeTarget.START }) {
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(draft.sessionStart?.let { timeFormatter.format(it) } ?: stringResource(R.string.watch_sheet_start))
+                }
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(draft.sessionStart?.let { timeFormatter.format(it) } ?: stringResource(R.string.watch_sheet_start))
+                WlOutlinedButton(onClick = { pickingTime = TimeTarget.END }, enabled = draft.sessionStart != null) {
+                    Icon(Icons.Outlined.Schedule, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(draft.sessionEnd?.let { timeFormatter.format(it) } ?: stringResource(R.string.watch_sheet_end))
+                }
+                if (draft.sessionStart != null) {
+                    WlIconButton(
+                        icon = Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.watch_sheet_clear_times),
+                        onClick = { draft = draft.copy(sessionStart = null, sessionEnd = null) },
+                        iconSize = 18
+                    )
+                }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            WlOutlinedButton(onClick = { pickingTime = TimeTarget.END }, enabled = draft.sessionStart != null) {
-                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(draft.sessionEnd?.let { timeFormatter.format(it) } ?: stringResource(R.string.watch_sheet_end))
-            }
-            if (draft.sessionStart != null) {
-                WlIconButton(
-                    icon = Icons.Outlined.Close,
-                    contentDescription = stringResource(R.string.watch_sheet_clear_times),
-                    onClick = { draft = draft.copy(sessionStart = null, sessionEnd = null) },
-                    iconSize = 18
+            draft.session()?.durationMinutes?.let { minutes ->
+                Text(
+                    text = stringResource(R.string.watch_sheet_duration, formatWatchMinutes(minutes)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textMuted,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
             }
-        }
-        draft.session()?.durationMinutes?.let { minutes ->
-            Text(
-                text = stringResource(R.string.watch_sheet_duration, formatWatchMinutes(minutes)),
-                style = MaterialTheme.typography.bodySmall,
-                color = c.textMuted,
-                modifier = Modifier.padding(top = 6.dp)
-            )
         }
     }
 
@@ -310,3 +332,34 @@ private fun WatchTimePickerDialog(title: String, initial: LocalTime, onConfirm: 
     }
 }
 
+
+/** The "legacy watch" switch: it happened a while ago and the date is not known, so none is recorded. */
+@Composable
+private fun LegacyToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    val c = MaterialTheme.wl
+    Surface(
+        onClick = { onCheckedChange(!checked) },
+        modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
+        shape = WlShapes.input,
+        color = if (checked) c.primaryContainer else c.surface3,
+        border = BorderStroke(1.dp, if (checked) c.primary.copy(alpha = 0.35f) else c.border)
+    ) {
+        Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.watch_sheet_legacy),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (checked) c.primary else c.textPrimary
+                )
+                Text(
+                    text = stringResource(R.string.watch_sheet_legacy_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = c.textMuted,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            WlSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+    }
+}

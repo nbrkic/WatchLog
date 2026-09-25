@@ -1,5 +1,8 @@
 package com.nemanja.watchlog.ui.settings
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -21,6 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.nemanja.watchlog.BuildConfig
 import com.nemanja.watchlog.R
@@ -54,6 +60,7 @@ import com.nemanja.watchlog.ui.designsystem.WlCard
 import com.nemanja.watchlog.ui.designsystem.WlDialog
 import com.nemanja.watchlog.ui.designsystem.WlSegmented
 import com.nemanja.watchlog.ui.designsystem.WlSnackbarHost
+import com.nemanja.watchlog.ui.designsystem.WlSwitch
 import com.nemanja.watchlog.ui.designsystem.WlTextButton
 import com.nemanja.watchlog.ui.designsystem.WlTopBar
 import com.nemanja.watchlog.ui.theme.WlDimens
@@ -79,6 +86,11 @@ fun SettingsScreen(
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let(viewModel::importFrom) }
+
+    // Android 13+ asks before any notification; whatever the answer, the test says what happened.
+    val notificationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.sendTestNotification()
+    }
 
     LaunchedEffect(Unit) {
         viewModel.refreshNetworkStatus()
@@ -168,6 +180,31 @@ fun SettingsScreen(
                             color = c.textMuted,
                             modifier = Modifier.padding(top = 12.dp)
                         )
+                    }
+                }
+
+                SectionHeader(stringResource(R.string.settings_notifications))
+                WlCard {
+                    Column {
+                        SwitchRow(
+                            icon = Icons.Outlined.CalendarMonth,
+                            title = stringResource(R.string.settings_recap_notification),
+                            subtitle = stringResource(R.string.settings_recap_notification_subtitle),
+                            checked = uiState.recapNotifications,
+                            onCheckedChange = viewModel::setRecapNotifications
+                        )
+                        HorizontalDivider(color = c.border)
+                        ActionRow(
+                            icon = Icons.Outlined.NotificationsActive,
+                            title = stringResource(R.string.settings_recap_test),
+                            subtitle = stringResource(R.string.settings_recap_test_subtitle),
+                            enabled = true
+                        ) {
+                            val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            if (needsPermission) notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            else viewModel.sendTestNotification()
+                        }
                     }
                 }
 
@@ -294,6 +331,37 @@ private fun ActionRow(
             Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) tint else c.textDisabled)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
         }
+    }
+}
+
+/** Like [ActionRow], with an on/off switch at the right instead of an action. */
+@Composable
+private fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val c = MaterialTheme.wl
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.size(40.dp).clip(WlShapes.control).background(c.surface2),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = c.textSecondary, modifier = Modifier.size(22.dp))
+        }
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = c.textPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+        }
+        WlSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

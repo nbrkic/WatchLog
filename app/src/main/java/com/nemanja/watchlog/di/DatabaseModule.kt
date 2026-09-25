@@ -7,6 +7,7 @@ import com.nemanja.watchlog.data.local.MIGRATION_3_4
 import com.nemanja.watchlog.data.local.MIGRATION_4_5
 import com.nemanja.watchlog.data.local.MIGRATION_5_6
 import com.nemanja.watchlog.data.local.MIGRATION_6_7
+import com.nemanja.watchlog.data.local.MIGRATION_7_8
 import com.nemanja.watchlog.data.local.WatchLogDatabase
 import com.nemanja.watchlog.data.local.dao.BackupDao
 import com.nemanja.watchlog.data.local.dao.CollectionDao
@@ -39,7 +40,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): WatchLogDatabase =
         Room.databaseBuilder(context, WatchLogDatabase::class.java, "watchlog.db")
-            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+            .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
 

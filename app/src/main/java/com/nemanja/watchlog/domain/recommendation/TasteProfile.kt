@@ -80,7 +80,7 @@ object TasteProfileBuilder {
         val signals = LinkedHashMap<Int, MovieSignal>()
 
         watched.groupBy { it.movie.id }.forEach { (id, entries) ->
-            val latestRating = entries.filter { it.rating != null }.maxByOrNull { it.watchedAt }?.rating
+            val latestRating = entries.filter { it.rating != null }.maxByOrNull { it.watchedAt ?: Long.MIN_VALUE }?.rating
             // 10 -> +1.0, 5.5 -> 0, 1 -> -1.0. Unrated watches are a mild positive: they chose to watch it.
             val base = if (latestRating != null) (latestRating - 5.5) / 4.5 else UNRATED_WATCH_AFFINITY
             val rewatch = min((entries.size - 1) * REWATCH_BONUS, MAX_REWATCH_BONUS)

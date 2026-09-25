@@ -9,6 +9,8 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.data.backup.BackupFileStore
 import com.nemanja.watchlog.data.backup.BackupFormatException
 import com.nemanja.watchlog.data.backup.BackupProblem
+import com.nemanja.watchlog.data.recap.RecapNotifier
+import com.nemanja.watchlog.data.recap.RecapPreferences
 import com.nemanja.watchlog.data.remote.NetworkStatus
 import com.nemanja.watchlog.data.settings.AppLanguageManager
 import com.nemanja.watchlog.domain.model.AppLanguage
@@ -17,6 +19,7 @@ import com.nemanja.watchlog.domain.model.ThemeMode
 import com.nemanja.watchlog.domain.repository.BackupRepository
 import com.nemanja.watchlog.domain.repository.SettingsRepository
 import com.nemanja.watchlog.domain.usecase.CreditsBackfill
+import com.nemanja.watchlog.domain.usecase.ObserveRecapSourceUseCase
 import com.nemanja.watchlog.ui.common.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -35,6 +38,8 @@ import javax.inject.Inject
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.DARK,
     val language: AppLanguage = AppLanguage.SYSTEM,
+    /** Whether last month's recap is announced with a notification on the 1st. */
+    val recapNotifications: Boolean = true,
     val isOnline: Boolean = false,
     val hasApiToken: Boolean = false,
     val isWorking: Boolean = false,
@@ -49,7 +54,10 @@ class SettingsViewModel @Inject constructor(
     private val fileStore: BackupFileStore,
     private val networkStatus: NetworkStatus,
     private val languageManager: AppLanguageManager,
-    private val creditsBackfill: CreditsBackfill
+    private val creditsBackfill: CreditsBackfill,
+    private val recapPreferences: RecapPreferences,
+    private val recapNotifier: RecapNotifier,
+    private val recapSource: ObserveRecapSourceUseCase
 ) : ViewModel() {
 
     private val local = MutableStateFlow(
@@ -64,8 +72,12 @@ class SettingsViewModel @Inject constructor(
     private val _messages = MutableSharedFlow<UiText>(extraBufferCapacity = 4)
     val messages: SharedFlow<UiText> = _messages.asSharedFlow()
 
-    val uiState: StateFlow<SettingsUiState> = combine(local, settingsRepository.themeMode) { state, theme ->
-        state.copy(themeMode = theme)
+    val uiState: StateFlow<SettingsUiState> = combine(
+        local,
+        settingsRepository.themeMode,
+        recapPreferences.notificationsEnabled
+    ) { state, theme, recapNotifications ->
+        state.copy(themeMode = theme, recapNotifications = recapNotifications)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), local.value)
 
     fun setThemeMode(mode: ThemeMode) {
@@ -77,6 +89,24 @@ class SettingsViewModel @Inject constructor(
         if (language == local.value.language) return
         local.update { it.copy(language = language) }
         languageManager.set(language)
+    }
+
+    fun setRecapNotifications(enabled: Boolean) = recapPreferences.setNotificationsEnabled(enabled)
+
+    /** Sends the notification of the newest recap right now, so the user can see it and know it arrives. */
+    fun sendTestNotification() {
+        viewModelScope.launch {
+            val source = recapSource.current()
+            val month = source.months().firstOrNull()
+            when {
+                month == null -> _messages.tryEmit(UiText.Res(R.string.settings_recap_test_empty))
+                !recapNotifier.canNotify() -> _messages.tryEmit(UiText.Res(R.string.settings_recap_test_blocked))
+                else -> {
+                    recapNotifier.notify(source.recap(month))
+                    _messages.tryEmit(UiText.Res(R.string.settings_recap_test_sent))
+                }
+            }
+        }
     }
 
     fun refreshNetworkStatus() {

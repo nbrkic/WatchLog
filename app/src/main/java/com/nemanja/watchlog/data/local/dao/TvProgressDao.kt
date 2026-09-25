@@ -27,7 +27,8 @@ interface TvProgressDao {
     @Query("SELECT * FROM tv_episode_watches")
     fun observeAll(): Flow<List<TvEpisodeWatchEntity>>
 
-    @Query("SELECT watchedAt FROM tv_episode_watches")
+    /** Only episodes with a date: a legacy watch has none, and must not count toward a streak. */
+    @Query("SELECT watchedAt FROM tv_episode_watches WHERE isLegacy = 0")
     fun observeWatchTimes(): Flow<List<Long>>
 }
 

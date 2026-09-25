@@ -15,7 +15,9 @@ data class WatchEntryDraft(
     val review: String? = null,
     val notes: String? = null,
     val sessionStart: LocalTime? = null,
-    val sessionEnd: LocalTime? = null
+    val sessionEnd: LocalTime? = null,
+    /** A legacy watch: watched a while ago, date unknown. Then [watchedOn] and the session are not used at all. */
+    val isLegacy: Boolean = false
 ) {
 
     /**
@@ -40,6 +42,7 @@ data class WatchEntryDraft(
      * an end equal to the start carries no information and is dropped.
      */
     fun session(zone: ZoneId = ZoneId.systemDefault()): WatchSession? {
+        if (isLegacy) return null
         val start = sessionStart ?: return null
         val startAt = watchedOn.atTime(start).atZone(zone).toInstant().toEpochMilli()
         val end = sessionEnd
@@ -55,7 +58,9 @@ data class WatchEntryDraft(
         fun forToday(zone: ZoneId = ZoneId.systemDefault()) = WatchEntryDraft(watchedOn = LocalDate.now(zone))
 
         fun from(entry: WatchedEntry, zone: ZoneId = ZoneId.systemDefault()) = WatchEntryDraft(
-            watchedOn = Instant.ofEpochMilli(entry.watchedAt).atZone(zone).toLocalDate(),
+            // A legacy watch has no date; the form starts on today in case the user gives it one.
+            watchedOn = entry.watchedAt?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() } ?: LocalDate.now(zone),
+            isLegacy = entry.isLegacy,
             rating = entry.rating,
             review = entry.review,
             notes = entry.notes,

@@ -121,7 +121,8 @@ class StatisticsViewModel @Inject constructor(
     private fun lastTwelveMonthsActivity(history: List<WatchedEntry>): List<Pair<YearMonth, Int>> {
         val zone = ZoneId.systemDefault()
         val countsByMonth = history
-            .map { YearMonth.from(Instant.ofEpochMilli(it.watchedAt).atZone(zone)) }
+            .mapNotNull { it.watchedAt }
+            .map { YearMonth.from(Instant.ofEpochMilli(it).atZone(zone)) }
             .groupingBy { it }
             .eachCount()
 

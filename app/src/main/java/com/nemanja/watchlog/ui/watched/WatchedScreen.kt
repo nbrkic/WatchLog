@@ -230,7 +230,7 @@ private fun WatchedRow(
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = dateFormatter.formatMillis(entry.watchedAt),
+                    text = entry.watchedAt?.let { dateFormatter.formatMillis(it) } ?: stringResource(R.string.watched_legacy_label),
                     style = MaterialTheme.typography.bodySmall,
                     color = c.textMuted
                 )

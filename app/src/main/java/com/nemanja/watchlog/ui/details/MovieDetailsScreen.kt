@@ -545,7 +545,7 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = dateFormatter.formatMillis(entry.watchedAt),
+                        text = entry.watchedAt?.let { dateFormatter.formatMillis(it) } ?: stringResource(R.string.watched_legacy_label),
                         style = MaterialTheme.typography.titleSmall,
                         color = c.textPrimary
                     )

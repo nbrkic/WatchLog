@@ -43,8 +43,14 @@ class TvDetailsViewModel @Inject constructor(
         favoriteRepository.observeIsFavorite(showId),
         progressRepository.observeWatchedEpisodes(showId),
         progressRepository.observeNote(showId)
-    ) { state, inWatchlist, isFavorite, watchedAt, note ->
-        state.copy(isInWatchlist = inWatchlist, isFavorite = isFavorite, watchedAt = watchedAt, note = note)
+    ) { state, inWatchlist, isFavorite, watches, note ->
+        state.copy(
+            isInWatchlist = inWatchlist,
+            isFavorite = isFavorite,
+            watchedAt = watches.dated,
+            legacyWatched = watches.legacy,
+            note = note
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TvDetailsUiState())
 
     init {
@@ -118,22 +124,25 @@ class TvDetailsViewModel @Inject constructor(
         viewModelScope.launch { progressRepository.setEpisodeWatchedAt(details, episode, watchedAt) }
     }
 
-    /** Marks every aired episode of the season, or - when they all are already - clears the season. */
-    fun toggleSeason(seasonNumber: Int) {
+    /**
+     * Marks every aired episode of the season, or - when they all are already - clears the season. With [legacy]
+     * the episodes are marked as watched a while ago, with no date.
+     */
+    fun toggleSeason(seasonNumber: Int, legacy: Boolean = false) {
         val state = uiState.value
         val details = state.details ?: return
         val aired = details.structure.airedIn(seasonNumber)
         if (aired.isEmpty()) return
         val allWatched = aired.all { it in state.watched }
-        viewModelScope.launch { progressRepository.setEpisodesWatched(details, aired, watched = !allWatched) }
+        viewModelScope.launch { progressRepository.setEpisodesWatched(details, aired, watched = !allWatched, legacy = legacy) }
     }
 
     /** Catching up: everything that has aired up to and including [episode], across seasons. */
-    fun markUpTo(episode: EpisodeRef) {
+    fun markUpTo(episode: EpisodeRef, legacy: Boolean = false) {
         val state = uiState.value
         val details = state.details ?: return
         val toMark = details.structure.airedEpisodes.filter { it <= episode && it !in state.watched }
-        viewModelScope.launch { progressRepository.setEpisodesWatched(details, toMark, watched = true) }
+        viewModelScope.launch { progressRepository.setEpisodesWatched(details, toMark, watched = true, legacy = legacy) }
     }
 
     fun markNext() {

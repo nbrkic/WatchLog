@@ -9,7 +9,9 @@ data class EpisodeWatch(
     val show: TvShow,
     val episode: EpisodeRef,
     /** Epoch millis. */
-    val watchedAt: Long
+    val watchedAt: Long,
+    /** The show's typical episode length in minutes, when known; what a recap measures watch time with. */
+    val runtime: Int? = null
 )
 
 /** A run of consecutive episodes of one season, e.g. season 2, episodes 3 to 5. */
@@ -20,9 +22,7 @@ sealed interface DayItem {
     /** Epoch millis of the first watch, which is what the day is ordered by. */
     val at: Long
 
-    data class MovieWatch(val entry: WatchedEntry) : DayItem {
-        override val at: Long get() = entry.watchedAt
-    }
+    data class MovieWatch(val entry: WatchedEntry, override val at: Long) : DayItem
 
     data class ShowWatch(val show: TvShow, val episodes: List<EpisodeRef>, override val at: Long) : DayItem {
         val runs: List<EpisodeRun> get() = episodeRuns(episodes)
@@ -46,7 +46,10 @@ fun watchesOn(
 ): DayWatches {
     fun Long.isOnDate() = Instant.ofEpochMilli(this).atZone(zone).toLocalDate() == date
 
-    val movieItems = movies.filter { it.watchedAt.isOnDate() }.map { DayItem.MovieWatch(it) }
+    // A legacy watch has no date, so it belongs to no day.
+    val movieItems = movies.mapNotNull { entry ->
+        entry.watchedAt?.takeIf { it.isOnDate() }?.let { DayItem.MovieWatch(entry, it) }
+    }
     val showItems = episodes
         .filter { it.watchedAt.isOnDate() }
         .groupBy { it.show.id }

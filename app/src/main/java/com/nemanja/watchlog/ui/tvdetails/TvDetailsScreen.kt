@@ -115,6 +115,12 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
+/** A bulk marking waiting for the answer to "today or a legacy watch?". */
+private sealed interface PendingMark {
+    data class Season(val number: Int) : PendingMark
+    data class UpTo(val episode: EpisodeRef) : PendingMark
+}
+
 @StringRes
 private fun TvShowDetails.statusRes(): Int? = when (status) {
     "Returning Series" -> R.string.tv_status_returning
@@ -134,6 +140,8 @@ fun TvDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var showNoteSheet by remember { mutableStateOf(false) }
+    // A season or a catch-up that is about to be marked: today, or as a legacy watch (asked first).
+    var pendingMark by remember { mutableStateOf<PendingMark?>(null) }
     // Which seasons are open; kept across rotation, and their episodes are re-fetched when the screen comes back.
     var expandedSeasons by rememberSaveable { mutableStateOf(emptyList<Int>()) }
     LaunchedEffect(expandedSeasons) { expandedSeasons.forEach { viewModel.loadSeason(it) } }
@@ -148,6 +156,27 @@ fun TvDetailsScreen(
                 showNoteSheet = false
             },
             onDismiss = { showNoteSheet = false }
+        )
+    }
+
+    pendingMark?.let { mark ->
+        BulkWatchSheet(
+            title = stringResource(if (mark is PendingMark.Season) R.string.tv_season_mark_watched else R.string.tv_mark_up_to),
+            onToday = {
+                when (mark) {
+                    is PendingMark.Season -> viewModel.toggleSeason(mark.number)
+                    is PendingMark.UpTo -> viewModel.markUpTo(mark.episode)
+                }
+                pendingMark = null
+            },
+            onLegacy = {
+                when (mark) {
+                    is PendingMark.Season -> viewModel.toggleSeason(mark.number, legacy = true)
+                    is PendingMark.UpTo -> viewModel.markUpTo(mark.episode, legacy = true)
+                }
+                pendingMark = null
+            },
+            onDismiss = { pendingMark = null }
         )
     }
 
@@ -174,9 +203,10 @@ fun TvDetailsScreen(
                     onToggleFavorite = viewModel::toggleFavorite,
                     onEditNote = { showNoteSheet = true },
                     onMarkNext = viewModel::markNext,
-                    onToggleSeason = viewModel::toggleSeason,
+                    onMarkSeason = { season -> pendingMark = PendingMark.Season(season) },
+                    onUnmarkSeason = { season -> viewModel.toggleSeason(season) },
                     onToggleEpisode = viewModel::toggleEpisode,
-                    onMarkUpTo = viewModel::markUpTo,
+                    onMarkUpTo = { episode -> pendingMark = PendingMark.UpTo(episode) },
                     onSetEpisodeDate = viewModel::setEpisodeDate,
                     onRetrySeason = { season -> viewModel.loadSeason(season, force = true) }
                 )
@@ -205,7 +235,8 @@ private fun TvDetailsContent(
     onToggleFavorite: () -> Unit,
     onEditNote: () -> Unit,
     onMarkNext: () -> Unit,
-    onToggleSeason: (Int) -> Unit,
+    onMarkSeason: (Int) -> Unit,
+    onUnmarkSeason: (Int) -> Unit,
     onToggleEpisode: (EpisodeRef) -> Unit,
     onMarkUpTo: (EpisodeRef) -> Unit,
     onSetEpisodeDate: (EpisodeRef, LocalDate) -> Unit,
@@ -402,11 +433,13 @@ private fun TvDetailsContent(
                             SeasonCard(
                                 season = season,
                                 structure = details.structure,
+                                watched = uiState.watched,
                                 watchedAt = uiState.watchedAt,
                                 episodes = uiState.seasons[season.number],
                                 expanded = season.number in expandedSeasons,
                                 onToggleExpanded = { onToggleSeasonExpanded(season.number) },
-                                onToggleSeason = { onToggleSeason(season.number) },
+                                onMarkSeason = { onMarkSeason(season.number) },
+                                onUnmarkSeason = { onUnmarkSeason(season.number) },
                                 onToggleEpisode = onToggleEpisode,
                                 onMarkUpTo = onMarkUpTo,
                                 onSetEpisodeDate = onSetEpisodeDate,
@@ -579,11 +612,15 @@ private fun NoteCard(note: TvShowNote, onClick: () -> Unit) {
 private fun SeasonCard(
     season: TvSeason,
     structure: ShowStructure,
+    /** Every watched episode of the show, dated or legacy. */
+    watched: Set<EpisodeRef>,
+    /** The dated ones and when; a watched episode that is not here is a legacy watch. */
     watchedAt: Map<EpisodeRef, Long>,
     episodes: SeasonEpisodes?,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
-    onToggleSeason: () -> Unit,
+    onMarkSeason: () -> Unit,
+    onUnmarkSeason: () -> Unit,
     onToggleEpisode: (EpisodeRef) -> Unit,
     onMarkUpTo: (EpisodeRef) -> Unit,
     onSetEpisodeDate: (EpisodeRef, LocalDate) -> Unit,
@@ -591,7 +628,6 @@ private fun SeasonCard(
 ) {
     val c = MaterialTheme.wl
     val dateFormatter = rememberDateFormatter()
-    val watched = watchedAt.keys
     val aired = remember(structure, season.number) { structure.airedIn(season.number) }
     val watchedCount = aired.count { it in watched }
     val allWatched = aired.isNotEmpty() && watchedCount == aired.size
@@ -624,7 +660,8 @@ private fun SeasonCard(
                     WlIconButton(
                         icon = if (allWatched) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircleOutline,
                         contentDescription = stringResource(if (allWatched) R.string.tv_season_mark_unwatched else R.string.tv_season_mark_watched),
-                        onClick = onToggleSeason,
+                        // Marking asks how (today or legacy); clearing a finished season is immediate.
+                        onClick = if (allWatched) onUnmarkSeason else onMarkSeason,
                         tint = if (allWatched) c.primary else c.textMuted
                     )
                 }
@@ -654,6 +691,7 @@ private fun SeasonCard(
                             EpisodeRow(
                                 episode = episode,
                                 aired = episode.ref in aired,
+                                watched = episode.ref in watched,
                                 watchedAt = watchedAt[episode.ref],
                                 onToggle = { onToggleEpisode(episode.ref) },
                                 onMarkUpTo = { onMarkUpTo(episode.ref) },
@@ -671,6 +709,8 @@ private fun SeasonCard(
 private fun EpisodeRow(
     episode: TvEpisode,
     aired: Boolean,
+    watched: Boolean,
+    /** When it was watched; null for an unwatched episode and for a legacy watch. */
     watchedAt: Long?,
     onToggle: () -> Unit,
     onMarkUpTo: () -> Unit,
@@ -678,7 +718,6 @@ private fun EpisodeRow(
 ) {
     val c = MaterialTheme.wl
     val dateFormatter = rememberDateFormatter()
-    val watched = watchedAt != null
     var open by rememberSaveable(episode.id) { mutableStateOf(false) }
     var pickingDate by remember { mutableStateOf(false) }
     val airDate = parseReleaseDate(episode.airDate)
@@ -755,8 +794,11 @@ private fun EpisodeRow(
                         Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = if (watchedAt != null) stringResource(R.string.tv_watched_on, dateFormatter.formatMillis(watchedAt))
-                            else stringResource(R.string.tv_set_watch_date),
+                            text = when {
+                                watchedAt != null -> stringResource(R.string.tv_watched_on, dateFormatter.formatMillis(watchedAt))
+                                watched -> stringResource(R.string.tv_legacy_set_date)
+                                else -> stringResource(R.string.tv_set_watch_date)
+                            },
                             style = MaterialTheme.typography.labelLarge
                         )
                     }

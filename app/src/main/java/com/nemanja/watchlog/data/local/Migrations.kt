@@ -110,3 +110,14 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
         db.execSQL("ALTER TABLE `tv_show_notes_new` RENAME TO `tv_show_notes`")
     }
 }
+
+/**
+ * A "legacy watch" is something watched a while ago with no date known: it is in the watched list but has no place
+ * in time. Both kinds of watch get a flag; nothing existing changes (every current watch keeps its date).
+ */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `watch_entries` ADD COLUMN `isLegacy` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `tv_episode_watches` ADD COLUMN `isLegacy` INTEGER NOT NULL DEFAULT 0")
+    }
+}

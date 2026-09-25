@@ -332,6 +332,52 @@
     <string name="tv_episode_run_single">S%1$d E%2$d</string>
     <string name="tv_episode_run">S%1$d E%2$d–%3$d</string>
 
+    <string name="recap_channel_name">Monthly recap</string>
+    <string name="recap_channel_description">A notification on the 1st of the month when the recap of the month before is ready.</string>
+    <string name="recap_notification_title">%1$s: your recap is ready</string>
+    <string name="recaps_title">Recaps</string>
+    <string name="recaps_empty_title">No recaps yet</string>
+    <string name="recaps_empty_message">Watch something and your first monthly recap will appear here. A new one arrives on the 1st of every month.</string>
+    <string name="recap_so_far">So far</string>
+    <string name="recap_so_far_note">This month isn\'t over yet. The final recap arrives on the 1st.</string>
+    <string name="recap_new">New</string>
+    <string name="recap_month_empty">Nothing was watched this month.</string>
+    <string name="recap_permission_title">Get your recap on the 1st</string>
+    <string name="recap_permission_message">Allow notifications and WatchLog will tell you when the recap of the month before is ready.</string>
+    <string name="recap_allow">Allow notifications</string>
+    <string name="recap_episodes">Episodes</string>
+    <string name="recap_vs_more">%1$s more than the month before</string>
+    <string name="recap_vs_less">%1$s less than the month before</string>
+    <string name="recap_vs_same">The same as the month before</string>
+    <string name="recap_time_split">Where the time went</string>
+    <string name="recap_days_title">Your days</string>
+    <string name="recap_active_days">Watched on %1$d of %2$d days</string>
+    <string name="recap_longest_run">Longest run in a row</string>
+    <string name="recap_busiest_day">Busiest day</string>
+    <string name="recap_highlights">Highlights</string>
+    <string name="recap_top_show">Show of the month</string>
+    <string name="recap_top_movie">Top rated movie</string>
+    <string name="recap_weekdays">Busiest weekdays</string>
+    <string name="recap_movies_watched">Movies watched</string>
+    <string name="recap_shows_watched">Shows watched</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_recap_notification">Monthly recap</string>
+    <string name="settings_recap_notification_subtitle">A notification on the 1st when last month\'s recap is ready</string>
+    <string name="settings_recap_test">Send a test notification</string>
+    <string name="settings_recap_test_subtitle">See how it looks and check that it arrives</string>
+    <string name="settings_recap_test_sent">Test notification sent.</string>
+    <string name="settings_recap_test_blocked">Notifications are off for WatchLog. Turn them on in your phone\'s settings.</string>
+    <string name="settings_recap_test_empty">Nothing to recap yet: watch something first.</string>
+
+    <string name="watch_sheet_legacy">Legacy watch</string>
+    <string name="watch_sheet_legacy_subtitle">I watched it a while ago and don\'t know when</string>
+    <string name="watch_sheet_legacy_help">It goes into your watched list without a date. It doesn\'t count toward your streak, your days or your monthly recaps.</string>
+    <string name="watched_legacy_label">Watched earlier</string>
+    <string name="tv_watch_now">I watched it now</string>
+    <string name="tv_watch_now_desc">Marks it as watched today, and it counts toward your streak.</string>
+    <string name="tv_watch_legacy_desc">Watched a while ago, no date. It goes in your watched list but doesn\'t count toward your streak.</string>
+    <string name="tv_legacy_set_date">Legacy watch · set a date</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>
@@ -383,5 +429,13 @@
     <plurals name="collections_show_count">
         <item quantity="one">%d show</item>
         <item quantity="other">%d shows</item>
+    </plurals>
+    <plurals name="recap_watch_count">
+        <item quantity="one">%d watch</item>
+        <item quantity="other">%d watches</item>
+    </plurals>
+    <plurals name="recap_runtime_note">
+        <item quantity="one">Watch time leaves out %d title whose length is unknown.</item>
+        <item quantity="other">Watch time leaves out %d titles whose length is unknown.</item>
     </plurals>
 </resources>

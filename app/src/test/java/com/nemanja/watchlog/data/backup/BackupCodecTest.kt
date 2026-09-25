@@ -183,6 +183,35 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `legacy watches of movies and episodes survive export then import`() {
+        val original = snapshotWithShows().copy(
+            watchEntries = snapshotWithShows().watchEntries + WatchEntryEntity(
+                id = 20, movieId = 3, watchedAt = 0, notes = null, createdAt = 8_000, isLegacy = true
+            ),
+            episodeWatches = snapshotWithShows().episodeWatches + TvEpisodeWatchEntity(
+                showId = 100, seasonNumber = 2, episodeNumber = 1, watchedAt = 0, isLegacy = true
+            )
+        )
+        val restored = BackupCodec.decode(BackupCodec.encode(original.toBackupFile(1L))).toSnapshot()
+        assertEquals(listOf(20L), restored.watchEntries.filter { it.isLegacy }.map { it.id })
+        assertEquals(1, restored.episodeWatches.count { it.isLegacy })
+        assertEquals(false, restored.watchEntries.first { it.id == 10L }.isLegacy)
+        assertEquals(normalized(original), normalized(restored))
+    }
+
+    @Test
+    fun `a file from before legacy watches reads every watch as dated`() {
+        val json = """{"app":"WatchLog","formatVersion":3,"exportedAt":1,
+            "movies":[{"tmdbId":1,"title":"A"}],
+            "watchEntries":[{"id":1,"movieId":1,"watchedAt":5000,"createdAt":1}],
+            "shows":[{"tmdbId":100,"name":"S"}],
+            "episodeWatches":[{"showId":100,"seasonNumber":1,"episodeNumber":1,"watchedAt":6000}]}"""
+        val snapshot = BackupCodec.decode(json).toSnapshot()
+        assertEquals(false, snapshot.watchEntries.single().isLegacy)
+        assertEquals(false, snapshot.episodeWatches.single().isLegacy)
+    }
+
+    @Test
     fun `unknown fields from a future version are ignored`() {
         val json = """{"app":"WatchLog","formatVersion":1,"exportedAt":1,"somethingNew":{"a":1},"movies":[],"watchEntries":[]}"""
         assertEquals(0, BackupCodec.decode(json).watchEntries.size)

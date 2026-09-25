@@ -1,5 +1,6 @@
 package com.nemanja.watchlog.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -83,7 +84,9 @@ data class TvEpisodeWatchEntity(
     val showId: Int,
     val seasonNumber: Int,
     val episodeNumber: Int,
-    val watchedAt: Long
+    val watchedAt: Long,
+    /** Watched a while ago, date unknown; [watchedAt] then holds [LEGACY_WATCHED_AT] and means nothing. */
+    @ColumnInfo(defaultValue = "0") val isLegacy: Boolean = false
 )
 
 /** The user's own verdict on a show as a whole: a 0.5-10 rating and/or a review, both optional. */

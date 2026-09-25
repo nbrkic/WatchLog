@@ -330,6 +330,52 @@
     <string name="tv_episode_run_single">S%1$d E%2$d</string>
     <string name="tv_episode_run">S%1$d E%2$d–%3$d</string>
 
+    <string name="recap_channel_name">Mesečni pregled</string>
+    <string name="recap_channel_description">Obaveštenje 1. u mesecu kad je pregled prethodnog meseca spreman.</string>
+    <string name="recap_notification_title">%1$s: tvoj pregled je spreman</string>
+    <string name="recaps_title">Pregledi</string>
+    <string name="recaps_empty_title">Još nema pregleda</string>
+    <string name="recaps_empty_message">Pogledaj nešto i ovde će se pojaviti tvoj prvi mesečni pregled. Novi stiže 1. u svakom mesecu.</string>
+    <string name="recap_so_far">Do sada</string>
+    <string name="recap_so_far_note">Ovaj mesec još nije gotov. Konačan pregled stiže 1. u mesecu.</string>
+    <string name="recap_new">Novo</string>
+    <string name="recap_month_empty">Ovog meseca ništa nije gledano.</string>
+    <string name="recap_permission_title">Dobij pregled 1. u mesecu</string>
+    <string name="recap_permission_message">Dozvoli obaveštenja i WatchLog će te obavestiti kad je pregled prethodnog meseca spreman.</string>
+    <string name="recap_allow">Dozvoli obaveštenja</string>
+    <string name="recap_episodes">Epizode</string>
+    <string name="recap_vs_more">%1$s više nego prethodni mesec</string>
+    <string name="recap_vs_less">%1$s manje nego prethodni mesec</string>
+    <string name="recap_vs_same">Isto kao prethodni mesec</string>
+    <string name="recap_time_split">Gde je otišlo vreme</string>
+    <string name="recap_days_title">Tvoji dani</string>
+    <string name="recap_active_days">Gledano %1$d od %2$d dana</string>
+    <string name="recap_longest_run">Najduži niz zaredom</string>
+    <string name="recap_busiest_day">Najizdašniji dan</string>
+    <string name="recap_highlights">Izdvojeno</string>
+    <string name="recap_top_show">Serija meseca</string>
+    <string name="recap_top_movie">Najbolje ocenjen film</string>
+    <string name="recap_weekdays">Dani u nedelji</string>
+    <string name="recap_movies_watched">Odgledani filmovi</string>
+    <string name="recap_shows_watched">Odgledane serije</string>
+    <string name="settings_notifications">Obaveštenja</string>
+    <string name="settings_recap_notification">Mesečni pregled</string>
+    <string name="settings_recap_notification_subtitle">Obaveštenje 1. u mesecu kad je pregled prošlog meseca spreman</string>
+    <string name="settings_recap_test">Pošalji probno obaveštenje</string>
+    <string name="settings_recap_test_subtitle">Vidi kako izgleda i proveri da li stiže</string>
+    <string name="settings_recap_test_sent">Probno obaveštenje je poslato.</string>
+    <string name="settings_recap_test_blocked">Obaveštenja su isključena za WatchLog. Uključi ih u podešavanjima telefona.</string>
+    <string name="settings_recap_test_empty">Još nema šta da se prikaže: prvo nešto pogledaj.</string>
+
+    <string name="watch_sheet_legacy">Legacy gledanje</string>
+    <string name="watch_sheet_legacy_subtitle">Gledao sam ga davno i ne znam kada</string>
+    <string name="watch_sheet_legacy_help">Ide u listu odgledanih bez datuma. Ne računa se u streak, u dane ni u mesečne preglede.</string>
+    <string name="watched_legacy_label">Gledano ranije</string>
+    <string name="tv_watch_now">Gledao sam ga sada</string>
+    <string name="tv_watch_now_desc">Označava ga kao gledan danas i računa se u streak.</string>
+    <string name="tv_watch_legacy_desc">Gledano davno, bez datuma. Ide u listu odgledanih, ali se ne računa u streak.</string>
+    <string name="tv_legacy_set_date">Legacy gledanje · postavi datum</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>
@@ -394,5 +440,15 @@
         <item quantity="one">%d serija</item>
         <item quantity="few">%d serije</item>
         <item quantity="other">%d serija</item>
+    </plurals>
+    <plurals name="recap_watch_count">
+        <item quantity="one">%d gledanje</item>
+        <item quantity="few">%d gledanja</item>
+        <item quantity="other">%d gledanja</item>
+    </plurals>
+    <plurals name="recap_runtime_note">
+        <item quantity="one">Vreme gledanja ne uključuje %d naslov čija dužina nije poznata.</item>
+        <item quantity="few">Vreme gledanja ne uključuje %d naslova čija dužina nije poznata.</item>
+        <item quantity="other">Vreme gledanja ne uključuje %d naslova čija dužina nije poznata.</item>
     </plurals>
 </resources>

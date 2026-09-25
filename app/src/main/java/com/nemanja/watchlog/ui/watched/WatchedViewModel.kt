@@ -2,6 +2,8 @@ package com.nemanja.watchlog.ui.watched
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nemanja.watchlog.domain.model.NewestFirst
+import com.nemanja.watchlog.domain.model.OldestFirst
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.repository.MovieRepository
@@ -77,8 +79,8 @@ class WatchedViewModel @Inject constructor(
         }
 
         val sorted = when (f.sortOrder) {
-            WatchedSortOrder.NEWEST -> filtered.sortedByDescending { it.watchedAt }
-            WatchedSortOrder.OLDEST -> filtered.sortedBy { it.watchedAt }
+            WatchedSortOrder.NEWEST -> filtered.sortedWith(NewestFirst)
+            WatchedSortOrder.OLDEST -> filtered.sortedWith(OldestFirst)
         }
 
         return WatchedUiState(

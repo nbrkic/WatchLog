@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.Movie
+import com.nemanja.watchlog.domain.model.NewestFirst
 import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 import com.nemanja.watchlog.domain.model.errorKind
 import com.nemanja.watchlog.domain.model.removeRepeatsAcross
@@ -101,7 +102,7 @@ class HomeViewModel @Inject constructor(
         val ratings = history.mapNotNull { it.rating }
         HomeUiState(
             // A rewatched movie has several entries; the carousel shows each movie once (its latest watch).
-            recentlyWatched = history.sortedByDescending { it.watchedAt }.distinctBy { it.movie.id }.take(10),
+            recentlyWatched = history.sortedWith(NewestFirst).distinctBy { it.movie.id }.take(10),
             watchlistPreview = watchlist.take(10),
             recommendations = recommended,
             trending = browse.trending,

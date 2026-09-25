@@ -9,6 +9,7 @@ import com.nemanja.watchlog.data.local.dao.WatchEntryDao
 import com.nemanja.watchlog.data.local.dao.WatchEntryWithDetails
 import com.nemanja.watchlog.data.local.dao.WatchSessionDao
 import com.nemanja.watchlog.data.local.dao.WatchlistDao
+import com.nemanja.watchlog.data.local.entity.LEGACY_WATCHED_AT
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.WatchEntryEntity
@@ -45,7 +46,13 @@ class WatchedRepositoryImpl @Inject constructor(
             movieDao.upsert(movie.toEntity())
             val now = System.currentTimeMillis()
             val watchEntryId = watchEntryDao.insert(
-                WatchEntryEntity(movieId = movie.id, watchedAt = draft.watchedAt(), notes = draft.notes.cleaned(), createdAt = now)
+                WatchEntryEntity(
+                    movieId = movie.id,
+                    watchedAt = if (draft.isLegacy) LEGACY_WATCHED_AT else draft.watchedAt(),
+                    notes = draft.notes.cleaned(),
+                    createdAt = now,
+                    isLegacy = draft.isLegacy
+                )
             )
             saveDetails(watchEntryId, draft, now)
             watchlistDao.deleteByMovieId(movie.id)
@@ -55,7 +62,10 @@ class WatchedRepositoryImpl @Inject constructor(
     override suspend fun updateWatchEntry(watchEntryId: Long, draft: WatchEntryDraft) {
         database.withTransaction {
             val existing = watchEntryDao.getById(watchEntryId) ?: return@withTransaction
-            watchEntryDao.updateWatchedAtAndNotes(watchEntryId, draft.watchedAt(original = existing.watchedAt), draft.notes.cleaned())
+            // A legacy entry has no time of its own to keep when it is given a date.
+            val original = existing.watchedAt.takeUnless { existing.isLegacy }
+            val storedAt = if (draft.isLegacy) LEGACY_WATCHED_AT else draft.watchedAt(original = original)
+            watchEntryDao.updateWhenAndNotes(watchEntryId, storedAt, draft.notes.cleaned(), draft.isLegacy)
             saveDetails(watchEntryId, draft, System.currentTimeMillis())
         }
     }
@@ -92,9 +102,10 @@ private fun String?.cleaned(): String? = this?.trim()?.takeIf { it.isNotEmpty() 
 private fun WatchEntryWithDetails.toDomain(): WatchedEntry = WatchedEntry(
     id = entry.id,
     movie = movie.toDomain(),
-    watchedAt = entry.watchedAt,
+    watchedAt = entry.watchedAt.takeUnless { entry.isLegacy },
     notes = entry.notes,
     rating = rating?.value,
     review = review?.text,
-    session = session?.let { WatchSession(startAt = it.startAt, endAt = it.endAt) }
+    session = session?.let { WatchSession(startAt = it.startAt, endAt = it.endAt) },
+    recordedAt = entry.createdAt
 )

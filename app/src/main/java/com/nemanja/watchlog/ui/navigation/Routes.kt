@@ -43,6 +43,14 @@ object StreakRoute
 @Serializable
 data class DayWatchesRoute(val date: String)
 
+/** The list of monthly recaps. */
+@Serializable
+object RecapsRoute
+
+/** [month] is an ISO year-month (2026-09); typed routes can't carry a YearMonth directly. */
+@Serializable
+data class RecapRoute(val month: String)
+
 @Serializable
 data class TvDetailsRoute(val showId: Int)
 

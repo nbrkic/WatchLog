@@ -37,7 +37,7 @@ class ObserveStreakUseCase @Inject constructor(
 ) {
     operator fun invoke(zone: ZoneId = ZoneId.systemDefault()): Flow<StreakState> =
         combine(
-            watchedRepository.observeHistory().map { history -> history.map { it.watchedAt } },
+            watchedRepository.observeHistory().map { history -> history.mapNotNull { it.watchedAt } },
             tvProgressRepository.observeWatchTimes(),
             todayFlow(zone)
         ) { movieTimes, episodeTimes, today ->

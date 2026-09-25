@@ -10,6 +10,14 @@ data class TvFavoriteItem(
     val addedAt: Long
 )
 
+/** The watched episodes of one show: those with a date, and the legacy ones (watched a while ago, date unknown). */
+data class EpisodeWatches(
+    val dated: Map<EpisodeRef, Long> = emptyMap(),
+    val legacy: Set<EpisodeRef> = emptySet()
+) {
+    val all: Set<EpisodeRef> get() = dated.keys + legacy
+}
+
 /** The user's own verdict on a show; both parts are optional. */
 data class TvShowNote(
     val rating: Double?,
