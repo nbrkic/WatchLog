@@ -13,5 +13,6 @@ data class BackupSummary(
     val favorites: Int,
     val collections: Int,
     val shows: Int = 0,
-    val episodes: Int = 0
+    val episodes: Int = 0,
+    val rankings: Int = 0
 )

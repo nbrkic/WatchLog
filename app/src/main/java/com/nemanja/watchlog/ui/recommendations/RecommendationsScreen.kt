@@ -137,25 +137,28 @@ private fun RecommendationsBody(
 /** For shows, [Recommendation.movie] is the show in movie shape (see asMovie); its id is the show's id. */
 @Composable
 private fun RecommendationRow(recommendation: Recommendation, forShows: Boolean, onClick: () -> Unit) {
-    Column {
-        MovieListRow(movie = recommendation.movie, onClick = onClick)
-        val reason = recommendation.reasonLine(forShows)
-        if (reason.isNotEmpty()) {
-            // Aligned under the title column: 16dp row padding + 68dp poster + 14dp gap.
-            Row(modifier = Modifier.padding(start = 98.dp, end = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.Top) {
-                Icon(
-                    Icons.Outlined.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.wl.primary.copy(alpha = 0.8f),
-                    modifier = Modifier.padding(top = 2.dp).size(14.dp)
-                )
-                Text(
-                    text = reason,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.wl.textSecondary,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
+    val reason = recommendation.reasonLine(forShows)
+    MovieListRow(
+        movie = recommendation.movie,
+        onClick = onClick,
+        // Right under the TMDB rating, inside the title column, not below the whole poster.
+        detailContent = if (reason.isEmpty()) null else {
+            {
+                Row(modifier = Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+                    Icon(
+                        Icons.Outlined.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.wl.primary.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(top = 2.dp).size(14.dp)
+                    )
+                    Text(
+                        text = reason,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.wl.textSecondary,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
             }
         }
-    }
+    )
 }

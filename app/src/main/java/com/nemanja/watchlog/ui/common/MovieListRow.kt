@@ -3,10 +3,11 @@ package com.nemanja.watchlog.ui.common
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,8 @@ fun MovieListRow(
     modifier: Modifier = Modifier,
     /** Replaces the release year, e.g. with the exact date of a film that is not out yet. */
     dateText: String? = null,
+    /** Extra lines directly under the rating and runtime (e.g. why a movie was recommended); the row grows to fit. */
+    detailContent: (@Composable ColumnScope.() -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val c = MaterialTheme.wl
@@ -55,7 +58,7 @@ fun MovieListRow(
             modifier = Modifier.width(RowPosterWidth)
         )
         Spacer(modifier = Modifier.width(14.dp))
-        Column(modifier = Modifier.height(RowPosterWidth * 1.5f).weight(1f), verticalArrangement = Arrangement.Top) {
+        Column(modifier = Modifier.heightIn(min = RowPosterWidth * 1.5f).weight(1f), verticalArrangement = Arrangement.Top) {
             Text(
                 text = movie.title,
                 style = MaterialTheme.typography.titleMedium,
@@ -97,6 +100,7 @@ fun MovieListRow(
                     }
                 }
             }
+            detailContent?.invoke(this)
         }
         if (trailingContent != null) {
             Spacer(modifier = Modifier.width(8.dp))

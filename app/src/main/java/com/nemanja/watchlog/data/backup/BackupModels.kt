@@ -8,8 +8,10 @@ const val BACKUP_APP_NAME = "WatchLog"
  * membership). A version-1 file says nothing about shows, so restoring one leaves the shows alone.
  * 3 = ratings are half-point decimals (8.5); older files hold whole numbers, which read as the same ratings.
  * 4 = watches can be legacy (watched a while ago, no date): a `legacy` flag on watch entries and episode watches.
+ * 5 = the user's rankings, with their entries. A file older than that says nothing about rankings, so restoring
+ * one leaves the rankings alone.
  */
-const val BACKUP_FORMAT_VERSION = 4
+const val BACKUP_FORMAT_VERSION = 5
 
 /**
  * On-disk backup format. Ratings, reviews and watch sessions are nested inside their watch entry
@@ -30,10 +32,14 @@ data class BackupFile(
     val showWatchlist: List<BackupSavedShow> = emptyList(),
     val showFavorites: List<BackupSavedShow> = emptyList(),
     val episodeWatches: List<BackupEpisodeWatch> = emptyList(),
-    val showNotes: List<BackupShowNote> = emptyList()
+    val showNotes: List<BackupShowNote> = emptyList(),
+    val rankings: List<BackupRanking> = emptyList()
 ) {
     /** False for files made before shows existed: they must not wipe the shows on this device. */
     val includesShows: Boolean get() = formatVersion >= 2
+
+    /** False for files made before rankings existed: they must not wipe the rankings on this device. */
+    val includesRankings: Boolean get() = formatVersion >= 5
 }
 
 @Serializable
@@ -117,3 +123,26 @@ data class BackupEpisodeWatch(
 
 @Serializable
 data class BackupShowNote(val showId: Int, val rating: Double? = null, val review: String? = null, val updatedAt: Long = 0)
+
+
+@Serializable
+data class BackupRanking(
+    val id: Long,
+    val name: String,
+    val description: String? = null,
+    val size: Int,
+    val kind: String = "MIXED",
+    val createdAt: Long = 0,
+    val entries: List<BackupRankingEntry> = emptyList()
+)
+
+@Serializable
+data class BackupRankingEntry(
+    val mediaType: String,
+    val mediaId: Int,
+    val title: String,
+    val posterPath: String? = null,
+    val year: String? = null,
+    val position: Int,
+    val addedAt: Long = 0
+)

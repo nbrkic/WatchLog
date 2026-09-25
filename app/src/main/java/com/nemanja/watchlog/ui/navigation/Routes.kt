@@ -32,6 +32,13 @@ data class CollectionDetailRoute(val collectionId: Long)
 @Serializable
 data class MovieDetailsRoute(val movieId: Int)
 
+/** The user's rankings. [createNew] opens the "new ranking" sheet straight away. */
+@Serializable
+data class RankingsRoute(val createNew: Boolean = false)
+
+@Serializable
+data class RankingRoute(val rankingId: Long)
+
 /** [category] is a [MovieCategory] name; typed routes can't carry an enum directly. */
 @Serializable
 data class CategoryRoute(val category: String)

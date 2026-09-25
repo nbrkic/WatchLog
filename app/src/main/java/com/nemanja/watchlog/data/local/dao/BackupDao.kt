@@ -9,6 +9,8 @@ import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
 import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntryEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
@@ -38,6 +40,8 @@ interface BackupDao {
     @Query("SELECT * FROM tv_episode_watches") suspend fun episodeWatches(): List<TvEpisodeWatchEntity>
     @Query("SELECT * FROM tv_show_notes") suspend fun showNotes(): List<TvShowNoteEntity>
     @Query("SELECT * FROM collection_shows") suspend fun collectionShows(): List<CollectionShowEntity>
+    @Query("SELECT * FROM rankings") suspend fun rankings(): List<RankingEntity>
+    @Query("SELECT * FROM ranking_entries") suspend fun rankingEntries(): List<RankingEntryEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertMovies(items: List<MovieEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertWatchEntries(items: List<WatchEntryEntity>)
@@ -54,6 +58,8 @@ interface BackupDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertEpisodeWatches(items: List<TvEpisodeWatchEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertShowNotes(items: List<TvShowNoteEntity>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertCollectionShows(items: List<CollectionShowEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertRankings(items: List<RankingEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertRankingEntries(items: List<RankingEntryEntity>)
 
     // Children before parents, so the wipe never depends on cascade behavior.
     @Query("DELETE FROM ratings") suspend fun deleteRatings()
@@ -71,4 +77,6 @@ interface BackupDao {
     @Query("DELETE FROM tv_favorites") suspend fun deleteShowFavorites()
     @Query("DELETE FROM tv_watchlist") suspend fun deleteShowWatchlist()
     @Query("DELETE FROM tv_shows") suspend fun deleteShows()
+    @Query("DELETE FROM ranking_entries") suspend fun deleteRankingEntries()
+    @Query("DELETE FROM rankings") suspend fun deleteRankings()
 }

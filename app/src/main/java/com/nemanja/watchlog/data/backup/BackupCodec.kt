@@ -1,6 +1,10 @@
 package com.nemanja.watchlog.data.backup
 
 import com.nemanja.watchlog.domain.model.BackupSummary
+import com.nemanja.watchlog.domain.model.MAX_RANKING_SIZE
+import com.nemanja.watchlog.domain.model.MIN_RANKING_SIZE
+import com.nemanja.watchlog.domain.model.RankedType
+import com.nemanja.watchlog.domain.model.RankingKind
 import com.nemanja.watchlog.domain.model.isValidRating
 import kotlinx.serialization.json.Json
 
@@ -16,7 +20,8 @@ enum class BackupProblem {
     DUPLICATE_COLLECTIONS,
     COLLECTION_MOVIE_MISSING,
     SAVED_SHOW_MISSING,
-    COLLECTION_SHOW_MISSING
+    COLLECTION_SHOW_MISSING,
+    RANKING_INVALID
 }
 
 /** Thrown for anything wrong with a backup file. [problem] is what gets translated for the user. */
@@ -90,6 +95,28 @@ object BackupCodec {
                 if (it.showId !in showIds) throw BackupFormatException(BackupProblem.COLLECTION_SHOW_MISSING)
             }
         }
+
+        validateRankings(file)
+    }
+
+    /** A ranking must be one the app could have made: unique ids, a size in range that holds its entries, no repeats. */
+    private fun validateRankings(file: BackupFile) {
+        val kinds = RankingKind.entries.mapTo(HashSet()) { it.name }
+        val types = RankedType.entries.mapTo(HashSet()) { it.name }
+        val rankingIds = HashSet<Long>()
+        file.rankings.forEach { ranking ->
+            val invalid = !rankingIds.add(ranking.id) ||
+                ranking.size !in MIN_RANKING_SIZE..MAX_RANKING_SIZE ||
+                ranking.entries.size > ranking.size ||
+                ranking.kind !in kinds
+            if (invalid) throw BackupFormatException(BackupProblem.RANKING_INVALID)
+            val seen = HashSet<Pair<String, Int>>()
+            ranking.entries.forEach { entry ->
+                if (entry.mediaType !in types || entry.position < 0 || !seen.add(entry.mediaType to entry.mediaId)) {
+                    throw BackupFormatException(BackupProblem.RANKING_INVALID)
+                }
+            }
+        }
     }
 }
 
@@ -100,5 +127,6 @@ fun BackupFile.summary() = BackupSummary(
     favorites = favorites.size,
     collections = collections.size,
     shows = shows.size,
-    episodes = episodeWatches.size
+    episodes = episodeWatches.size,
+    rankings = rankings.size
 )

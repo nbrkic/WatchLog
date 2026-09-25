@@ -5,6 +5,7 @@ import com.nemanja.watchlog.data.repository.CollectionRepositoryImpl
 import com.nemanja.watchlog.data.repository.FavoriteRepositoryImpl
 import com.nemanja.watchlog.data.repository.MovieRepositoryImpl
 import com.nemanja.watchlog.data.repository.PeopleRepositoryImpl
+import com.nemanja.watchlog.data.repository.RankingRepositoryImpl
 import com.nemanja.watchlog.data.repository.SettingsRepositoryImpl
 import com.nemanja.watchlog.data.repository.TvFavoriteRepositoryImpl
 import com.nemanja.watchlog.data.repository.TvProgressRepositoryImpl
@@ -17,6 +18,7 @@ import com.nemanja.watchlog.domain.repository.CollectionRepository
 import com.nemanja.watchlog.domain.repository.FavoriteRepository
 import com.nemanja.watchlog.domain.repository.MovieRepository
 import com.nemanja.watchlog.domain.repository.PeopleRepository
+import com.nemanja.watchlog.domain.repository.RankingRepository
 import com.nemanja.watchlog.domain.repository.SettingsRepository
 import com.nemanja.watchlog.domain.repository.TvFavoriteRepository
 import com.nemanja.watchlog.domain.repository.TvProgressRepository
@@ -65,6 +67,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRankingRepository(impl: RankingRepositoryImpl): RankingRepository
 
     @Binds
     @Singleton

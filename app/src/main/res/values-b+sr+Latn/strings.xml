@@ -99,7 +99,7 @@
     <string name="settings_clear">Obriši lokalne podatke</string>
     <string name="settings_clear_confirm">Obriši sve</string>
     <string name="settings_clear_failed">Brisanje nije uspelo: %1$s</string>
-    <string name="settings_clear_message">Brišu se odgledani filmovi i serije, ocene, recenzije, watchlist, omiljeni i kolekcije sa ovog uređaja. Ovo se ne može poništiti — prvo izvezi podatke ako ih želiš sačuvati.</string>
+    <string name="settings_clear_message">Brišu se odgledani filmovi i serije, ocene, recenzije, watchlist, omiljeni, kolekcije i rangiranja sa ovog uređaja. Ovo se ne može poništiti — prvo izvezi podatke ako ih želiš sačuvati.</string>
     <string name="settings_clear_subtitle">Briše sve sa ovog uređaja</string>
     <string name="settings_clear_title">Obrisati sve podatke?</string>
     <string name="settings_cleared">Lokalni podaci su obrisani.</string>
@@ -116,7 +116,7 @@
     <string name="settings_import_failed">Uvoz nije uspeo, tvoji podaci nisu promenjeni: %1$s</string>
     <string name="settings_import_message">Fajl sadrži:\n%1$s\n\nUvoz ZAMENJUJE sve tvoje trenutne podatke podacima iz fajla. Ovo se ne može poništiti.</string>
     <string name="settings_import_subtitle">Vrati podatke iz WatchLog JSON fajla</string>
-    <string name="settings_import_summary">Gledanja: %1$d · Watchlist: %2$d · Omiljeno: %3$d · Kolekcije: %4$d · Filmovi: %5$d · Serije: %6$d · Epizode: %7$d</string>
+    <string name="settings_import_summary">Gledanja: %1$d · Watchlist: %2$d · Omiljeno: %3$d · Kolekcije: %4$d · Filmovi: %5$d · Serije: %6$d · Epizode: %7$d · Rangiranja: %8$d</string>
     <string name="settings_imported">Podaci su uvezeni.</string>
     <string name="settings_internet">Internet</string>
     <string name="settings_key_missing">Nedostaje</string>
@@ -376,6 +376,58 @@
     <string name="tv_watch_legacy_desc">Gledano davno, bez datuma. Ide u listu odgledanih, ali se ne računa u streak.</string>
     <string name="tv_legacy_set_date">Legacy gledanje · postavi datum</string>
 
+    <string name="rankings_title">Rangiranja</string>
+    <string name="rankings_new">Novo rangiranje</string>
+    <string name="rankings_edit">Izmeni rangiranje</string>
+    <string name="rankings_delete">Obriši rangiranje</string>
+    <string name="rankings_empty_title">Još nema rangiranja</string>
+    <string name="rankings_empty_message">Napravi listu poput svojih 10 najboljih filmova svih vremena i poređaj naslove redom kako ih voliš.</string>
+    <string name="rankings_card_empty">Napravi svoju top listu</string>
+    <string name="ranking_kind_mixed">Mešovito</string>
+    <string name="ranking_kind_movies">Filmovi</string>
+    <string name="ranking_kind_shows">Serije</string>
+    <string name="ranking_kind_mixed_hint">Filmovi i serije zajedno</string>
+    <string name="ranking_kind_movies_hint">Mogu se dodavati samo filmovi</string>
+    <string name="ranking_kind_shows_hint">Mogu se dodavati samo serije</string>
+    <string name="ranking_form_name">Naziv</string>
+    <string name="ranking_form_name_hint">10 najboljih filmova svih vremena</string>
+    <string name="ranking_form_description">Opis (nije obavezan)</string>
+    <string name="ranking_form_size">Broj mesta</string>
+    <string name="ranking_size_top">Top %d</string>
+    <string name="ranking_form_size_limits">Od %1$d do %2$d mesta</string>
+    <string name="ranking_form_size_limits_with_entries">Najmanje %1$d jer toliko već ima; najviše %2$d</string>
+    <string name="ranking_form_kind">Šta može da stane u njega</string>
+    <string name="ranking_form_kind_locked">Već ima i filmove i serije, pa ostaje mešovito.</string>
+    <string name="ranking_add">Dodaj u rangiranje</string>
+    <string name="ranking_add_item">Dodaj %s</string>
+    <string name="ranking_suggestions">Iz tvoje biblioteke</string>
+    <string name="ranking_suggestions_empty">Iz tvoje biblioteke još nema predloga. Pretraži iznad da nađeš naslov.</string>
+    <string name="ranking_type_movie">Film</string>
+    <string name="ranking_type_show">Serija</string>
+    <string name="ranking_block_full">Rangiranje je popunjeno. Povećaj ga u izmeni.</string>
+    <string name="ranking_block_duplicate">Već je u ovom rangiranju.</string>
+    <string name="ranking_block_wrong_kind">Ovo rangiranje ne prima tu vrstu naslova.</string>
+    <string name="ranking_progress">%1$d / %2$d</string>
+    <string name="ranking_slot_empty">Dodirni da dodaš</string>
+    <string name="ranking_reorder_hint">Drži ručku i prevuci da promeniš redosled.</string>
+    <string name="ranking_drag">Prevuci da promeniš redosled</string>
+    <string name="ranking_remove">Ukloni iz rangiranja</string>
+    <string name="ranking_missing">Ovo rangiranje više ne postoji</string>
+    <string name="ranking_delete_title">Obrisati ovo rangiranje?</string>
+    <string name="ranking_delete_message">Rangiranje se briše. Filmovi i serije iz njega ostaju u tvojoj biblioteci.</string>
+    <string name="ranking_delete_confirm">Obriši</string>
+    <string name="backup_ranking_invalid">Backup je oštećen: jedno rangiranje u fajlu nije ispravno.</string>
+
+    <plurals name="rankings_count">
+        <item quantity="one">%d rangiranje</item>
+        <item quantity="few">%d rangiranja</item>
+        <item quantity="other">%d rangiranja</item>
+    </plurals>
+    <plurals name="ranking_more_places">
+        <item quantity="one">i još %d mesto</item>
+        <item quantity="few">i još %d mesta</item>
+        <item quantity="other">i još %d mesta</item>
+    </plurals>
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>

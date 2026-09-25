@@ -195,4 +195,5 @@ private fun BackupProblem.messageRes(): Int = when (this) {
     BackupProblem.COLLECTION_MOVIE_MISSING -> R.string.backup_collection_movie_missing
     BackupProblem.SAVED_SHOW_MISSING -> R.string.backup_saved_show_missing
     BackupProblem.COLLECTION_SHOW_MISSING -> R.string.backup_collection_show_missing
+    BackupProblem.RANKING_INVALID -> R.string.backup_ranking_invalid
 }

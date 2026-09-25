@@ -101,7 +101,7 @@
     <string name="settings_clear">Delete local data</string>
     <string name="settings_clear_confirm">Delete everything</string>
     <string name="settings_clear_failed">Deletion failed: %1$s</string>
-    <string name="settings_clear_message">This deletes your watched movies and shows, ratings, reviews, watchlist, favorites and collections from this device. It can\'t be undone — export your data first if you want to keep it.</string>
+    <string name="settings_clear_message">This deletes your watched movies and shows, ratings, reviews, watchlist, favorites, collections and rankings from this device. It can\'t be undone — export your data first if you want to keep it.</string>
     <string name="settings_clear_subtitle">Removes everything from this device</string>
     <string name="settings_clear_title">Delete all data?</string>
     <string name="settings_cleared">Local data deleted.</string>
@@ -118,7 +118,7 @@
     <string name="settings_import_failed">Import failed, your data was not changed: %1$s</string>
     <string name="settings_import_message">The file contains:\n%1$s\n\nImporting REPLACES all your current data with the data from the file. This can\'t be undone.</string>
     <string name="settings_import_subtitle">Restore data from a WatchLog JSON file</string>
-    <string name="settings_import_summary">Watch entries: %1$d · Watchlist: %2$d · Favorites: %3$d · Collections: %4$d · Movies: %5$d · Shows: %6$d · Episodes: %7$d</string>
+    <string name="settings_import_summary">Watch entries: %1$d · Watchlist: %2$d · Favorites: %3$d · Collections: %4$d · Movies: %5$d · Shows: %6$d · Episodes: %7$d · Rankings: %8$d</string>
     <string name="settings_imported">Data imported.</string>
     <string name="settings_internet">Internet</string>
     <string name="settings_key_missing">Missing</string>
@@ -378,6 +378,56 @@
     <string name="tv_watch_legacy_desc">Watched a while ago, no date. It goes in your watched list but doesn\'t count toward your streak.</string>
     <string name="tv_legacy_set_date">Legacy watch · set a date</string>
 
+    <string name="rankings_title">Rankings</string>
+    <string name="rankings_new">New ranking</string>
+    <string name="rankings_edit">Edit ranking</string>
+    <string name="rankings_delete">Delete ranking</string>
+    <string name="rankings_empty_title">No rankings yet</string>
+    <string name="rankings_empty_message">Make a list like your top 10 films of all time, then put the titles in the order you love them.</string>
+    <string name="rankings_card_empty">Make your own top list</string>
+    <string name="ranking_kind_mixed">Mixed</string>
+    <string name="ranking_kind_movies">Movies</string>
+    <string name="ranking_kind_shows">Shows</string>
+    <string name="ranking_kind_mixed_hint">Movies and shows together</string>
+    <string name="ranking_kind_movies_hint">Only movies can be added</string>
+    <string name="ranking_kind_shows_hint">Only shows can be added</string>
+    <string name="ranking_form_name">Name</string>
+    <string name="ranking_form_name_hint">Top 10 films of all time</string>
+    <string name="ranking_form_description">Description (optional)</string>
+    <string name="ranking_form_size">Number of places</string>
+    <string name="ranking_size_top">Top %d</string>
+    <string name="ranking_form_size_limits">From %1$d to %2$d places</string>
+    <string name="ranking_form_size_limits_with_entries">At least %1$d, because that many are already in it; at most %2$d</string>
+    <string name="ranking_form_kind">What can go in it</string>
+    <string name="ranking_form_kind_locked">It already has both movies and shows, so it stays mixed.</string>
+    <string name="ranking_add">Add to ranking</string>
+    <string name="ranking_add_item">Add %s</string>
+    <string name="ranking_suggestions">From your library</string>
+    <string name="ranking_suggestions_empty">Nothing from your library to suggest yet. Search above to find a title.</string>
+    <string name="ranking_type_movie">Movie</string>
+    <string name="ranking_type_show">Show</string>
+    <string name="ranking_block_full">This ranking is full. Make it bigger from Edit.</string>
+    <string name="ranking_block_duplicate">It is already in this ranking.</string>
+    <string name="ranking_block_wrong_kind">This ranking doesn\'t take that kind of title.</string>
+    <string name="ranking_progress">%1$d / %2$d</string>
+    <string name="ranking_slot_empty">Tap to add</string>
+    <string name="ranking_reorder_hint">Hold the handle and drag to change the order.</string>
+    <string name="ranking_drag">Drag to reorder</string>
+    <string name="ranking_remove">Remove from ranking</string>
+    <string name="ranking_missing">This ranking no longer exists</string>
+    <string name="ranking_delete_title">Delete this ranking?</string>
+    <string name="ranking_delete_message">The ranking is deleted. The movies and shows in it stay in your library.</string>
+    <string name="ranking_delete_confirm">Delete</string>
+    <string name="backup_ranking_invalid">The backup is damaged: a ranking in the file doesn\'t add up.</string>
+
+    <plurals name="rankings_count">
+        <item quantity="one">%d ranking</item>
+        <item quantity="other">%d rankings</item>
+    </plurals>
+    <plurals name="ranking_more_places">
+        <item quantity="one">and %d more place</item>
+        <item quantity="other">and %d more places</item>
+    </plurals>
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>

@@ -121,3 +121,27 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
         db.execSQL("ALTER TABLE `tv_episode_watches` ADD COLUMN `isLegacy` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/**
+ * The user's own rankings ("my top 10 movies of all time") and their entries. New tables, so nothing existing is
+ * touched. An entry copies the title's name, poster and year instead of pointing at the movie or show tables.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `rankings` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
+                "`description` TEXT, `size` INTEGER NOT NULL, `kind` TEXT NOT NULL, `createdAt` INTEGER NOT NULL)"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `ranking_entries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`rankingId` INTEGER NOT NULL, `mediaType` TEXT NOT NULL, `mediaId` INTEGER NOT NULL, `title` TEXT NOT NULL, " +
+                "`posterPath` TEXT, `year` TEXT, `position` INTEGER NOT NULL, `addedAt` INTEGER NOT NULL, " +
+                "FOREIGN KEY(`rankingId`) REFERENCES `rankings`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_ranking_entries_rankingId` ON `ranking_entries` (`rankingId`)")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_ranking_entries_rankingId_mediaType_mediaId` " +
+                "ON `ranking_entries` (`rankingId`, `mediaType`, `mediaId`)"
+        )
+    }
+}

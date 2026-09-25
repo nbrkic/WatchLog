@@ -290,7 +290,7 @@ fun SettingsScreen(
 
 @Composable
 private fun BackupSummary.describe(): String =
-    stringResource(R.string.settings_import_summary, watchEntries, watchlist, favorites, collections, movies, shows, episodes)
+    stringResource(R.string.settings_import_summary, watchEntries, watchlist, favorites, collections, movies, shows, episodes, rankings)
 
 /** A small accent-colored heading; deliberately quiet so the rows carry the weight. */
 @Composable

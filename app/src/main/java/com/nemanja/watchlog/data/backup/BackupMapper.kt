@@ -5,6 +5,8 @@ import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
 import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntryEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
@@ -32,7 +34,9 @@ data class BackupSnapshot(
     val showFavorites: List<TvFavoriteEntity> = emptyList(),
     val episodeWatches: List<TvEpisodeWatchEntity> = emptyList(),
     val showNotes: List<TvShowNoteEntity> = emptyList(),
-    val collectionShows: List<CollectionShowEntity> = emptyList()
+    val collectionShows: List<CollectionShowEntity> = emptyList(),
+    val rankings: List<RankingEntity> = emptyList(),
+    val rankingEntries: List<RankingEntryEntity> = emptyList()
 )
 
 fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
@@ -41,6 +45,7 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
     val sessionsByEntry = sessions.associateBy { it.watchEntryId }
     val moviesByCollection = collectionMovies.groupBy { it.collectionId }
     val showsByCollection = collectionShows.groupBy { it.collectionId }
+    val entriesByRanking = rankingEntries.groupBy { it.rankingId }
 
     return BackupFile(
         exportedAt = exportedAt,
@@ -103,7 +108,20 @@ fun BackupSnapshot.toBackupFile(exportedAt: Long): BackupFile {
         showWatchlist = showWatchlist.map { BackupSavedShow(it.showId, it.addedAt) },
         showFavorites = showFavorites.map { BackupSavedShow(it.showId, it.addedAt) },
         episodeWatches = episodeWatches.map { BackupEpisodeWatch(it.showId, it.seasonNumber, it.episodeNumber, it.watchedAt, it.isLegacy) },
-        showNotes = showNotes.map { BackupShowNote(it.showId, it.rating, it.review, it.updatedAt) }
+        showNotes = showNotes.map { BackupShowNote(it.showId, it.rating, it.review, it.updatedAt) },
+        rankings = rankings.map { ranking ->
+            BackupRanking(
+                id = ranking.id,
+                name = ranking.name,
+                description = ranking.description,
+                size = ranking.size,
+                kind = ranking.kind,
+                createdAt = ranking.createdAt,
+                entries = entriesByRanking[ranking.id].orEmpty().sortedBy { it.position }.map {
+                    BackupRankingEntry(it.mediaType, it.mediaId, it.title, it.posterPath, it.year, it.position, it.addedAt)
+                }
+            )
+        }
     )
 }
 
@@ -172,5 +190,16 @@ fun BackupFile.toSnapshot(): BackupSnapshot = BackupSnapshot(
     showNotes = showNotes.map { TvShowNoteEntity(showId = it.showId, rating = it.rating, review = it.review, updatedAt = it.updatedAt) },
     collectionShows = collections.flatMap { collection ->
         collection.shows.map { CollectionShowEntity(collectionId = collection.id, showId = it.showId, addedAt = it.addedAt) }
+    },
+    rankings = rankings.map {
+        RankingEntity(id = it.id, name = it.name, description = it.description, size = it.size, kind = it.kind, createdAt = it.createdAt)
+    },
+    rankingEntries = rankings.flatMap { ranking ->
+        ranking.entries.map {
+            RankingEntryEntity(
+                rankingId = ranking.id, mediaType = it.mediaType, mediaId = it.mediaId, title = it.title,
+                posterPath = it.posterPath, year = it.year, position = it.position, addedAt = it.addedAt
+            )
+        }
     }
 )

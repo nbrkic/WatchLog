@@ -69,6 +69,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nemanja.watchlog.ui.ranking.RankingScreen
+import com.nemanja.watchlog.ui.ranking.RankingsScreen
 import java.time.YearMonth
 import androidx.navigation.toRoute
 import com.nemanja.watchlog.R
@@ -228,7 +230,9 @@ fun WatchLogNavHost(
             composable<ProfileRoute> {
                 ProfileScreen(
                     onOpenSettings = { navController.navigate(SettingsRoute) },
-                    onOpenRecaps = { navController.navigate(RecapsRoute) }
+                    onOpenRecaps = { navController.navigate(RecapsRoute) },
+                    onOpenRankings = { navController.navigate(RankingsRoute()) },
+                    onCreateRanking = { navController.navigate(RankingsRoute(createNew = true)) }
                 )
             }
             pushed<CategoryRoute> {
@@ -278,6 +282,20 @@ fun WatchLogNavHost(
             }
             pushed<DayWatchesRoute> {
                 DayWatchesScreen(
+                    onBack = { navController.popBackStack() },
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
+                )
+            }
+            pushed<RankingsRoute> { entry ->
+                RankingsScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenRanking = { rankingId -> navController.navigate(RankingRoute(rankingId)) },
+                    startWithForm = entry.toRoute<RankingsRoute>().createNew
+                )
+            }
+            pushed<RankingRoute> {
+                RankingScreen(
                     onBack = { navController.popBackStack() },
                     onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
                     onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }

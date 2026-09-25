@@ -35,7 +35,9 @@ class BackupRepositoryImpl @Inject constructor(
                 showFavorites = dao.showFavorites(),
                 episodeWatches = dao.episodeWatches(),
                 showNotes = dao.showNotes(),
-                collectionShows = dao.collectionShows()
+                collectionShows = dao.collectionShows(),
+                rankings = dao.rankings(),
+                rankingEntries = dao.rankingEntries()
             )
         }
         return BackupCodec.encode(snapshot.toBackupFile(exportedAt = System.currentTimeMillis()))
@@ -50,7 +52,8 @@ class BackupRepositoryImpl @Inject constructor(
         val snapshot = file.toSnapshot()
         database.withTransaction {
             // A file from before shows existed says nothing about them, so the shows on this device stay.
-            wipe(includingShows = file.includesShows)
+            // The same goes for rankings.
+            wipe(includingShows = file.includesShows, includingRankings = file.includesRankings)
             dao.insertMovies(snapshot.movies)
             dao.insertShows(snapshot.shows)
             dao.insertCollections(snapshot.collections)
@@ -66,17 +69,23 @@ class BackupRepositoryImpl @Inject constructor(
             dao.insertEpisodeWatches(snapshot.episodeWatches)
             dao.insertShowNotes(snapshot.showNotes)
             dao.insertCollectionShows(snapshot.collectionShows)
+            dao.insertRankings(snapshot.rankings)
+            dao.insertRankingEntries(snapshot.rankingEntries)
         }
         file.summary()
     }
 
     override suspend fun clearAll() {
-        database.withTransaction { wipe(includingShows = true) }
+        database.withTransaction { wipe(includingShows = true, includingRankings = true) }
     }
 
     /** Collections are always replaced, so their shows go with them even when the show data itself is kept. */
-    private suspend fun wipe(includingShows: Boolean) {
+    private suspend fun wipe(includingShows: Boolean, includingRankings: Boolean) {
         dao.deleteCollectionShows()
+        if (includingRankings) {
+            dao.deleteRankingEntries()
+            dao.deleteRankings()
+        }
         if (includingShows) {
             dao.deleteShowNotes()
             dao.deleteEpisodeWatches()

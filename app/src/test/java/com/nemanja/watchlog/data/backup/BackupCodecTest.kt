@@ -5,6 +5,8 @@ import com.nemanja.watchlog.data.local.entity.CollectionMovieEntity
 import com.nemanja.watchlog.data.local.entity.CollectionShowEntity
 import com.nemanja.watchlog.data.local.entity.FavoriteEntity
 import com.nemanja.watchlog.data.local.entity.MovieEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntity
+import com.nemanja.watchlog.data.local.entity.RankingEntryEntity
 import com.nemanja.watchlog.data.local.entity.RatingEntity
 import com.nemanja.watchlog.data.local.entity.ReviewEntity
 import com.nemanja.watchlog.data.local.entity.TvEpisodeWatchEntity
@@ -77,7 +79,8 @@ class BackupCodecTest {
         sessions = s.sessions.map { it.copy(id = 0) },
         watchlist = s.watchlist.map { it.copy(id = 0) },
         favorites = s.favorites.map { it.copy(id = 0) },
-        collectionMovies = s.collectionMovies.map { it.copy(id = 0) }
+        collectionMovies = s.collectionMovies.map { it.copy(id = 0) },
+        rankingEntries = s.rankingEntries.map { it.copy(id = 0) }
     )
 
     @Test
@@ -209,6 +212,72 @@ class BackupCodecTest {
         val snapshot = BackupCodec.decode(json).toSnapshot()
         assertEquals(false, snapshot.watchEntries.single().isLegacy)
         assertEquals(false, snapshot.episodeWatches.single().isLegacy)
+    }
+
+    private fun rankingEntry(type: String, id: Int, position: Int) = RankingEntryEntity(
+        rankingId = 7, mediaType = type, mediaId = id, title = "Title $id", posterPath = "/r$id.jpg",
+        year = "2010", position = position, addedAt = 4_100L + position
+    )
+
+    /** A "top 3" of two movies and a show whose TMDB id equals a movie's, in the order the user ranked them. */
+    private fun snapshotWithRanking() = snapshot().copy(
+        rankings = listOf(RankingEntity(id = 7, name = "Top 3", description = "omiljeni", size = 3, kind = "MIXED", createdAt = 4_000)),
+        rankingEntries = listOf(rankingEntry("MOVIE", 5, 0), rankingEntry("SHOW", 5, 1), rankingEntry("MOVIE", 9, 2))
+    )
+
+    private fun rankingProblem(broken: BackupSnapshot): BackupProblem =
+        assertThrows(BackupFormatException::class.java) { BackupCodec.decode(BackupCodec.encode(broken.toBackupFile(1L))) }.problem
+
+    @Test
+    fun `rankings with their entries survive export then import in the order the user ranked them`() {
+        val original = snapshotWithRanking()
+        val restored = BackupCodec.decode(BackupCodec.encode(original.toBackupFile(1L))).toSnapshot()
+        assertEquals(normalized(original), normalized(restored))
+        assertEquals(listOf("MOVIE" to 5, "SHOW" to 5, "MOVIE" to 9), restored.rankingEntries.map { it.mediaType to it.mediaId })
+        assertEquals(7L, restored.rankings.single().id)
+        assertEquals(7L, restored.rankingEntries.first().rankingId)
+    }
+
+    @Test
+    fun `a file made before rankings existed does not claim to know about rankings`() {
+        val v4 = """{"app":"WatchLog","formatVersion":4,"exportedAt":1,"movies":[]}"""
+        val file = BackupCodec.decode(v4)
+        assertFalse(file.includesRankings)
+        assertTrue(file.toSnapshot().rankings.isEmpty())
+        assertTrue(BackupCodec.decode(BackupCodec.encode(snapshot().toBackupFile(1L))).includesRankings)
+    }
+
+    @Test
+    fun `an empty ranking is a valid ranking`() {
+        val original = snapshot().copy(rankings = listOf(RankingEntity(id = 1, name = "Top 10", description = null, size = 10, kind = "MOVIES", createdAt = 1)))
+        val restored = BackupCodec.decode(BackupCodec.encode(original.toBackupFile(1L))).toSnapshot()
+        assertEquals(original.rankings, restored.rankings)
+        assertTrue(restored.rankingEntries.isEmpty())
+    }
+
+    @Test
+    fun `a ranking that could not have been made by the app is rejected`() {
+        val base = snapshotWithRanking()
+        val ranking = base.rankings.single()
+        listOf(
+            base.copy(rankings = listOf(ranking, ranking.copy(name = "Twin"))),
+            base.copy(rankings = listOf(ranking.copy(size = 0))),
+            base.copy(rankings = listOf(ranking.copy(size = 251))),
+            base.copy(rankings = listOf(ranking.copy(size = 2))),
+            base.copy(rankings = listOf(ranking.copy(kind = "EVERYTHING"))),
+            base.copy(rankingEntries = base.rankingEntries.map { it.copy(mediaType = "BOOK") }),
+            base.copy(rankingEntries = base.rankingEntries.map { it.copy(position = -1) }),
+            base.copy(rankingEntries = base.rankingEntries + rankingEntry("MOVIE", 5, 3))
+        ).forEachIndexed { index, broken ->
+            assertEquals("case $index", BackupProblem.RANKING_INVALID, rankingProblem(broken))
+        }
+    }
+
+    @Test
+    fun `summary counts rankings`() {
+        val summary = BackupCodec.decode(BackupCodec.encode(snapshotWithRanking().toBackupFile(1L))).summary()
+        assertEquals(1, summary.rankings)
+        assertEquals(0, BackupCodec.decode(BackupCodec.encode(snapshot().toBackupFile(1L))).summary().rankings)
     }
 
     @Test
