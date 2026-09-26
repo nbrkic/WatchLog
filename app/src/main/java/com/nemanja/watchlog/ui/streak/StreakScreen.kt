@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
@@ -100,7 +99,7 @@ private fun CurrentStreakCard(streak: StreakState) {
                         .border(1.dp, tint.copy(alpha = 0.4f), WlShapes.largeCard),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
+                    Icon(level.flameIcon(), contentDescription = null, tint = tint, modifier = Modifier.size(32.dp))
                 }
                 Column(modifier = Modifier.padding(start = 16.dp)) {
                     Text(stringResource(R.string.streak_current), style = MaterialTheme.typography.labelMedium, color = c.textMuted)
@@ -199,7 +198,7 @@ private fun LevelCard(level: StreakLevel, streak: StreakState) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = if (unlocked) Icons.Filled.LocalFireDepartment else Icons.Outlined.Lock,
+                    imageVector = if (unlocked) level.flameIcon() else Icons.Outlined.Lock,
                     contentDescription = null,
                     tint = tint,
                     modifier = Modifier.size(24.dp)

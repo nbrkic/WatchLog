@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,7 +25,7 @@ import com.nemanja.watchlog.ui.theme.WlDimens
 import com.nemanja.watchlog.ui.theme.WlShapes
 import com.nemanja.watchlog.ui.theme.wl
 
-/** The current streak as a flame and a number: the flame's color is the level, an outline flame means no streak yet. */
+/** The current streak as a flame and a number: the flame's shape and color are the level, an outline flame means no streak yet. */
 @Composable
 fun StreakBadge(
     days: Int,
@@ -53,7 +50,7 @@ fun StreakBadge(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = if (level != null) Icons.Filled.LocalFireDepartment else Icons.Outlined.LocalFireDepartment,
+                imageVector = level.flameIcon(),
                 contentDescription = null,
                 tint = tint,
                 modifier = Modifier.size(22.dp)
