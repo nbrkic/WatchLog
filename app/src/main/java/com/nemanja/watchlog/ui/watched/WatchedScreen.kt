@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.filled.Star
@@ -34,6 +35,7 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.model.formatRating
+import com.nemanja.watchlog.ui.common.CollapsingHeaderLayout
 import com.nemanja.watchlog.ui.common.MovieListRow
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
 import com.nemanja.watchlog.ui.common.formatMillis
@@ -61,6 +63,7 @@ fun WatchedContent(
     var yearMenuExpanded by remember { mutableStateOf(false) }
     var ratingMenuExpanded by remember { mutableStateOf(false) }
     var editingEntry by remember { mutableStateOf<WatchedEntry?>(null) }
+    val listState = rememberLazyListState()
 
     editingEntry?.let { entry ->
         WatchEntrySheet(
@@ -79,138 +82,147 @@ fun WatchedContent(
         )
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        WlSearchField(
-            value = uiState.searchQuery,
-            onValueChange = viewModel::onQueryChanged,
-            placeholder = stringResource(R.string.watched_search_hint),
-            modifier = Modifier.padding(start = WlDimens.screenPadding, end = WlDimens.screenPadding, top = 16.dp)
-        )
+    // The search field and filters slide away while the list is scrolled down and return on the first scroll up.
+    CollapsingHeaderLayout(
+        listState = listState,
+        pinned = uiState.isLoading || uiState.items.isEmpty(),
+        modifier = modifier.fillMaxSize(),
+        header = {
+            Column {
+                WlSearchField(
+                    value = uiState.searchQuery,
+                    onValueChange = viewModel::onQueryChanged,
+                    placeholder = stringResource(R.string.watched_search_hint),
+                    modifier = Modifier.padding(start = WlDimens.screenPadding, end = WlDimens.screenPadding, top = 16.dp)
+                )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = WlDimens.screenPadding, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val genreLabel = uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second
-            Box {
-                WlDropdownButton(
-                    label = genreLabel ?: stringResource(R.string.discover_genre),
-                    active = genreLabel != null,
-                    onClick = { genreMenuExpanded = true }
-                )
-                WlDropdownMenu(expanded = genreMenuExpanded, onDismissRequest = { genreMenuExpanded = false }) {
-                    WlMenuItem(
-                        text = stringResource(R.string.common_all),
-                        selected = uiState.selectedGenreId == null,
-                        onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false }
-                    )
-                    uiState.availableGenres.forEach { (id, name) ->
-                        WlMenuItem(
-                            text = name,
-                            selected = uiState.selectedGenreId == id,
-                            onClick = { viewModel.setGenreFilter(id); genreMenuExpanded = false }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = WlDimens.screenPadding, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val genreLabel = uiState.availableGenres.firstOrNull { it.first == uiState.selectedGenreId }?.second
+                    Box {
+                        WlDropdownButton(
+                            label = genreLabel ?: stringResource(R.string.discover_genre),
+                            active = genreLabel != null,
+                            onClick = { genreMenuExpanded = true }
                         )
+                        WlDropdownMenu(expanded = genreMenuExpanded, onDismissRequest = { genreMenuExpanded = false }) {
+                            WlMenuItem(
+                                text = stringResource(R.string.common_all),
+                                selected = uiState.selectedGenreId == null,
+                                onClick = { viewModel.setGenreFilter(null); genreMenuExpanded = false }
+                            )
+                            uiState.availableGenres.forEach { (id, name) ->
+                                WlMenuItem(
+                                    text = name,
+                                    selected = uiState.selectedGenreId == id,
+                                    onClick = { viewModel.setGenreFilter(id); genreMenuExpanded = false }
+                                )
+                            }
+                        }
+                    }
+                    Box {
+                        WlDropdownButton(
+                            label = uiState.selectedYear ?: stringResource(R.string.watched_filter_year),
+                            active = uiState.selectedYear != null,
+                            onClick = { yearMenuExpanded = true }
+                        )
+                        WlDropdownMenu(expanded = yearMenuExpanded, onDismissRequest = { yearMenuExpanded = false }) {
+                            WlMenuItem(
+                                text = stringResource(R.string.common_all),
+                                selected = uiState.selectedYear == null,
+                                onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false }
+                            )
+                            uiState.availableYears.forEach { year ->
+                                WlMenuItem(
+                                    text = year,
+                                    selected = uiState.selectedYear == year,
+                                    onClick = { viewModel.setYearFilter(year); yearMenuExpanded = false }
+                                )
+                            }
+                        }
+                    }
+                    Box {
+                        WlDropdownButton(
+                            label = uiState.minRating?.let { "$it+" } ?: stringResource(R.string.common_rating),
+                            active = uiState.minRating != null,
+                            onClick = { ratingMenuExpanded = true }
+                        )
+                        WlDropdownMenu(expanded = ratingMenuExpanded, onDismissRequest = { ratingMenuExpanded = false }) {
+                            WlMenuItem(
+                                text = stringResource(R.string.common_all),
+                                selected = uiState.minRating == null,
+                                onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false }
+                            )
+                            listOf(9, 7, 5, 3).forEach { threshold ->
+                                WlMenuItem(
+                                    text = "$threshold+",
+                                    selected = uiState.minRating == threshold,
+                                    onClick = { viewModel.setMinRatingFilter(threshold); ratingMenuExpanded = false }
+                                )
+                            }
+                        }
+                    }
+                    Box(modifier = Modifier.weight(1f))
+                    Box {
+                        WlIconButton(
+                            icon = Icons.AutoMirrored.Outlined.Sort,
+                            contentDescription = stringResource(R.string.common_sort),
+                            onClick = { sortMenuExpanded = true },
+                            tint = MaterialTheme.wl.textSecondary
+                        )
+                        WlDropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
+                            WlMenuItem(
+                                text = stringResource(R.string.watched_newest),
+                                selected = uiState.sortOrder == WatchedSortOrder.NEWEST,
+                                onClick = { viewModel.setSortOrder(WatchedSortOrder.NEWEST); sortMenuExpanded = false }
+                            )
+                            WlMenuItem(
+                                text = stringResource(R.string.watched_oldest),
+                                selected = uiState.sortOrder == WatchedSortOrder.OLDEST,
+                                onClick = { viewModel.setSortOrder(WatchedSortOrder.OLDEST); sortMenuExpanded = false }
+                            )
+                        }
                     }
                 }
             }
-            Box {
-                WlDropdownButton(
-                    label = uiState.selectedYear ?: stringResource(R.string.watched_filter_year),
-                    active = uiState.selectedYear != null,
-                    onClick = { yearMenuExpanded = true }
-                )
-                WlDropdownMenu(expanded = yearMenuExpanded, onDismissRequest = { yearMenuExpanded = false }) {
-                    WlMenuItem(
-                        text = stringResource(R.string.common_all),
-                        selected = uiState.selectedYear == null,
-                        onClick = { viewModel.setYearFilter(null); yearMenuExpanded = false }
-                    )
-                    uiState.availableYears.forEach { year ->
-                        WlMenuItem(
-                            text = year,
-                            selected = uiState.selectedYear == year,
-                            onClick = { viewModel.setYearFilter(year); yearMenuExpanded = false }
+        },
+        content = {
+            when {
+                uiState.isLoading -> MovieListSkeleton()
+
+                uiState.items.isEmpty() -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        WlEmptyState(
+                            icon = Icons.Outlined.Movie,
+                            title = stringResource(R.string.watched_empty_title),
+                            message = stringResource(R.string.watched_empty_message),
+                            actionLabel = stringResource(R.string.common_explore),
+                            onAction = onExplore
                         )
                     }
                 }
-            }
-            Box {
-                WlDropdownButton(
-                    label = uiState.minRating?.let { "$it+" } ?: stringResource(R.string.common_rating),
-                    active = uiState.minRating != null,
-                    onClick = { ratingMenuExpanded = true }
-                )
-                WlDropdownMenu(expanded = ratingMenuExpanded, onDismissRequest = { ratingMenuExpanded = false }) {
-                    WlMenuItem(
-                        text = stringResource(R.string.common_all),
-                        selected = uiState.minRating == null,
-                        onClick = { viewModel.setMinRatingFilter(null); ratingMenuExpanded = false }
-                    )
-                    listOf(9, 7, 5, 3).forEach { threshold ->
-                        WlMenuItem(
-                            text = "$threshold+",
-                            selected = uiState.minRating == threshold,
-                            onClick = { viewModel.setMinRatingFilter(threshold); ratingMenuExpanded = false }
-                        )
+
+                else -> {
+                    LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                        items(uiState.items, key = { it.id }) { entry ->
+                            WatchedRow(
+                                entry = entry,
+                                rewatchCount = uiState.rewatchCounts[entry.movie.id] ?: 1,
+                                onClick = { onMovieClick(entry.movie.id) },
+                                onEdit = { editingEntry = entry },
+                                modifier = Modifier.animateItem()
+                            )
+                        }
                     }
-                }
-            }
-            Box(modifier = Modifier.weight(1f))
-            Box {
-                WlIconButton(
-                    icon = Icons.AutoMirrored.Outlined.Sort,
-                    contentDescription = stringResource(R.string.common_sort),
-                    onClick = { sortMenuExpanded = true },
-                    tint = MaterialTheme.wl.textSecondary
-                )
-                WlDropdownMenu(expanded = sortMenuExpanded, onDismissRequest = { sortMenuExpanded = false }) {
-                    WlMenuItem(
-                        text = stringResource(R.string.watched_newest),
-                        selected = uiState.sortOrder == WatchedSortOrder.NEWEST,
-                        onClick = { viewModel.setSortOrder(WatchedSortOrder.NEWEST); sortMenuExpanded = false }
-                    )
-                    WlMenuItem(
-                        text = stringResource(R.string.watched_oldest),
-                        selected = uiState.sortOrder == WatchedSortOrder.OLDEST,
-                        onClick = { viewModel.setSortOrder(WatchedSortOrder.OLDEST); sortMenuExpanded = false }
-                    )
                 }
             }
         }
-
-        when {
-            uiState.isLoading -> MovieListSkeleton()
-
-            uiState.items.isEmpty() -> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    WlEmptyState(
-                        icon = Icons.Outlined.Movie,
-                        title = stringResource(R.string.watched_empty_title),
-                        message = stringResource(R.string.watched_empty_message),
-                        actionLabel = stringResource(R.string.common_explore),
-                        onAction = onExplore
-                    )
-                }
-            }
-
-            else -> {
-                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                    items(uiState.items, key = { it.id }) { entry ->
-                        WatchedRow(
-                            entry = entry,
-                            rewatchCount = uiState.rewatchCounts[entry.movie.id] ?: 1,
-                            onClick = { onMovieClick(entry.movie.id) },
-                            onEdit = { editingEntry = entry },
-                            modifier = Modifier.animateItem()
-                        )
-                    }
-                }
-            }
-        }
-    }
+    )
 }
 
 @Composable

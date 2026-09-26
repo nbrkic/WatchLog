@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Star
@@ -38,6 +39,7 @@ import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.TvLibraryItem
 import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.repository.TvProgressRepository
+import com.nemanja.watchlog.ui.common.CollapsingHeaderLayout
 import com.nemanja.watchlog.ui.common.MovieListSkeleton
 import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
@@ -97,6 +99,7 @@ fun TvWatchedContent(
     viewModel: TvWatchedViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val listState = rememberLazyListState()
 
     Column(modifier = Modifier.fillMaxSize()) {
         when {
@@ -112,40 +115,47 @@ fun TvWatchedContent(
                 )
             }
 
-            else -> {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = WlDimens.screenPadding, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    WlFilterChip(
-                        selected = uiState.filter == TvWatchedFilter.ALL,
-                        onClick = { viewModel.setFilter(TvWatchedFilter.ALL) },
-                        label = stringResource(R.string.common_all)
-                    )
-                    WlFilterChip(
-                        selected = uiState.filter == TvWatchedFilter.IN_PROGRESS,
-                        onClick = { viewModel.setFilter(TvWatchedFilter.IN_PROGRESS) },
-                        label = stringResource(R.string.tv_filter_in_progress)
-                    )
-                    WlFilterChip(
-                        selected = uiState.filter == TvWatchedFilter.COMPLETED,
-                        onClick = { viewModel.setFilter(TvWatchedFilter.COMPLETED) },
-                        label = stringResource(R.string.tv_completed)
-                    )
-                }
-
-                if (uiState.items.isEmpty()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        WlEmptyState(icon = Icons.Outlined.Tv, title = stringResource(R.string.tv_watched_filter_empty))
+            // The filter chips slide away while the list is scrolled down and return on the first scroll up.
+            else -> CollapsingHeaderLayout(
+                listState = listState,
+                pinned = uiState.items.isEmpty(),
+                modifier = Modifier.fillMaxSize(),
+                header = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = WlDimens.screenPadding, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        WlFilterChip(
+                            selected = uiState.filter == TvWatchedFilter.ALL,
+                            onClick = { viewModel.setFilter(TvWatchedFilter.ALL) },
+                            label = stringResource(R.string.common_all)
+                        )
+                        WlFilterChip(
+                            selected = uiState.filter == TvWatchedFilter.IN_PROGRESS,
+                            onClick = { viewModel.setFilter(TvWatchedFilter.IN_PROGRESS) },
+                            label = stringResource(R.string.tv_filter_in_progress)
+                        )
+                        WlFilterChip(
+                            selected = uiState.filter == TvWatchedFilter.COMPLETED,
+                            onClick = { viewModel.setFilter(TvWatchedFilter.COMPLETED) },
+                            label = stringResource(R.string.tv_completed)
+                        )
                     }
-                } else {
-                    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
-                        items(uiState.items, key = { it.show.id }) { item ->
-                            TvProgressRow(item = item, onClick = { onShowClick(item.show.id) }, modifier = Modifier.animateItem())
+                },
+                content = {
+                    if (uiState.items.isEmpty()) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            WlEmptyState(icon = Icons.Outlined.Tv, title = stringResource(R.string.tv_watched_filter_empty))
+                        }
+                    } else {
+                        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+                            items(uiState.items, key = { it.show.id }) { item ->
+                                TvProgressRow(item = item, onClick = { onShowClick(item.show.id) }, modifier = Modifier.animateItem())
+                            }
                         }
                     }
                 }
-            }
+            )
         }
     }
 }
