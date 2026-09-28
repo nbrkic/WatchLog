@@ -21,7 +21,7 @@ data class TvShowDto(
 )
 
 /**
- * Fetched with append_to_response=aggregate_credits,videos,similar so one call covers the details screen.
+ * Fetched with append_to_response=aggregate_credits,videos,similar,content_ratings so one call covers the details screen.
  * Aggregate credits (not plain credits) because a show's plain cast is only its latest season's.
  */
 @Serializable
@@ -48,7 +48,9 @@ data class TvShowDetailsDto(
     val videos: VideosResponseDto? = null,
     val similar: PagedResponseDto<TvShowDto>? = null,
     @SerialName("last_episode_to_air") val lastEpisodeToAir: TvEpisodeDto? = null,
-    @SerialName("next_episode_to_air") val nextEpisodeToAir: TvEpisodeDto? = null
+    @SerialName("next_episode_to_air") val nextEpisodeToAir: TvEpisodeDto? = null,
+    /** One age rating per country. */
+    @SerialName("content_ratings") val contentRatings: ContentRatingsResponseDto? = null
 )
 
 @Serializable

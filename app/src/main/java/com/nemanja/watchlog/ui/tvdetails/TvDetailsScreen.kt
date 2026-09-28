@@ -88,6 +88,7 @@ import com.nemanja.watchlog.ui.common.MoviePosterImage
 import com.nemanja.watchlog.ui.common.TmdbImageSize
 import com.nemanja.watchlog.ui.common.asListItem
 import com.nemanja.watchlog.ui.common.formatMillis
+import com.nemanja.watchlog.ui.common.rememberAgeRatingText
 import com.nemanja.watchlog.ui.common.rememberCrossfadeRequest
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
@@ -136,6 +137,7 @@ private fun TvShowDetails.statusRes(): Int? = when (status) {
 fun TvDetailsScreen(
     onBack: () -> Unit,
     onShowClick: (Int) -> Unit,
+    onPersonClick: (Int) -> Unit,
     viewModel: TvDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -199,6 +201,7 @@ fun TvDetailsScreen(
                         expandedSeasons = if (season in expandedSeasons) expandedSeasons - season else expandedSeasons + season
                     },
                     onShowClick = onShowClick,
+                    onPersonClick = onPersonClick,
                     onToggleWatchlist = viewModel::toggleWatchlist,
                     onToggleFavorite = viewModel::toggleFavorite,
                     onEditNote = { showNoteSheet = true },
@@ -231,6 +234,7 @@ private fun TvDetailsContent(
     expandedSeasons: List<Int>,
     onToggleSeasonExpanded: (Int) -> Unit,
     onShowClick: (Int) -> Unit,
+    onPersonClick: (Int) -> Unit,
     onToggleWatchlist: () -> Unit,
     onToggleFavorite: () -> Unit,
     onEditNote: () -> Unit,
@@ -299,7 +303,8 @@ private fun TvDetailsContent(
                     pluralStringResource(R.plurals.tv_season_count, details.seasons.size, details.seasons.size)
                 } else ""
                 val genres = details.genres.take(2).joinToString(", ") { it.name }
-                val meta = listOf(if (unreleased) "" else airYears(details), seasonsText, genres)
+                val ageRating = rememberAgeRatingText(details.ageRatings)
+                val meta = listOf(if (unreleased) "" else airYears(details), ageRating, seasonsText, genres)
                     .filter { it.isNotBlank() }.joinToString("  •  ")
                 if (meta.isNotBlank()) {
                     Text(
@@ -458,7 +463,7 @@ private fun TvDetailsContent(
 
             if (details.cast.isNotEmpty()) {
                 DetailSection(stringResource(R.string.details_cast)) {
-                    LazyRow { items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast) } }
+                    LazyRow { items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast, onClick = { onPersonClick(cast.id) }) } }
                 }
             }
 

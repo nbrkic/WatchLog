@@ -436,6 +436,19 @@
     <string name="details_budget">Budget</string>
     <string name="details_box_office">Box office</string>
 
+    <string name="person_born">Born: %1$s</string>
+    <string name="person_born_age">Born: %1$s (age %2$d)</string>
+    <string name="person_died">Died: %1$s</string>
+    <string name="person_birthplace">Birthplace: %1$s</string>
+    <string name="person_role">as %1$s</string>
+    <string name="person_sort_newest">Newest</string>
+    <string name="person_sort_best_known">Best known</string>
+    <string name="person_no_credits">No known roles</string>
+
+    <string name="person_role_acting">Acting</string>
+    <string name="person_role_directing">Directing</string>
+    <string name="person_no_directed">No known films as director</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>

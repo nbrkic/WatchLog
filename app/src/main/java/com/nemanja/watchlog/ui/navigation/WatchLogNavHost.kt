@@ -69,6 +69,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.nemanja.watchlog.ui.person.PersonScreen
 import com.nemanja.watchlog.ui.ranking.RankingScreen
 import com.nemanja.watchlog.ui.ranking.RankingsScreen
 import java.time.YearMonth
@@ -250,7 +251,8 @@ fun WatchLogNavHost(
             pushed<TvDetailsRoute> {
                 TvDetailsScreen(
                     onBack = { navController.popBackStack() },
-                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) },
+                    onPersonClick = { personId -> navController.navigate(PersonRoute(personId)) }
                 )
             }
             pushed<RecommendationsRoute> { entry ->
@@ -314,7 +316,15 @@ fun WatchLogNavHost(
             pushed<MovieDetailsRoute> {
                 MovieDetailsScreen(
                     onBack = { navController.popBackStack() },
-                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) }
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onPersonClick = { personId, role -> navController.navigate(PersonRoute(personId, role.name)) }
+                )
+            }
+            pushed<PersonRoute> {
+                PersonScreen(
+                    onBack = { navController.popBackStack() },
+                    onMovieClick = { movieId -> navController.navigate(MovieDetailsRoute(movieId)) },
+                    onShowClick = { showId -> navController.navigate(TvDetailsRoute(showId)) }
                 )
             }
         }

@@ -87,7 +87,9 @@ data class TvShowDetails(
     val similarShows: List<TvShow>,
     /** The last episode that has aired, or null before the show has started. */
     val lastAired: EpisodeRef?,
-    val nextEpisode: UpcomingEpisode?
+    val nextEpisode: UpcomingEpisode?,
+    /** The show's age rating in each country that gave it one (ISO 3166-1 code to rating); see [chooseAgeRating]. */
+    val ageRatings: Map<String, String> = emptyMap()
 ) {
     val structure: ShowStructure
         get() = ShowStructure(

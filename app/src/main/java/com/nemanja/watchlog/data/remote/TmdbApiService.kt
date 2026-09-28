@@ -5,6 +5,7 @@ import com.nemanja.watchlog.data.remote.dto.GenreListResponseDto
 import com.nemanja.watchlog.data.remote.dto.MovieDetailsDto
 import com.nemanja.watchlog.data.remote.dto.MovieDto
 import com.nemanja.watchlog.data.remote.dto.PagedResponseDto
+import com.nemanja.watchlog.data.remote.dto.PersonDetailsDto
 import com.nemanja.watchlog.data.remote.dto.TvSeasonDetailsDto
 import com.nemanja.watchlog.data.remote.dto.TvShowDetailsDto
 import com.nemanja.watchlog.data.remote.dto.TvShowDto
@@ -24,7 +25,7 @@ interface TmdbApiService {
     @GET("movie/{movieId}")
     suspend fun getMovieDetails(
         @Path("movieId") movieId: Int,
-        @Query("append_to_response") appendToResponse: String = "credits,videos,similar"
+        @Query("append_to_response") appendToResponse: String = "credits,videos,similar,release_dates"
     ): MovieDetailsDto
 
     /** A franchise ("collection") and all of its films. */
@@ -67,6 +68,13 @@ interface TmdbApiService {
     @GET("genre/movie/list")
     suspend fun getGenres(): GenreListResponseDto
 
+    /** An actor with everything they acted in, movies and shows, in one call. */
+    @GET("person/{personId}")
+    suspend fun getPerson(
+        @Path("personId") personId: Int,
+        @Query("append_to_response") appendToResponse: String = "movie_credits,tv_credits"
+    ): PersonDetailsDto
+
     @GET("search/tv")
     suspend fun searchShows(
         @Query("query") query: String,
@@ -77,7 +85,7 @@ interface TmdbApiService {
     @GET("tv/{showId}")
     suspend fun getShowDetails(
         @Path("showId") showId: Int,
-        @Query("append_to_response") appendToResponse: String = "aggregate_credits,videos,similar"
+        @Query("append_to_response") appendToResponse: String = "aggregate_credits,videos,similar,content_ratings"
     ): TvShowDetailsDto
 
     @GET("tv/{showId}/season/{seasonNumber}")

@@ -74,7 +74,8 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
         similarMovies = similar?.results.orEmpty().distinctBy { it.id }.map { it.toDomain() },
         franchise = belongsToCollection?.let { FranchiseRef(id = it.id, name = it.name) },
         budget = budget.takeIf { it > 0 },
-        revenue = revenue.takeIf { it > 0 }
+        revenue = revenue.takeIf { it > 0 },
+        ageRatings = releaseDates.toAgeRatings()
     )
 }
 

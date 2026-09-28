@@ -50,7 +50,9 @@ data class MovieDetails(
     /** The budget in US dollars; null when TMDB does not know it. */
     val budget: Long? = null,
     /** Worldwide box office in US dollars; null when TMDB does not know it (or the film is not out yet). */
-    val revenue: Long? = null
+    val revenue: Long? = null,
+    /** The film's age rating in each country that gave it one (ISO 3166-1 code to rating); see [chooseAgeRating]. */
+    val ageRatings: Map<String, String> = emptyMap()
 )
 
 data class PagedResult<T>(

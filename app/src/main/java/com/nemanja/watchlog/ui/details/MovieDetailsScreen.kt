@@ -13,6 +13,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -83,6 +85,7 @@ import com.nemanja.watchlog.domain.model.CastMember
 import com.nemanja.watchlog.domain.model.ErrorKind
 import com.nemanja.watchlog.domain.model.FranchiseTimeline
 import com.nemanja.watchlog.domain.model.MovieDetails
+import com.nemanja.watchlog.domain.model.PersonRole
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
 import com.nemanja.watchlog.domain.model.formatCompactUsd
@@ -97,6 +100,7 @@ import com.nemanja.watchlog.ui.common.SectionHeader
 import com.nemanja.watchlog.ui.common.TmdbImageSize
 import com.nemanja.watchlog.ui.common.formatMillis
 import com.nemanja.watchlog.ui.common.formatWatchMinutes
+import com.nemanja.watchlog.ui.common.rememberAgeRatingText
 import com.nemanja.watchlog.ui.common.rememberCrossfadeRequest
 import com.nemanja.watchlog.ui.common.rememberDateFormatter
 import com.nemanja.watchlog.ui.common.tmdbImageUrl
@@ -113,6 +117,7 @@ import java.util.Locale
 fun MovieDetailsScreen(
     onBack: () -> Unit,
     onMovieClick: (Int) -> Unit,
+    onPersonClick: (Int, PersonRole) -> Unit,
     viewModel: MovieDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -176,6 +181,7 @@ fun MovieDetailsScreen(
                     isInWatchlist = uiState.isInWatchlist,
                     isFavorite = uiState.isFavorite,
                     onMovieClick = onMovieClick,
+                    onPersonClick = onPersonClick,
                     onToggleWatchlist = viewModel::toggleWatchlist,
                     onToggleFavorite = viewModel::toggleFavorite,
                     onMarkWatched = { showLogSheet = true },
@@ -204,12 +210,14 @@ fun MovieDetailsScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MovieDetailsContent(
     details: MovieDetails,
     isInWatchlist: Boolean,
     isFavorite: Boolean,
     onMovieClick: (Int) -> Unit,
+    onPersonClick: (Int, PersonRole) -> Unit,
     onToggleWatchlist: () -> Unit,
     onToggleFavorite: () -> Unit,
     onMarkWatched: () -> Unit,
@@ -279,7 +287,8 @@ private fun MovieDetailsContent(
                 val year = if (unreleased) "" else details.releaseDate?.take(4).orEmpty()
                 val runtimeText = details.runtime?.let { "${it / 60}h ${it % 60}m" }.orEmpty()
                 val genres = details.genres.take(2).joinToString(", ") { it.name }
-                val meta = listOf(year, runtimeText, genres).filter { it.isNotBlank() }.joinToString("  •  ")
+                val ageRating = rememberAgeRatingText(details.ageRatings)
+                val meta = listOf(year, ageRating, runtimeText, genres).filter { it.isNotBlank() }.joinToString("  •  ")
                 if (meta.isNotBlank()) {
                     Text(
                         text = meta,
@@ -420,18 +429,27 @@ private fun MovieDetailsContent(
 
             if (details.directors.isNotEmpty()) {
                 DetailSection(stringResource(R.string.details_director)) {
-                    Text(
-                        details.directors.joinToString(", ") { it.name },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = c.textSecondary
-                    )
+                    // Each name opens the films that person directed.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        details.directors.forEachIndexed { index, director ->
+                            Text(
+                                text = if (index < details.directors.lastIndex) "${director.name}," else director.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = c.primary,
+                                modifier = Modifier
+                                    .clip(WlShapes.control)
+                                    .clickable { onPersonClick(director.id, PersonRole.DIRECTOR) }
+                                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                 }
             }
 
             if (details.cast.isNotEmpty()) {
                 DetailSection(stringResource(R.string.details_cast)) {
                     LazyRow {
-                        items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast) }
+                        items(details.cast, key = { it.id }) { cast -> CastMemberItem(cast, onClick = { onPersonClick(cast.id, PersonRole.ACTOR) }) }
                     }
                 }
             }
@@ -634,10 +652,10 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun CastMemberItem(cast: CastMember) {
+internal fun CastMemberItem(cast: CastMember, onClick: () -> Unit) {
     val c = MaterialTheme.wl
     Column(
-        modifier = Modifier.width(84.dp).padding(end = 12.dp),
+        modifier = Modifier.width(84.dp).padding(end = 12.dp).clip(WlShapes.card).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AsyncImage(

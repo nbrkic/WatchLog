@@ -7,7 +7,10 @@ enum class TmdbImageSize(val apiValue: String) {
     POSTER_MEDIUM("w342"),
     POSTER_LARGE("w500"),
     BACKDROP("w780"),
-    PROFILE("w185")
+    PROFILE("w185"),
+
+    /** A person's photo big enough for a header; TMDB's profile sizes are w45, w185, h632 and original. */
+    PROFILE_LARGE("h632")
 }
 
 fun tmdbImageUrl(path: String?, size: TmdbImageSize): String? =

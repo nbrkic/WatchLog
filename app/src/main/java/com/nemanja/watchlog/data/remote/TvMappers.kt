@@ -97,6 +97,7 @@ fun TvShowDetailsDto.toDomain(): TvShowDetails {
         lastAired = lastAired,
         nextEpisode = nextEpisodeToAir?.takeIf { it.seasonNumber >= 1 }?.let {
             UpcomingEpisode(ref = EpisodeRef(it.seasonNumber, it.episodeNumber), name = it.name, airDate = it.airDate?.takeIf { d -> d.isNotBlank() })
-        }
+        },
+        ageRatings = contentRatings.toAgeRatings()
     )
 }

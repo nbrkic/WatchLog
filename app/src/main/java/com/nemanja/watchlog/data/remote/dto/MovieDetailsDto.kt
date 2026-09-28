@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
- * Fetched with append_to_response=credits,videos,similar so one network call
+ * Fetched with append_to_response=credits,videos,similar,release_dates so one network call
  * covers everything the Movie Details screen needs.
  */
 @Serializable
@@ -32,7 +32,9 @@ data class MovieDetailsDto(
     val videos: VideosResponseDto? = null,
     val similar: PagedResponseDto<MovieDto>? = null,
     /** The franchise this film is part of, when TMDB groups it into one. */
-    @SerialName("belongs_to_collection") val belongsToCollection: CollectionRefDto? = null
+    @SerialName("belongs_to_collection") val belongsToCollection: CollectionRefDto? = null,
+    /** Age ratings per country, inside each country's release dates. */
+    @SerialName("release_dates") val releaseDates: ReleaseDatesResponseDto? = null
 )
 
 @Serializable

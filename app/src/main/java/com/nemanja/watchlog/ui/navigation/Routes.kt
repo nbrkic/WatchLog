@@ -32,6 +32,10 @@ data class CollectionDetailRoute(val collectionId: Long)
 @Serializable
 data class MovieDetailsRoute(val movieId: Int)
 
+/** A person's page: who they are and what they acted in, or (for a director) directed. [role] is a PersonRole name. */
+@Serializable
+data class PersonRoute(val personId: Int, val role: String = "ACTOR")
+
 /** The user's rankings. [createNew] opens the "new ranking" sheet straight away. */
 @Serializable
 data class RankingsRoute(val createNew: Boolean = false)
