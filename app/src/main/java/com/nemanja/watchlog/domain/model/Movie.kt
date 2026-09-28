@@ -44,7 +44,9 @@ data class MovieDetails(
     val cast: List<CastMember>,
     val productionCompanies: List<String>,
     val trailerKey: String?,
-    val similarMovies: List<Movie>
+    val similarMovies: List<Movie>,
+    /** The franchise the film belongs to, if any; its other films are fetched separately. */
+    val franchise: FranchiseRef? = null
 )
 
 data class PagedResult<T>(

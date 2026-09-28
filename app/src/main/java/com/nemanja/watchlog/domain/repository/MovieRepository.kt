@@ -1,6 +1,7 @@
 package com.nemanja.watchlog.domain.repository
 
 import com.nemanja.watchlog.domain.model.DiscoverFilters
+import com.nemanja.watchlog.domain.model.Franchise
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieCategory
@@ -13,6 +14,9 @@ import com.nemanja.watchlog.domain.model.TrendingTimeWindow
 interface MovieRepository {
     suspend fun searchMovies(query: String, page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getMovieDetails(movieId: Int): Result<MovieDetails>
+
+    /** Every film of a franchise (what [MovieDetails.franchise] points at). */
+    suspend fun getFranchise(franchiseId: Int): Result<Franchise>
     suspend fun getPopularMovies(page: Int = 1): Result<PagedResult<Movie>>
     suspend fun getTopRatedMovies(page: Int = 1): Result<PagedResult<Movie>>
     /** One page of any of the public lists that have a "see all" screen. */

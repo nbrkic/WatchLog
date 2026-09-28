@@ -81,6 +81,7 @@ import coil3.compose.AsyncImage
 import com.nemanja.watchlog.R
 import com.nemanja.watchlog.domain.model.CastMember
 import com.nemanja.watchlog.domain.model.ErrorKind
+import com.nemanja.watchlog.domain.model.FranchiseTimeline
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
@@ -178,7 +179,9 @@ fun MovieDetailsScreen(
                     onToggleFavorite = viewModel::toggleFavorite,
                     onMarkWatched = { showLogSheet = true },
                     watches = uiState.watches,
-                    onEditWatch = { editingWatch = it }
+                    onEditWatch = { editingWatch = it },
+                    franchise = uiState.franchise,
+                    watchedMovieIds = uiState.watchedMovieIds
                 )
             }
         }
@@ -210,7 +213,9 @@ private fun MovieDetailsContent(
     onToggleFavorite: () -> Unit,
     onMarkWatched: () -> Unit,
     watches: List<WatchedEntry>,
-    onEditWatch: (WatchedEntry) -> Unit
+    onEditWatch: (WatchedEntry) -> Unit,
+    franchise: FranchiseTimeline?,
+    watchedMovieIds: Set<Int>
 ) {
     val context = LocalContext.current
     val c = MaterialTheme.wl
@@ -399,6 +404,11 @@ private fun MovieDetailsContent(
                 DetailSection(stringResource(R.string.details_overview)) {
                     Text(details.overview, style = MaterialTheme.typography.bodyLarge, color = c.textSecondary)
                 }
+            }
+
+            // The other films of the franchise, when the film is part of one.
+            if (franchise != null) {
+                FranchiseSection(timeline = franchise, watchedMovieIds = watchedMovieIds, onMovieClick = onMovieClick)
             }
 
             if (details.directors.isNotEmpty()) {

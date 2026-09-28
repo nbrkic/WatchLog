@@ -5,6 +5,7 @@ import com.nemanja.watchlog.data.remote.apiCall
 import com.nemanja.watchlog.data.remote.toDomain
 import com.nemanja.watchlog.domain.model.DiscoverFilters
 import com.nemanja.watchlog.domain.model.DiscoverSort
+import com.nemanja.watchlog.domain.model.Franchise
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieCategory
@@ -31,6 +32,9 @@ class MovieRepositoryImpl @Inject constructor(
 
     override suspend fun getMovieDetails(movieId: Int): Result<MovieDetails> =
         apiCall { api.getMovieDetails(movieId).toDomain() }
+
+    override suspend fun getFranchise(franchiseId: Int): Result<Franchise> =
+        apiCall { api.getCollection(franchiseId).toDomain() }
 
     override suspend fun getPopularMovies(page: Int): Result<PagedResult<Movie>> =
         apiCall { api.getPopularMovies(page).toDomain { it.toDomain() } }

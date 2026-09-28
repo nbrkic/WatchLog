@@ -1,10 +1,13 @@
 package com.nemanja.watchlog.data.remote
 
+import com.nemanja.watchlog.data.remote.dto.CollectionDetailsDto
 import com.nemanja.watchlog.data.remote.dto.GenreDto
 import com.nemanja.watchlog.data.remote.dto.MovieDetailsDto
 import com.nemanja.watchlog.data.remote.dto.MovieDto
 import com.nemanja.watchlog.data.remote.dto.PagedResponseDto
 import com.nemanja.watchlog.domain.model.CastMember
+import com.nemanja.watchlog.domain.model.Franchise
+import com.nemanja.watchlog.domain.model.FranchiseRef
 import com.nemanja.watchlog.domain.model.Genre
 import com.nemanja.watchlog.domain.model.Movie
 import com.nemanja.watchlog.domain.model.MovieDetails
@@ -68,6 +71,9 @@ fun MovieDetailsDto.toDomain(): MovieDetails {
         cast = cast,
         productionCompanies = productionCompanies.map { it.name },
         trailerKey = trailerKey,
-        similarMovies = similar?.results.orEmpty().distinctBy { it.id }.map { it.toDomain() }
+        similarMovies = similar?.results.orEmpty().distinctBy { it.id }.map { it.toDomain() },
+        franchise = belongsToCollection?.let { FranchiseRef(id = it.id, name = it.name) }
     )
 }
+
+fun CollectionDetailsDto.toDomain(): Franchise = Franchise(id = id, name = name, parts = parts.map { it.toDomain() })

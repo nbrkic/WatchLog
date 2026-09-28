@@ -1,5 +1,6 @@
 package com.nemanja.watchlog.data.remote
 
+import com.nemanja.watchlog.data.remote.dto.CollectionDetailsDto
 import com.nemanja.watchlog.data.remote.dto.GenreListResponseDto
 import com.nemanja.watchlog.data.remote.dto.MovieDetailsDto
 import com.nemanja.watchlog.data.remote.dto.MovieDto
@@ -25,6 +26,10 @@ interface TmdbApiService {
         @Path("movieId") movieId: Int,
         @Query("append_to_response") appendToResponse: String = "credits,videos,similar"
     ): MovieDetailsDto
+
+    /** A franchise ("collection") and all of its films. */
+    @GET("collection/{collectionId}")
+    suspend fun getCollection(@Path("collectionId") collectionId: Int): CollectionDetailsDto
 
     @GET("movie/popular")
     suspend fun getPopularMovies(@Query("page") page: Int = 1): PagedResponseDto<MovieDto>

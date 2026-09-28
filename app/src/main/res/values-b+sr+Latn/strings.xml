@@ -428,6 +428,11 @@
         <item quantity="few">i još %d mesta</item>
         <item quantity="other">i još %d mesta</item>
     </plurals>
+    <string name="details_franchise">Prethodni i sledeći delovi</string>
+    <string name="details_franchise_summary">%1$s · pogledano %2$d od %3$d</string>
+    <string name="details_franchise_current">Ovaj film</string>
+    <string name="details_franchise_no_date">Datum nepoznat</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>

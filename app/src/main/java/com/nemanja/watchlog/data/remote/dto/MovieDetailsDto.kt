@@ -27,7 +27,9 @@ data class MovieDetailsDto(
     @SerialName("production_companies") val productionCompanies: List<ProductionCompanyDto> = emptyList(),
     val credits: CreditsDto? = null,
     val videos: VideosResponseDto? = null,
-    val similar: PagedResponseDto<MovieDto>? = null
+    val similar: PagedResponseDto<MovieDto>? = null,
+    /** The franchise this film is part of, when TMDB groups it into one. */
+    @SerialName("belongs_to_collection") val belongsToCollection: CollectionRefDto? = null
 )
 
 @Serializable
