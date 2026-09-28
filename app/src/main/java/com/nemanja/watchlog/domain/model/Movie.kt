@@ -46,7 +46,11 @@ data class MovieDetails(
     val trailerKey: String?,
     val similarMovies: List<Movie>,
     /** The franchise the film belongs to, if any; its other films are fetched separately. */
-    val franchise: FranchiseRef? = null
+    val franchise: FranchiseRef? = null,
+    /** The budget in US dollars; null when TMDB does not know it. */
+    val budget: Long? = null,
+    /** Worldwide box office in US dollars; null when TMDB does not know it (or the film is not out yet). */
+    val revenue: Long? = null
 )
 
 data class PagedResult<T>(

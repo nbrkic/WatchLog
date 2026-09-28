@@ -24,6 +24,9 @@ data class MovieDetailsDto(
     @SerialName("vote_average") val voteAverage: Double = 0.0,
     @SerialName("vote_count") val voteCount: Int = 0,
     val popularity: Double = 0.0,
+    /** US dollars; TMDB writes 0 when the figure is not known. */
+    val budget: Long = 0,
+    val revenue: Long = 0,
     @SerialName("production_companies") val productionCompanies: List<ProductionCompanyDto> = emptyList(),
     val credits: CreditsDto? = null,
     val videos: VideosResponseDto? = null,

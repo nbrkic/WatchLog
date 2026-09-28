@@ -433,6 +433,9 @@
     <string name="details_franchise_current">This film</string>
     <string name="details_franchise_no_date">Date unknown</string>
 
+    <string name="details_budget">Budget</string>
+    <string name="details_box_office">Box office</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d movie</item>
         <item quantity="other">%d movies</item>

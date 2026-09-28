@@ -85,6 +85,7 @@ import com.nemanja.watchlog.domain.model.FranchiseTimeline
 import com.nemanja.watchlog.domain.model.MovieDetails
 import com.nemanja.watchlog.domain.model.WatchEntryDraft
 import com.nemanja.watchlog.domain.model.WatchedEntry
+import com.nemanja.watchlog.domain.model.formatCompactUsd
 import com.nemanja.watchlog.domain.model.formatRating
 import com.nemanja.watchlog.domain.model.isUnreleased
 import com.nemanja.watchlog.domain.model.parseReleaseDate
@@ -335,6 +336,12 @@ private fun MovieDetailsContent(
                         color = c.textMuted
                     )
                 }
+                // What the film cost and what it made, small and to the right of the rating; a figure TMDB does not know is left out.
+                Spacer(modifier = Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    details.budget?.let { FinanceStat(value = formatCompactUsd(it), caption = stringResource(R.string.details_budget)) }
+                    details.revenue?.let { FinanceStat(value = formatCompactUsd(it), caption = stringResource(R.string.details_box_office)) }
+                }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -465,6 +472,16 @@ private fun MovieDetailsContent(
             }
             Spacer(modifier = Modifier.height(16.dp))
         }
+    }
+}
+
+/** One small figure under the rating: the amount, and a quiet caption saying what it is. */
+@Composable
+private fun FinanceStat(value: String, caption: String) {
+    val c = MaterialTheme.wl
+    Column {
+        Text(text = value, style = MaterialTheme.typography.labelLarge, color = c.textPrimary, maxLines = 1)
+        Text(text = caption, style = MaterialTheme.typography.bodySmall, color = c.textMuted, maxLines = 1)
     }
 }
 

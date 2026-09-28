@@ -433,6 +433,9 @@
     <string name="details_franchise_current">Ovaj film</string>
     <string name="details_franchise_no_date">Datum nepoznat</string>
 
+    <string name="details_budget">Budžet</string>
+    <string name="details_box_office">Zarada</string>
+
     <plurals name="collections_movie_count">
         <item quantity="one">%d film</item>
         <item quantity="few">%d filma</item>
