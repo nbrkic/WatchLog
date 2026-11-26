@@ -655,7 +655,13 @@ private fun WatchEntryCard(entry: WatchedEntry, onClick: () -> Unit) {
 internal fun CastMemberItem(cast: CastMember, onClick: () -> Unit) {
     val c = MaterialTheme.wl
     Column(
-        modifier = Modifier.width(84.dp).padding(end = 12.dp).clip(WlShapes.card).clickable(onClick = onClick),
+        // The inner padding keeps the last line of text clear of the rounded corners the ripple is clipped to.
+        modifier = Modifier
+            .width(84.dp)
+            .padding(end = 4.dp)
+            .clip(WlShapes.card)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AsyncImage(
